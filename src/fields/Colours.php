@@ -8,7 +8,9 @@ use Craft;
 use craft\base\ElementInterface;
 use craft\events\DefineInputOptionsEvent;
 use craft\fields\BaseOptionsField;
+use craft\fields\data\SingleOptionFieldData;
 use craft\helpers\Cp;
+use craft\validators\ColorValidator;
 
 use yii\db\Schema;
 
@@ -95,6 +97,30 @@ class Colours extends BaseOptionsField
             'name' => 'placeholderText',
             'value' => $this->placeholderText,
         ]);
+    }
+
+    public function getPreviewHtml(mixed $value, ElementInterface $element): string
+    {
+        // Core draws its swatch from an option's colour, which this field stores as `cssColour`.
+        if ($value instanceof SingleOptionFieldData && $value->valid && $value->value !== null && $value->color === null) {
+            foreach ($this->options() as $option) {
+                if ((string)($option['value'] ?? '') !== (string)$value->value) {
+                    continue;
+                }
+
+                $color = (string)($option['cssColour'] ?? '');
+                $color = $color !== '' ? ColorValidator::normalizeColor($color) : '';
+
+                if ($color !== '' && (new ColorValidator())->validate($color)) {
+                    $value = clone $value;
+                    $value->color = $color;
+                }
+
+                break;
+            }
+        }
+
+        return parent::getPreviewHtml($value, $element);
     }
 
 

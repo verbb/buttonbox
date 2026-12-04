@@ -17,6 +17,7 @@ use verbb\buttonbox\web\assets\cp\SettingsAsset;
 use Craft;
 use craft\base\ElementInterface;
 use craft\events\DefineInputOptionsEvent;
+use craft\helpers\Html;
 use craft\helpers\Json;
 use craft\helpers\StringHelper;
 use craft\validators\ColorValidator;
@@ -308,6 +309,37 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         return $normalized;
     }
 
+    public function getPreviewHtml(mixed $value, ElementInterface $element): string
+    {
+        $options = [];
+
+        foreach ($value instanceof MultiVisualOptionData ? $value : [$value] as $option) {
+            if ($option instanceof VisualOptionData && $option->value !== null && $option->value !== '') {
+                // Core tints an icon with the option's colour, so only draw a swatch without one.
+                $options[] = [$option, $option->icon ? '' : $this->_previewSwatchStyle($option)];
+            }
+        }
+
+        // Core only draws a swatch from a plain colour, which visual options keep in their surface.
+        if (!array_filter(array_column($options, 1))) {
+            return parent::getPreviewHtml($value, $element);
+        }
+
+        $items = [];
+        $last = count($options) - 1;
+
+        foreach ($options as $index => [$option, $style]) {
+            $label = $option->label ? Craft::t('site', $option->label) : $option->value;
+            $swatch = $style ? Html::tag('div', Html::tag('div', '', ['class' => 'color-preview', 'style' => $style]), ['class' => ['color', 'small', 'static']]) : '';
+
+            $items[] = Html::tag('div', $swatch . Html::tag('div', Html::encode($label . ($index < $last ? ',' : ''))), [
+                'class' => ['flex', 'flex-inline', 'gap-xs'],
+            ]);
+        }
+
+        return count($items) === 1 ? $items[0] : Html::tag('div', implode('', $items), ['class' => ['flex', 'flex-inline', 'gap-s']]);
+    }
+
     public function getStaticHtml(mixed $value, ElementInterface $element): string
     {
         return $this->_inputHtml($value, $element, false, true);
@@ -526,6 +558,38 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
             $option['color'] ?? null,
             $option,
         );
+    }
+
+    private function _previewSwatchStyle(VisualOptionData $option): string
+    {
+        $surface = $option->surface->serialize();
+        $mode = $surface['mode'] ?? null;
+
+        if ($mode === 'foregroundBackground') {
+            $foreground = $this->_previewColor($surface['from'] ?? null);
+            $background = $this->_previewColor($surface['to'] ?? null);
+
+            // The input's ring is sized for its larger sample, so draw a thinner one at preview size.
+            return $foreground && $background ? "background-color:{$foreground};box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),inset 0 0 0 4px {$background}" : '';
+        }
+
+        // Width, ratio, text and shape samples describe a size rather than a colour.
+        if (!in_array($mode, [null, 'solid', 'split', 'gradient'], true)) {
+            return '';
+        }
+
+        return ButtonBox::$plugin->getOptions()->getSurfaceStyle(['color' => $option->color, 'surface' => $surface]);
+    }
+
+    private function _previewColor(?string $color): ?string
+    {
+        if ($color === null || $color === '') {
+            return null;
+        }
+
+        $color = ColorValidator::normalizeColor($color);
+
+        return (new ColorValidator())->validate($color) ? $color : null;
     }
 
     private function _invalidInputOption(string $value): array

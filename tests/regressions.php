@@ -1,6 +1,7 @@
 <?php
 
 use craft\elements\Entry;
+use verbb\buttonbox\fields\Colours;
 use verbb\buttonbox\fields\Position;
 use verbb\buttonbox\fields\Rating;
 use verbb\buttonbox\fields\VisualChoice;
@@ -87,6 +88,31 @@ $suite->test('Element previews encode stored values and labels', function() use 
     foreach ([$payload, 2.5, ['a'], null] as $raw) {
         $suite->same('', $rating->getPreviewHtml($raw, $existing), 'Rating previewed a value that is not a rating.');
     }
+});
+$suite->test('Element previews draw colour swatches', function() use ($suite, $existing) {
+    $options = [
+        ['label' => 'White', 'value' => 'white', 'visualType' => 'solid', 'surfaceValue' => '#ffffff'],
+        ['label' => 'Fade', 'value' => 'fade', 'visualType' => 'gradient', 'surfaceValue' => '#000000', 'surfaceSecondary' => '#ffffff', 'surfaceAngle' => 90],
+        ['label' => 'Ring', 'value' => 'ring', 'visualType' => 'foregroundBackground', 'surfaceValue' => '#111111', 'surfaceSecondary' => '#eeeeee'],
+        ['label' => 'Wide', 'value' => 'wide', 'visualType' => 'width', 'surfaceValue' => '50'],
+        ['label' => 'Broken', 'value' => 'broken', 'visualType' => 'solid', 'surfaceValue' => 'red;background:url(x)'],
+        ['label' => 'Plain', 'value' => 'plain'],
+    ];
+    $single = new VisualChoice(['options' => $options]);
+    $preview = fn(string $raw) => $single->getPreviewHtml($single->normalizeValue($raw, $existing), $existing);
+    $suite->check(str_contains($preview('white'), 'background-color: #ffffff') && str_contains($preview('white'), 'White'), 'Solid swatch missing from preview.');
+    $suite->check(str_contains($preview('fade'), 'background: linear-gradient(90deg,#000000,#ffffff)'), 'Gradient swatch missing from preview.');
+    $suite->check(str_contains($preview('ring'), 'inset 0 0 0 4px #eeeeee'), 'Foreground and background swatch missing from preview.');
+    foreach (['wide', 'broken', 'plain'] as $raw) {
+        $suite->check(!str_contains($preview($raw), 'color-preview'), 'Drew a swatch for ' . $raw . '.');
+    }
+    $multi = new VisualMultiChoice(['options' => $options]);
+    $html = $multi->getPreviewHtml($multi->normalizeValue(['white', 'plain'], $existing), $existing);
+    $suite->check(substr_count($html, 'color-preview') === 1 && str_contains($html, 'White,') && str_contains($html, 'Plain'), 'Multi-choice preview lost a swatch or label.');
+    $suite->same('Plain', $multi->getPreviewHtml($multi->normalizeValue(['plain'], $existing), $existing));
+    $legacy = new Colours(['options' => [['label' => 'Red', 'value' => 'red', 'cssColour' => 'F00', 'default' => false], ['label' => 'Bad', 'value' => 'bad', 'cssColour' => 'nope;', 'default' => false]]]);
+    $suite->check(str_contains($legacy->getPreviewHtml($legacy->normalizeValue('red', $existing), $existing), 'background-color: #ff0000'), 'Legacy colour swatch missing from preview.');
+    $suite->check(!str_contains($legacy->getPreviewHtml($legacy->normalizeValue('bad', $existing), $existing), 'color-preview'), 'Legacy preview drew an invalid colour.');
 });
 $suite->test('Option colours are normalised before validation', function() use ($suite) {
     foreach (['#2563EB' => '#2563eb', '#fff' => '#ffffff', '#FFF' => '#ffffff', 'transparent' => 'transparent'] as $color => $expected) {
