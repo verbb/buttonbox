@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.1.2 - 2026-12-05
 
 ### Fixed
 - Fixed Visual Choice, Visual Multi-Choice and Colours fields not showing colour swatches in element cards and index tables. ([#71](https://github.com/verbb/buttonbox/issues/71))
