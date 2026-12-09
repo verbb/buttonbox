@@ -184,7 +184,7 @@ $suite->test('Published Twig examples render owned field values', function() use
             public function one(): object { return (object)['url' => '/example.jpg']; }
         },
     ]];
-    $pages = ['template-guides/using-field-values', 'developers/visual-option', 'developers/visual-options', 'developers/visual-surface', 'developers/position-data', 'developers/width-data', 'feature-tour/position'];
+    $pages = ['template-guides/using-field-values', 'reference/visual-option', 'reference/visual-options', 'reference/visual-surface', 'reference/position-data', 'reference/width-data', 'feature-tour/position'];
     $count = 0;
     foreach ($pages as $page) {
         preg_match_all('/```twig\n(.*?)```/s', file_get_contents(dirname(__DIR__) . '/docs/' . $page . '.md'), $matches);
