@@ -242,6 +242,8 @@ class Rating extends Field implements
         $rules[] = [['defaultValue'], 'integer', 'min' => 1, 'max' => $this->max, 'skipOnEmpty' => true];
         $rules[] = [['showClearButton', 'showLabels'], 'boolean'];
         $rules[] = [['symbol'], 'in', 'range' => self::SYMBOLS];
+        // ColorValidator skips blank values, which the input cannot render.
+        $rules[] = [['activeColor', 'inactiveColor'], 'required'];
         $rules[] = [['activeColor', 'inactiveColor'], ColorValidator::class];
 
         return $rules;
@@ -267,10 +269,19 @@ class Rating extends Field implements
             'clearable' => !$static && !$this->required,
             'showClearButton' => $this->showClearButton,
             'symbol' => $this->symbol,
-            'activeColor' => ColorValidator::normalizeColor($this->activeColor),
-            'inactiveColor' => ColorValidator::normalizeColor($this->inactiveColor),
+            'activeColor' => $this->_color('activeColor'),
+            'inactiveColor' => $this->_color('inactiveColor'),
             'showLabels' => $this->showLabels,
             'static' => $static,
         ]);
+    }
+
+    private function _color(string $attribute): string
+    {
+        // Fields and presets saved before blank colours were rejected can hold an empty string,
+        // which normalizeColor() cannot read, so they fall back to the default colour.
+        $color = $this->$attribute;
+
+        return ColorValidator::normalizeColor(trim($color) !== '' ? $color : get_class_vars(self::class)[$attribute]);
     }
 }

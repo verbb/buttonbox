@@ -125,4 +125,12 @@ $suite->test('Option colours are normalised before validation', function() use (
         $suite->check(!$field->validate(['options']), 'Accepted invalid colour ' . $color);
     }
 });
+$suite->test('Rating rejects blank colours and still renders fields saved with one', function() use ($suite) {
+    foreach (['activeColor', 'inactiveColor'] as $attribute) {
+        $field = new Rating(['name' => 'Rating', 'handle' => 'rating', $attribute => '']);
+        $html = $field->getInputHtml(3, null);
+        $suite->check(str_contains($html, '--buttonbox-rating-active:#f4b638;--buttonbox-rating-inactive:#cdd8e4'), "Blank $attribute did not render the default colour.");
+        $suite->check(!$field->validate([$attribute]) && $field->hasErrors($attribute), "Blank $attribute accepted.");
+    }
+});
 $suite->finish();

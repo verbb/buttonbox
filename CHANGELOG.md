@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed Rating fields and presets accepting a blank active or inactive colour, which made pages showing the field fail to load.
+
 ## 5.1.2 - 2026-12-05
 
 ### Fixed

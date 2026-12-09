@@ -39,6 +39,10 @@ presetCheck(!$rating->validate() && $rating->hasErrors('symbol'), 'Unknown ratin
 $rating->settings['symbol'] = 'star';
 $rating->settings['activeColor'] = 'not-a-colour';
 presetCheck(!$rating->validate(), 'Invalid colour accepted.');
+foreach (['activeColor', 'inactiveColor'] as $attribute) {
+    $blank = new Preset(['name' => 'Blank colour', 'family' => 'rating', 'settings' => ['symbol' => 'star', 'activeColor' => '#112233', 'inactiveColor' => '#eeeeee', $attribute => '']]);
+    presetCheck(!$blank->validate() && $blank->hasErrors($attribute), "Blank preset $attribute accepted.");
+}
 
 $visual = new Preset(['name' => 'Brand dropdown', 'settings' => ['presentation' => 'dropdown', 'appearance' => ['size' => 'lg', 'showLabels' => false], 'options' => [['label' => 'Blue', 'value' => 'blue', 'color' => '#299bd6']]]]);
 presetCheck($visual->validate(), json_encode($visual->getErrors()));
@@ -81,6 +85,12 @@ if (in_array('--persist', $argv, true)) {
         presetCheck($unchanged->activeColor === '#f4b638' && $unchanged->max === 7 && $unchanged->showClearButton, 'Existing field mutated.');
         $service->remove($star->id);
         presetCheck(Rating::getPresets()['star']['activeColor'] === Rating::getBuiltInPresets()['star']['activeColor'], 'Original was not restored.');
+
+        // A preset stored with a blank colour before validation rejected it must not break Rating settings.
+        $blankId = StringHelper::UUID();
+        $config->set(Presets::CONFIG_PATH . '.' . $blankId, ['name' => 'Stored blank', 'family' => 'rating', 'settings' => ['symbol' => 'heart', 'activeColor' => '', 'inactiveColor' => '']]);
+        $created[] = $blankId;
+        presetCheck(str_contains((new Rating())->getSettingsHtml(), 'data-bb-choose-preset'), 'Rating settings failed with a stored blank preset colour.');
         foreach ($created as $id) {
             $service->remove($id);
             presetCheck($service->getById($id) === null, 'Custom preset was not removed.');
