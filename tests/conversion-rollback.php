@@ -2,6 +2,7 @@
 
 use craft\events\FieldEvent;
 use craft\events\FieldLayoutEvent;
+use craft\fieldlayoutelements\CustomField;
 use craft\services\Fields;
 use verbb\buttonbox\ButtonBox;
 use verbb\buttonbox\fields\ActionLinks;
@@ -18,9 +19,11 @@ require __DIR__ . '/support/ConversionFixtures.php';
 $suite->test('Triggers conversion restores its original field and placements after layout write failure', function() use ($suite) {
     $field = ButtonBoxFixtures::field(Triggers::class, ['options' => [['label' => 'Docs', 'value' => '/docs', 'type' => 'link']]]);
     $rating = ButtonBoxFixtures::field(Rating::class);
-    $section = ButtonBoxFixtures::section([$field, $rating]);
-    ButtonBoxFixtures::save(ButtonBoxFixtures::entry($section, [$rating->handle => 4]));
-    $second = ButtonBoxFixtures::section([$field]);
+    // Required placements make the conversion rewrite both layouts, since Action Links can't be required.
+    $section = ButtonBoxFixtures::section([$field, $rating], [$field->handle]);
+    // The required Triggers placement is left empty, so skip validation for this content fixture.
+    ButtonBoxFixtures::save(ButtonBoxFixtures::entry($section, [$rating->handle => 4]), false);
+    $second = ButtonBoxFixtures::section([$field], [$field->handle]);
     $layoutUids = [$section->getEntryTypes()[0]->getFieldLayout()->uid, $second->getEntryTypes()[0]->getFieldLayout()->uid];
     Craft::$app->getProjectConfig()->flush();
     $before = ButtonBoxConversionFixtures::snapshot();
@@ -50,7 +53,8 @@ $suite->test('Triggers conversion restores its original field and placements aft
     $suite->same(ActionLinks::class, Craft::$app->getFields()->getFieldByUid($field->uid)::class);
     foreach ($layoutUids as $layoutUid) {
         $placement = Craft::$app->getFields()->getLayoutByUid($layoutUid)->getFieldByHandle($field->handle)->layoutElement;
-        $suite->check($placement->alwaysRefresh(), 'Converted links must refresh.');
+        // Placements stay core custom fields, and the rendered form refreshes them.
+        $suite->check($placement::class === CustomField::class && !$placement->required, 'Converted placement must be an optional core custom field.');
     }
 });
 

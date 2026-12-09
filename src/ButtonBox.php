@@ -19,7 +19,8 @@ use verbb\buttonbox\models\Settings;
 
 use Craft;
 use craft\base\Plugin;
-use craft\events\DefineFieldLayoutCustomFieldsEvent;
+use craft\errors\FieldNotFoundException;
+use craft\events\CreateFieldLayoutFormEvent;
 use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterUrlRulesEvent;
 use craft\fieldlayoutelements\CustomField;
@@ -43,7 +44,7 @@ class ButtonBox extends Plugin
     // =========================================================================
 
     public bool $hasCpSettings = true;
-    public string $schemaVersion = '3.1.0';
+    public string $schemaVersion = '3.1.1';
     public string $minVersionRequired = '3.0.0';
 
 
@@ -131,12 +132,42 @@ class ButtonBox extends Plugin
 
     private function _registerFieldLayoutListener(): void
     {
-        Event::on(FieldLayout::class, FieldLayout::EVENT_DEFINE_CUSTOM_FIELDS, function(DefineFieldLayoutCustomFieldsEvent $event) {
-            foreach ($event->fields as &$group) {
-                foreach ($group as &$element) {
-                    if ($element instanceof CustomField && $element->getField() instanceof ActionLinks) {
-                        $element = new ActionLinksField($element->getField(), ['layout' => $event->sender]);
+        // Action Links placements are stored as core `CustomField` elements, so Craft's field Replace
+        // and disabled-plugin handling treat them like any other field. Only the rendered form uses
+        // `ActionLinksField`, whose `alwaysRefresh()` keeps entry-dependent labels and URLs current.
+        Event::on(FieldLayout::class, FieldLayout::EVENT_CREATE_FORM, function(CreateFieldLayoutFormEvent $event) {
+            foreach ($event->tabs as $index => $tab) {
+                $elements = $tab->getElements();
+                $changed = false;
+
+                foreach ($elements as $key => $element) {
+                    // Exact class only, so a placement stored as `ActionLinksField` or another plugin's
+                    // `CustomField` subclass keeps its own class and behaviour.
+                    if ($element::class !== CustomField::class) {
+                        continue;
                     }
+
+                    try {
+                        $field = $element->getField();
+                    } catch (FieldNotFoundException) {
+                        continue;
+                    }
+
+                    if (!$field instanceof ActionLinks) {
+                        continue;
+                    }
+
+                    // Rebuild from the placement's own config, as Craft does when loading a layout,
+                    // so overrides, conditions and the UID that the editor matches on are kept.
+                    $elements[$key] = Craft::$app->getFields()->createLayoutElement(['type' => ActionLinksField::class] + $element->toArray());
+                    $changed = true;
+                }
+
+                if ($changed) {
+                    // Swap a copy so the layout's own tab, and anything saved from it, keeps the stored class.
+                    $tab = clone $tab;
+                    $tab->setElements($elements);
+                    $event->tabs[$index] = $tab;
                 }
             }
         });

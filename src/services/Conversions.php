@@ -1,7 +1,6 @@
 <?php
 namespace verbb\buttonbox\services;
 
-use verbb\buttonbox\fieldlayoutelements\ActionLinksField;
 use verbb\buttonbox\fields\ActionLinks;
 use verbb\buttonbox\fields\Buttons;
 use verbb\buttonbox\fields\Colours;
@@ -301,8 +300,7 @@ class Conversions extends Component
                         continue;
                     }
 
-                    // Preserve placement identity, conditions and appearance while enabling link refreshes.
-                    $element['type'] = ActionLinksField::class;
+                    // Keep the core placement type, identity, conditions and appearance. Action Links can't be required.
                     $element['required'] = false;
                     $layout['tabs'][$tabIndex]['elements'][$index] = $element;
                     $changed = true;

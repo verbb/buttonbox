@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Fixed
+- Fixed Action Links field layout placements being removed when a field layout was saved while Button Box was disabled. Updating rewrites affected field layouts in project config, so commit the resulting YAML changes.
+- Fixed Action Links fields not refreshing entry-dependent labels and URLs when added with the field layout designer’s New field button, and field layout placements not being replaceable with another field.
 - Fixed Rating fields and presets accepting a blank active or inactive colour, which made pages showing the field fail to load.
 - Fixed Visual Choice and Visual Multi-Choice fields allowing a disabled option to be the default, which made new entries fail validation.
 - Fixed Visual Choice and Visual Multi-Choice fields saving with Options Type set to “Option set” but no option set chosen.
