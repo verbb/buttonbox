@@ -147,7 +147,8 @@ for (const engine of engines.split(',')) {
         await form.getByRole('checkbox', { name: 'Default, Disabled', exact: true }).check({ force: true });
         assert.deepEqual(await flags(), [true, false], 'Choosing a disabled option as the default kept it disabled');
         await form.getByRole('button', { name: 'Actions for Disabled', exact: true }).click();
-        await page.getByRole('menuitem', { name: 'Edit option…' }).click();
+        // WebKit exposes every row's closed menu items, so match only the open menu's.
+        await page.getByRole('menuitem', { name: 'Edit option…' }).filter({ visible: true }).click();
         await page.getByText('Disable this option').click();
         await page.getByRole('button', { name: 'Done', exact: true }).click();
         assert.deepEqual(await flags(), [false, true], 'Disabling the default option kept it as the default');
