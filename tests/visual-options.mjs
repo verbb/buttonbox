@@ -9,6 +9,12 @@ assert.equal(shape.visualType, 'shape');
 assert.equal(flattenOption({ color: '#f00' }).visualType, 'solid');
 assert.equal(flattenOption({ visualType: '', icon: 'star' }).visualType, '');
 assert.equal(flattenOption({ surfaceValue: '', surface: { value: '#f00' } }).surfaceValue, '');
+// A missing or blank angle loads as the rendered default rather than an invalid blank.
+assert.equal(flattenOption({ surface: { mode: 'split', from: '#f00', to: '#00f' } }).surfaceAngle, 90);
+assert.equal(flattenOption({ surface: { mode: 'gradient', from: '#f00', to: '#00f' } }).surfaceAngle, 135);
+assert.equal(flattenOption({ visualType: 'split', surfaceAngle: '', surface: { mode: 'split' } }).surfaceAngle, 90);
+assert.equal(optionFormValues({ visualType: 'gradient', surfaceAngle: '' }).surfaceAngle, 135);
+assert.equal(flattenOption({ surface: { mode: 'split', angle: 0 } }).surfaceAngle, 0);
 assert.equal(hexColor('abc'), '#aabbcc');
 assert.equal(hexColor('#aabbcc'), '#aabbcc');
 assert.equal(hexColor('red;position:absolute'), null);

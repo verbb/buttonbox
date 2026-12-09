@@ -9,6 +9,7 @@
 - Fixed Visual Choice and Visual Multi-Choice fields allowing a disabled option to be the default, which made new entries fail validation.
 - Fixed Visual Choice and Visual Multi-Choice fields saving with Options Type set to “Option set” but no option set chosen.
 - Fixed visual options with only a `color` losing their colour when saved from the option editor.
+- Fixed split and gradient options without an angle failing to save, and Convert to Custom changing a split’s default angle from 90° to 135°.
 - Fixed element condition rules for Visual Multi-Choice fields not offering the choices from an option set or dynamic options.
 - Fixed field layout previews and input schemas for visual fields not using the choices from an option set or dynamic options.
 - Fixed converting a Triggers field not clearing the required setting on its placements in the User and Address field layouts.

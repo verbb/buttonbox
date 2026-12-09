@@ -64,6 +64,17 @@ $suite->test('Rating accepts integer identities and rejects out-of-range values'
     $suite->same(-1, $field->normalizeValue('-1', $existing));
     $suite->same(6, $field->normalizeValue('6', $existing));
 });
+$suite->test('Editor rows with a blank angle save with the rendered default angle', function() use ($suite) {
+    $row = ['surfaceValue' => '#2563eb', 'surfaceSecondary' => '#db2777', 'surfaceAngle' => ''];
+    $field = new VisualChoice(['name' => 'Angles', 'handle' => 'angles', 'options' => [
+        ['label' => 'Split', 'value' => 'split', 'visualType' => 'split'] + $row,
+        ['label' => 'Gradient', 'value' => 'gradient', 'visualType' => 'gradient'] + $row,
+    ]]);
+    $suite->check($field->validate(['options']), 'Blank angles failed validation: ' . json_encode($field->getErrors()));
+    $options = $field->resolveOptions();
+    $suite->same(90, $options[0]['surface']['angle'] ?? null);
+    $suite->same(135, $options[1]['surface']['angle'] ?? null);
+});
 $suite->test('Element previews encode stored values and labels', function() use ($suite, $existing) {
     $payload = '<img src=x onerror=alert(1)>';
     $options = [['label' => 'Black & <b>white</b>', 'value' => 'mono'], ['label' => 'Plain', 'value' => 'plain']];

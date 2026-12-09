@@ -180,10 +180,13 @@ class Options extends Component
                 $visual = $option['visualType'];
                 $primary = $option['surfaceValue'] ?? '';
                 $secondary = $option['surfaceSecondary'] ?? '';
+                // A blank angle uses the rendered default: 90 for splits and 135 for gradients.
+                $angle = $option['surfaceAngle'] ?? '';
+                $angle = $angle !== '' ? $angle : ($visual === 'split' ? 90 : 135);
                 $surface = match ($visual) {
                     '', 'image', 'icon' => [],
                     'solid', 'width', 'ratio' => ['mode' => $visual, 'value' => $primary],
-                    'split', 'gradient' => ['mode' => $visual, 'from' => $primary, 'to' => $secondary, 'angle' => $option['surfaceAngle'] ?? 135],
+                    'split', 'gradient' => ['mode' => $visual, 'from' => $primary, 'to' => $secondary, 'angle' => $angle],
                     'foregroundBackground' => ['mode' => $visual, 'from' => $primary, 'to' => $secondary],
                     'text' => ['mode' => $visual, 'size' => $primary],
                     'shape' => ['mode' => $visual, 'radius' => $primary, 'aspectRatio' => $secondary],

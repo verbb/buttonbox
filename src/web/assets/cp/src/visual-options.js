@@ -1,12 +1,15 @@
 // Keep blank strings and numeric zero distinct when editing existing option metadata.
 export function flattenOption(option) {
     const surface = option.surface || {};
+    const visualType = option.visualType ?? (option.imageUrl ? 'image' : option.icon ? 'icon' : surface.mode ?? option.surfaceMode ?? (option.color ? 'solid' : ''));
+    const angle = option.surfaceAngle ?? surface.angle ?? '';
     return {
         ...option,
-        visualType: option.visualType ?? (option.imageUrl ? 'image' : option.icon ? 'icon' : surface.mode ?? option.surfaceMode ?? (option.color ? 'solid' : '')),
+        visualType,
         surfaceValue: option.surfaceValue ?? surface.value ?? surface.from ?? surface.radius ?? surface.size ?? option.color ?? '',
         surfaceSecondary: option.surfaceSecondary ?? surface.to ?? surface.aspectRatio ?? '',
-        surfaceAngle: option.surfaceAngle ?? surface.angle ?? 135,
+        // A missing angle uses the rendered default: 90 for splits and 135 for gradients.
+        surfaceAngle: angle === '' ? (visualType === 'split' ? 90 : 135) : angle,
     };
 }
 
