@@ -72,6 +72,12 @@ dropdownCheck($dom->query('//pk-select[@invalid]')->length === 1 && str_contains
 dropdownCheck($dom->query('//pk-option[@disabled and contains(@label,"Unavailable:")]')->length === 1, 'Removed options can be selected again.');
 $disabled = dropdownDom($field->getInputHtml($field->normalizeValue('disabled', null), null));
 dropdownCheck($disabled->query('//pk-select[@invalid]')->length === 1, 'An existing disabled selection is not identified.');
+$disabledHtml = $field->getInputHtml($field->normalizeValue('disabled', $existing), $existing);
+$disabled = dropdownDom($disabledHtml);
+$disabledValue = 'base64:' . base64_encode('disabled');
+dropdownCheck(!str_contains($disabledHtml, 'Unavailable:') && $disabled->query('//pk-option[@value="' . $disabledValue . '"]')->length === 1, 'A disabled selection was duplicated as a removed value.');
+dropdownCheck(trim($disabled->query('//p[@data-dropdown-warning]')->item(0)->textContent) === 'Not in this theme', 'A disabled selection lost its unavailable reason.');
+dropdownCheck($disabled->query('//input[@data-dropdown-value]')->item(0)->getAttribute('value') === $disabledValue, 'A disabled selection is no longer submitted.');
 
 $static = dropdownDom($field->getStaticHtml($value, new Entry()));
 dropdownCheck($static->query('//pk-select[@disabled]')->length === 1 && $static->query('//input[@disabled]')->length === 1, 'Static output is interactive or submits content.');

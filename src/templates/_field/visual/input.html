@@ -31,7 +31,8 @@
     {% for option in options %}
         {% set selected = option.selected ?? (option.value in selectedValues) %}
         {% if selected %}{% set selectedLabel = option.label %}{% set hasSelection = true %}{% endif %}
-        {% set optionDisabled = option.disabled or static %}
+        {# A stored disabled choice keeps an enabled input so it still submits and the author can deselect it. Validation still rejects it if it's kept. #}
+        {% set optionDisabled = static or (option.disabled and not selected) %}
         {% set hasVisual = option.imageUrl or option.iconSvg or option.surfaceStyle or option.color %}
         {% set labelVisible = showLabels or not hasVisual %}
         {% set reason = option.disabled ? option.explanation | trim : '' %}
@@ -50,8 +51,8 @@
                 option.invalid ?? false ? 'is-invalid' : false,
             ] | filter,
             id: optionId,
-            tabindex: option.disabled and tooltipId and not static ? 0 : false,
-            aria: { disabled: option.disabled ? 'true' : false, label: option.disabled ? option.label : false },
+            tabindex: optionDisabled and option.disabled and tooltipId and not static ? 0 : false,
+            aria: { disabled: optionDisabled and option.disabled ? 'true' : false, label: option.disabled ? option.label : false },
         }) }}>
             <input {{ attr({
                 class: 'buttonbox-visual__input',

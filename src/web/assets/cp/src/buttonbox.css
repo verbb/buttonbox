@@ -146,6 +146,11 @@
     opacity: 0.55;
 }
 
+/* A stored disabled choice keeps an enabled input so the author can deselect it. */
+.buttonbox-visual__option.is-disabled:has(> .buttonbox-visual__input:not(:disabled)) {
+    cursor: pointer;
+}
+
 .buttonbox-visual__option.is-invalid .buttonbox-visual__control {
     border-color: var(--red-500);
     background: var(--red-050);

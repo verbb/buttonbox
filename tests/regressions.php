@@ -31,6 +31,28 @@ foreach ([['one', 'removed'], ['removed'], ['0', 'removed', 'one']] as $values) 
         $suite->same(false, end($restored)->valid);
     });
 }
+$suite->test('Stored disabled choices stay on their configured option, and only removed values get a stand-in', function() use ($suite, $existing) {
+    $options = [['label' => 'Editorial', 'value' => 'editorial'], ['label' => 'Retired', 'value' => 'retired', 'disabled' => true, 'explanation' => 'Retired in 2026']];
+    $retired = 'base64:' . base64_encode('retired');
+    foreach ([
+        [new VisualChoice(['handle' => 'choice', 'presentation' => 'segmented', 'options' => $options]), 'retired', 'removed'],
+        [new VisualMultiChoice(['handle' => 'multi', 'presentation' => 'chip', 'options' => $options]), ['editorial', 'retired'], ['removed']],
+    ] as [$field, $raw, $removed]) {
+        $html = $field->getInputHtml($field->normalizeValue($raw, $existing), $existing);
+        $dom = new DOMDocument();
+        @$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+        $inputs = (new DOMXPath($dom))->query('//input[@value="' . $retired . '"]');
+        $suite->check(!str_contains($html, 'Unavailable:'), $field::class . ' showed a disabled choice as removed.');
+        $suite->same(1, $inputs->length, $field::class . ' duplicated the disabled choice.');
+        $suite->check($inputs->item(0)->hasAttribute('checked') && !$inputs->item(0)->hasAttribute('disabled'), $field::class . ' did not keep the stored disabled choice selected and submitted.');
+        $suite->check(str_contains($inputs->item(0)->parentNode->getAttribute('class'), 'is-invalid'), $field::class . ' did not flag the stored disabled choice.');
+        $suite->check(!$inputs->item(0)->parentNode->hasAttribute('aria-disabled'), $field::class . ' announced the stored disabled choice as disabled while it can be changed.');
+        $suite->check(str_contains($html, 'Retired in 2026'), $field::class . ' lost the unavailable reason.');
+        $static = $field->getStaticHtml($field->normalizeValue($raw, $existing), $existing);
+        $suite->check(!str_contains($static, 'Unavailable:') && !preg_match('/<input(?![^>]*\bdisabled\b)[^>]*buttonbox-visual__input/', $static), $field::class . ' static output became interactive.');
+        $suite->check(str_contains($field->getInputHtml($field->normalizeValue($removed, $existing), $existing), 'Unavailable: removed'), $field::class . ' lost the removed-value stand-in.');
+    }
+});
 $suite->test('Multi-choice retains Craft option order, deduplication and empty storage', function() use ($suite, $existing) {
     $field = new VisualMultiChoice(['options' => [['label' => 'One', 'value' => 'one'], ['label' => 'Two', 'value' => 'two']]]);
     $suite->same(['one', 'two', 'removed'], $field->serializeValue($field->normalizeValue(['two', 'one', 'one', 'removed', 'removed'], $existing), $existing));

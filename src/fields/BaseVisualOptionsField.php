@@ -572,7 +572,7 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         if ($value instanceof MultiVisualOptionData) {
             foreach ($value as $selectedOption) {
                 if (!$selectedOption->valid) {
-                    $options[] = $this->_invalidInputOption((string)$selectedOption->value);
+                    $this->_addUnavailableSelection($options, $selectedOption);
                 }
             }
         } elseif ($value instanceof SingleVisualOptionData && !$value->valid && $value->value !== null) {
@@ -580,7 +580,7 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
                 Craft::$app->getView()->setInitialDeltaValue($this->handle, $this->encodeValue($value->value));
             }
 
-            $options[] = $this->_invalidInputOption((string)$value->value);
+            $this->_addUnavailableSelection($options, $value);
         }
 
         $template = $this->presentation === 'dropdown' && !static::$multi ? 'dropdown' : 'input';
@@ -641,6 +641,25 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         $color = ColorValidator::normalizeColor($color);
 
         return (new ColorValidator())->validate($color) ? $color : null;
+    }
+
+    private function _addUnavailableSelection(array &$options, VisualOptionData $selection): void
+    {
+        // A disabled choice is still configured, so it keeps its own option and reason. Only values missing from the option source get a stand-in.
+        if ($selection->disabled) {
+            $value = $this->encodeValue((string)$selection->value);
+
+            foreach ($options as &$option) {
+                if ($option['value'] === $value) {
+                    $option['selected'] = true;
+                    $option['invalid'] = true;
+
+                    return;
+                }
+            }
+        }
+
+        $options[] = $this->_invalidInputOption((string)$selection->value);
     }
 
     private function _invalidInputOption(string $value): array
