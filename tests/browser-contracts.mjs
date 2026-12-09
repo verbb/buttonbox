@@ -216,6 +216,21 @@ for (const engine of engines.split(',')) {
         const seam = await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.buttonbox-rating__option')), [(first.right + second.left) / 2, first.top + first.height / 2]);
         assert.ok(seam, 'The seam between symbols is outside every rating option');
     });
+    await test('Position grids keep physical left and right in a right-to-left control panel', async (page) => {
+        await page.goto(new URL('rtl.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        const cell = (id, name) => page.locator(`#${id}`).getByRole('radio', { name, exact: true });
+        const left = async (id, name) => (await cell(id, name).locator('xpath=..').boundingBox()).x;
+        assert.ok(await left('rtlGrid', 'Top left') < await left('rtlGrid', 'Top right'), 'Top left is not on the left');
+        assert.ok(await left('rtlGrid', 'Bottom left') < await left('rtlGrid', 'Bottom center'), 'Bottom left is not on the left');
+        assert.ok(await left('rtlHorizontal', 'Left') < await left('rtlHorizontal', 'Right'), 'Left alignment is not on the left');
+        // Arrow keys follow the visible geometry.
+        await cell('rtlGrid', 'Center').press('ArrowRight');
+        assert.equal(await page.locator('#rtlGrid input:checked').getAttribute('value'), 'base64:Y2VudGVyLXJpZ2h0', 'ArrowRight did not select Center right');
+        assert.ok(await left('rtlGrid', 'Center right') > await left('rtlGrid', 'Center'), 'ArrowRight moved the selection left');
+        await cell('rtlHorizontal', 'Center').press('ArrowLeft');
+        assert.equal(await page.locator('#rtlHorizontal input:checked').getAttribute('value'), 'base64:bGVmdA==', 'ArrowLeft did not select Left');
+    });
     await test('focus rings resolve without a customised Craft token', async (page) => {
         // Craft defines --focus-ring-color only when customised; the ring must still resolve to a colour.
         await page.locator('#position').getByRole('radio', { name: 'Center', exact: true }).focus();

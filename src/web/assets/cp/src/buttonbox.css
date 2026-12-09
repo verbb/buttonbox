@@ -379,6 +379,9 @@
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-md);
     background: var(--border-hairline);
+    /* The grid is a physical map of the stored positions (left is left on the page), so it must not
+       mirror with a right-to-left control panel language. Arrow keys follow this same order. */
+    direction: ltr;
 }
 
 .buttonbox-position--vertical {

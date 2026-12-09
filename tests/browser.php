@@ -51,6 +51,15 @@ window.events = [];
 for (const type of ["input", "change"]) document.querySelector("#fixture").addEventListener(type, event => { if (event.target.matches("[data-dropdown-value]")) window.events.push([type, event.target.name, event.target.value]); });
 </script></body></html>';
 file_put_contents('/app/web/index.html', $html);
+
+// Position grids in a right-to-left control panel.
+$rtlHtml = '';
+foreach (['rtlGrid' => new Position(['showTooltips' => false]), 'rtlHorizontal' => new Position(['showTooltips' => false, 'mode' => 'horizontal'])] as $handle => $field) {
+    $field->handle = $handle;
+    $field->name = $handle;
+    $rtlHtml .= '<fieldset id="' . $handle . '"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('center', $entry), $entry), 'fields[nested]') . '</fieldset>';
+}
+file_put_contents('/app/web/rtl.html', '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Button Box RTL fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body dir="rtl"><form id="rtl" onsubmit="return false">' . $rtlHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 file_put_contents('/app/web/submitted.html', '<!doctype html><title>Submitted</title><p>Submitted</p>');
 
 $view = Craft::$app->getView();
