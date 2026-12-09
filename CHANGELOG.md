@@ -11,6 +11,7 @@
 - Fixed visual options with only a `color` losing their colour when saved from the option editor.
 - Fixed split and gradient options without an angle failing to save, and Convert to Custom changing a split’s default angle from 90° to 135°.
 - Fixed visual choice fields showing a stored disabled option as a removed value, instead of selecting it with its Unavailable reason.
+- Fixed untouched visual choice fields holding an unavailable value being marked as changed in drafts, which stopped updates to the entry from merging into them.
 - Fixed element condition rules for Visual Multi-Choice fields not offering the choices from an option set or dynamic options.
 - Fixed field layout previews and input schemas for visual fields not using the choices from an option set or dynamic options.
 - Fixed option and action dialogs requesting scripts from the site root, which caused 404 errors in the browser console.

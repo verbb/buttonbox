@@ -576,10 +576,8 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
                 }
             }
         } elseif ($value instanceof SingleVisualOptionData && !$value->valid && $value->value !== null) {
-            if (!$static) {
-                Craft::$app->getView()->setInitialDeltaValue($this->handle, $this->encodeValue($value->value));
-            }
-
+            // The input renders the stored value as it is, so Craft's delta tracking can use the form's first serialization.
+            // An explicit initial value wouldn't match, because every presentation except Dropdown also posts an empty fallback.
             $this->_addUnavailableSelection($options, $value);
         }
 

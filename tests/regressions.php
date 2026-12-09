@@ -195,4 +195,35 @@ $suite->test('Option editor rows leave the mode unset for colour-only options', 
     $suite->same(null, $row['surfaceMode'] ?? null, 'Colour-only option reached the editor with a mode.');
     $suite->same('#64748b', $row['surfaceValue'] ?? null);
 });
+$suite->test('Untouched unavailable single choices serialise to their initial delta value', function() use ($suite, $existing) {
+    $options = [['label' => 'Alpha', 'value' => 'alpha'], ['label' => 'Gamma', 'value' => 'gamma', 'disabled' => true, 'explanation' => 'Retired']];
+    $view = Craft::$app->getView();
+    foreach (['buttons', 'segmented', 'chip', 'dropdown'] as $presentation) {
+        foreach (['gamma', 'removed'] as $raw) {
+            $handle = 'delta' . ucfirst($presentation) . ucfirst($raw);
+            $field = new VisualChoice(['handle' => $handle, 'presentation' => $presentation, 'options' => $options]);
+            $view->setIsDeltaRegistrationActive(true);
+            try {
+                $html = $field->getInputHtml($field->normalizeValue($raw, $existing), $existing);
+            } finally {
+                $view->setIsDeltaRegistrationActive(false);
+            }
+            $dom = new DOMDocument();
+            @$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+            $posted = [];
+            foreach ((new DOMXPath($dom))->query('//input[@name="' . $handle . '"]') as $input) {
+                if (!$input->hasAttribute('disabled') && ($input->getAttribute('type') === 'hidden' || $input->hasAttribute('checked'))) {
+                    $posted[] = $input->getAttribute('value');
+                }
+            }
+            if (array_key_exists($handle, $view->getInitialDeltaValues())) {
+                // Craft compares an initial delta value with the params the form posts, so an untouched field must match it.
+                $suite->same([(string)$view->getInitialDeltaValues()[$handle]], $posted, "An untouched $presentation field holding '$raw' is posted as changed.");
+            } else {
+                // Without an initial value, Craft's baseline is the form itself, so it must still post the stored value.
+                $suite->same('base64:' . base64_encode($raw), end($posted), "An untouched $presentation field holding '$raw' no longer posts its stored value.");
+            }
+        }
+    }
+});
 $suite->finish();
