@@ -15,6 +15,7 @@
 - Fixed element condition rules for Visual Multi-Choice fields not offering the choices from an option set or dynamic options.
 - Fixed field layout previews and input schemas for visual fields not using the choices from an option set or dynamic options.
 - Fixed Position fields mirroring their grid in right-to-left control panel languages, which selected the opposite side and reversed the arrow keys.
+- Fixed optional Position and Width fields not clearing a disabled or removed value when it was chosen again or Delete was pressed, unless the clear button was shown.
 - Fixed option and action dialogs requesting scripts from the site root, which caused 404 errors in the browser console.
 - Fixed converting a Triggers field not clearing the required setting on its placements in the User and Address field layouts.
 - Fixed converting a legacy field clearing its Default Tip and Default Warning on Craft 5.12 and later.

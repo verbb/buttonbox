@@ -60,6 +60,19 @@ foreach (['rtlGrid' => new Position(['showTooltips' => false]), 'rtlHorizontal' 
     $rtlHtml .= '<fieldset id="' . $handle . '"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('center', $entry), $entry), 'fields[nested]') . '</fieldset>';
 }
 file_put_contents('/app/web/rtl.html', '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Button Box RTL fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body dir="rtl"><form id="rtl" onsubmit="return false">' . $rtlHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
+// Optional Positions and a Width without a clear button, storing disabled and removed values.
+$unavailableHtml = '';
+foreach ([
+    'disabledPosition' => [new Position(['showTooltips' => false, 'allowedPositions' => ['top-left', 'top-center', 'center-left', 'center', 'center-right', 'bottom-left', 'bottom-center', 'bottom-right']]), 'top-right'],
+    'removedPosition' => [new Position(['showTooltips' => false]), 'removed'],
+    'removedWidth' => [new WidthChoice(['showTooltips' => false]), 'removed'],
+] as $handle => [$field, $raw]) {
+    $field->handle = $handle;
+    $field->name = $handle;
+    $unavailableHtml .= '<fieldset id="' . $handle . '"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue($raw, $entry), $entry), 'fields[nested]') . '</fieldset>';
+}
+file_put_contents('/app/web/unavailable.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box unavailable fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="unavailable" onsubmit="return false">' . $unavailableHtml . '<button type="reset">Reset</button></form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 file_put_contents('/app/web/submitted.html', '<!doctype html><title>Submitted</title><p>Submitted</p>');
 
 $view = Craft::$app->getView();

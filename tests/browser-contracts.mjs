@@ -231,6 +231,51 @@ for (const engine of engines.split(',')) {
         await cell('rtlHorizontal', 'Center').press('ArrowLeft');
         assert.equal(await page.locator('#rtlHorizontal input:checked').getAttribute('value'), 'base64:bGVmdA==', 'ArrowLeft did not select Left');
     });
+    await test('optional Positions clear unavailable values without a clear button', async (page) => {
+        await page.goto(new URL('unavailable.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        const value = (name) => page.evaluate((key) => [...new FormData(document.querySelector('#unavailable'))].filter(([field]) => field === key).map(([, entry]) => entry), `fields[nested][${name}]`);
+        const reset = async () => {
+            await page.getByRole('button', { name: 'Reset', exact: true }).click();
+            await settle(page);
+        };
+        const stored = 'base64:dG9wLXJpZ2h0';
+        const cell = page.locator('#disabledPosition .buttonbox-position__option.is-disabled');
+        assert.deepEqual(await value('disabledPosition'), [stored]);
+        // The cell is aria-disabled, so skip Playwright's enabled check; the click is still a real pointer click.
+        await cell.click({ force: true });
+        await settle(page);
+        assert.deepEqual(await value('disabledPosition'), [''], 'Choosing the disabled stored position again did not clear it');
+        assert.ok(await page.locator('#disabledPosition [data-position-invalid]').isHidden(), 'Cleared Position kept its unavailable warning');
+        assert.equal(await page.locator('#disabledPosition .is-selected').count(), 0, 'Cleared Position kept its selected cell');
+        await cell.click({ force: true });
+        assert.deepEqual(await value('disabledPosition'), [''], 'Clicking a cleared disabled position selected it again');
+        for (const key of ['Delete', 'Backspace', ' ']) {
+            await reset();
+            assert.deepEqual(await value('disabledPosition'), [stored], 'Reset lost the disabled stored position');
+            await cell.press(key);
+            assert.deepEqual(await value('disabledPosition'), [''], `${key} on the disabled stored position did not clear it`);
+        }
+        // A removed position has no cell, so Delete on any position clears it without selecting that position.
+        assert.deepEqual(await value('removedPosition'), ['base64:cmVtb3ZlZA==']);
+        await page.locator('#removedPosition').getByRole('radio', { name: 'Center', exact: true }).press('Delete');
+        assert.deepEqual(await value('removedPosition'), [''], 'Delete did not clear the removed position');
+        assert.ok(await page.locator('#removedPosition [data-position-invalid]').isHidden(), 'Cleared Position kept its unavailable warning');
+        // Once cleared, Delete on an unselected position changes nothing.
+        await page.locator('#removedPosition').getByRole('radio', { name: 'Center', exact: true }).press('Delete');
+        assert.deepEqual(await value('removedPosition'), ['']);
+        await reset();
+        assert.deepEqual(await value('removedPosition'), ['base64:cmVtb3ZlZA=='], 'Reset lost the removed position');
+        // After another position replaces it, Delete on a different position leaves that choice alone.
+        await page.locator('#removedPosition').getByRole('radio', { name: 'Top left', exact: true }).press('Space');
+        await page.locator('#removedPosition').getByRole('radio', { name: 'Center', exact: true }).press('Delete');
+        assert.deepEqual((await value('removedPosition')).at(-1), 'base64:dG9wLWxlZnQ=', 'Delete on an unselected position cleared the replacement');
+        // Width shares the fallback, so Delete on any width clears an unavailable width.
+        assert.deepEqual(await value('removedWidth'), ['base64:cmVtb3ZlZA==']);
+        await page.locator('#removedWidth').getByRole('radio', { name: '50%', exact: true }).press('Delete');
+        assert.deepEqual(await value('removedWidth'), [''], 'Delete did not clear the removed width');
+        assert.ok(await page.locator('#removedWidth [data-width-invalid]').isHidden(), 'Cleared Width kept its unavailable warning');
+    });
     await test('focus rings resolve without a customised Craft token', async (page) => {
         // Craft defines --focus-ring-color only when customised; the ring must still resolve to a colour.
         await page.locator('#position').getByRole('radio', { name: 'Center', exact: true }).focus();

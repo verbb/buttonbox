@@ -80,13 +80,43 @@ $(document).on('click.buttonboxDeselect', '[data-bb-clearable] input[type=radio]
     setTimeout(() => clearChoice(input.closest('[data-bb-clearable]'), input));
 });
 
+// An unavailable stored value submits through a non-empty fallback until an enabled option replaces it or it is cleared.
+function hasUnavailableValue(host) {
+    const replaced = [...host.querySelectorAll('input[type=radio]')].some((input) => input.checked && !input.disabled);
+    return Boolean(host.querySelector('[data-bb-fallback]')?.value) && !replaced;
+}
+
 // Chromium and WebKit do not click an already-checked radio on Space, so handle the keyboard here.
 $(document).on('keydown.buttonboxDeselect', '[data-bb-clearable] input[type=radio]', function(event) {
     const input = event.currentTarget;
-    if (![' ', 'Delete', 'Backspace'].includes(event.key) || !input.checked) return;
+    const host = input.closest('[data-bb-clearable]');
+    // A removed value has no option to press Delete on, so Delete on any option clears an unavailable value.
+    const clearsUnavailable = ['Delete', 'Backspace'].includes(event.key) && hasUnavailableValue(host);
+    if (![' ', 'Delete', 'Backspace'].includes(event.key) || (!input.checked && !clearsUnavailable)) return;
     event.preventDefault();
     input.dataset.bbKeyCleared = '1';
-    clearChoice(input.closest('[data-bb-clearable]'), input);
+    clearChoice(host, input);
+});
+
+// A disabled stored value keeps its checked radio disabled, so the radio gets no clicks or focus.
+// Its label is focusable instead, and choosing it again or pressing Delete on it clears the value.
+function isUnavailableSelection(label) {
+    const input = label.querySelector('input[type=radio]');
+    return Boolean(input?.disabled && input.checked) && hasUnavailableValue(label.closest('[data-bb-clearable]'));
+}
+
+$(document).on('click.buttonboxDeselect', '[data-bb-clearable] label[aria-disabled="true"]', function(event) {
+    const label = event.currentTarget;
+    if (isUnavailableSelection(label)) clearChoice(label.closest('[data-bb-clearable]'), label);
+});
+
+$(document).on('keydown.buttonboxDeselect', '[data-bb-clearable] label[aria-disabled="true"]', function(event) {
+    const label = event.currentTarget;
+    if (event.target !== label || ![' ', 'Delete', 'Backspace'].includes(event.key)) return;
+    const host = label.closest('[data-bb-clearable]');
+    if (!isUnavailableSelection(label) && !(event.key !== ' ' && hasUnavailableValue(host))) return;
+    event.preventDefault();
+    clearChoice(host, label);
 });
 
 $(document).on('keyup.buttonboxDeselect blur.buttonboxDeselect', '[data-bb-clearable] input[type=radio]', function(event) {
