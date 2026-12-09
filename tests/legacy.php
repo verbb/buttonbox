@@ -11,6 +11,7 @@ use verbb\buttonbox\fields\TextSize;
 use verbb\buttonbox\fields\Triggers;
 use verbb\buttonbox\fields\Width;
 use verbb\buttonbox\fields\WidthChoice;
+use verbb\buttonbox\helpers\Compatibility;
 use verbb\buttonbox\web\assets\cp\ButtonBoxAsset;
 use verbb\buttonbox\web\assets\cp\LegacyAsset;
 use verbb\buttonbox\web\assets\cp\SettingsAsset;
@@ -99,6 +100,13 @@ $suite->test('Only element CP inputs emit non-throwing legacy deprecations', fun
         Craft::$app->set('request', $originalRequest);
         Craft::$app->set('deprecator', $originalDeprecator);
     }
+});
+
+$suite->test('Legacy settings notices show the full conversion command', function() use ($suite) {
+    $command = '<code>php craft buttonbox/convert/field &lt;handle&gt;</code>';
+    $suite->check(str_contains(Compatibility::settingsNotice('Visual Choice'), $command), 'The notice dropped the conversion command placeholder.');
+    $field = new Buttons(['handle' => 'legacyNoticeButtons', 'options' => [['label' => 'One', 'value' => 'one', 'default' => true, 'showLabel' => true, 'imageUrl' => '']]]);
+    $suite->check(str_contains($field->getSettingsHtml(), $command), 'Legacy field settings dropped the conversion command placeholder.');
 });
 
 $triggerHtml = function(array $rows, string $title = 'Example'): string {

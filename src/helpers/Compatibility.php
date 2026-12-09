@@ -5,6 +5,7 @@ use Craft;
 use craft\base\ElementInterface;
 use craft\base\FieldInterface;
 use craft\helpers\Html;
+use craft\helpers\Markdown;
 use craft\web\Request;
 
 class Compatibility
@@ -44,9 +45,10 @@ class Compatibility
 
     public static function settingsNotice(string $replacement): string
     {
-        return Html::tag('div', Html::tag('p', Craft::t('buttonbox', 'This legacy field remains supported in Button Box 5.x. New fields should use {replacement}; preview a conversion with `php craft buttonbox/convert/field <handle>`.', [
+        // Render the backticked command as code, which also encodes its `<handle>` placeholder.
+        return Html::tag('div', Html::tag('p', Markdown::processParagraph(Craft::t('buttonbox', 'This legacy field remains supported in Button Box 5.x. New fields should use {replacement}; preview a conversion with `php craft buttonbox/convert/field <handle>`.', [
             'replacement' => $replacement,
-        ])), [
+        ]))), [
             'class' => ['readable', 'pane', 'notice', 'mb-l'],
         ]);
     }

@@ -20,6 +20,7 @@
 - Fixed option and action dialogs requesting scripts from the site root, which caused 404 errors in the browser console.
 - Fixed converting a Triggers field not clearing the required setting on its placements in the User and Address field layouts.
 - Fixed converting a legacy field clearing its Default Tip and Default Warning on Craft 5.12 and later.
+- Fixed the legacy field settings notice not showing the field handle placeholder in its conversion command.
 
 ## 5.1.2 - 2026-12-05
 
