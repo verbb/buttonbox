@@ -434,7 +434,7 @@ class Conversions extends Component
 
     private function _baseFieldConfig(FieldInterface $field): array
     {
-        return [
+        $config = [
             'id' => $field->id,
             'uid' => $field->uid,
             'name' => $field->name,
@@ -446,6 +446,15 @@ class Conversions extends Component
             'translationMethod' => $field->translationMethod,
             'translationKeyFormat' => $field->translationKeyFormat,
         ];
+
+        // Field-level tips and warnings only exist from Craft 5.12.
+        foreach (['tip', 'warning'] as $property) {
+            if (property_exists($field, $property)) {
+                $config[$property] = $field->$property;
+            }
+        }
+
+        return $config;
     }
 
     private function _visualSettings(Buttons|Colours|TextSize|Width $field): array

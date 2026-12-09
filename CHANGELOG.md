@@ -12,6 +12,7 @@
 - Fixed element condition rules for Visual Multi-Choice fields not offering the choices from an option set or dynamic options.
 - Fixed field layout previews and input schemas for visual fields not using the choices from an option set or dynamic options.
 - Fixed converting a Triggers field not clearing the required setting on its placements in the User and Address field layouts.
+- Fixed converting a legacy field clearing its Default Tip and Default Warning on Craft 5.12 and later.
 
 ## 5.1.2 - 2026-12-05
 

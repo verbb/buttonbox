@@ -6,6 +6,7 @@ use verbb\buttonbox\fields\Colours;
 use verbb\buttonbox\fields\Rating;
 use verbb\buttonbox\fields\Stars;
 use verbb\buttonbox\fields\TextSize;
+use verbb\buttonbox\fields\Triggers;
 use verbb\buttonbox\fields\VisualChoice;
 
 require __DIR__ . '/support/isolated.php';
@@ -147,6 +148,26 @@ $suite->test('Stars conversion keeps positive values and maps zero to null on re
         $expected[] = ['id' => $entry->id, 'handle' => $field->handle, 'class' => Rating::class, 'stored' => $value, 'serialized' => $value];
     }
     ButtonBoxFixtures::assertFreshProcess($expected);
+});
+
+$suite->test('Conversion keeps field-level tips and warnings', function() use ($suite) {
+    if (!property_exists(craft\base\Field::class, 'tip')) {
+        // Craft added field-level tips and warnings in 5.12.
+        echo "SKIP field-level tips and warnings need Craft 5.12 or later\n";
+        return;
+    }
+    $guidance = ['tip' => 'Field tip', 'warning' => 'Field warning'];
+    // Stars uses the shared replacement path; Triggers converts separately to Action Links.
+    foreach ([Stars::class => [], Triggers::class => ['options' => [['label' => 'Docs', 'value' => 'https://example.com', 'type' => 'link']]]] as $class => $settings) {
+        $field = ButtonBoxFixtures::field($class, $settings + $guidance);
+        ButtonBox::$plugin->getConversions()->convert($field->handle);
+        Craft::$app->getFields()->refreshFields();
+        $converted = Craft::$app->getFields()->getFieldByUid($field->uid);
+        $suite->check(!$converted instanceof $class, 'The field was not converted: ' . $class);
+        $suite->same($guidance, ['tip' => $converted->tip, 'warning' => $converted->warning], $class);
+        $config = Craft::$app->getProjectConfig()->get('fields.' . $field->uid);
+        $suite->same($guidance, ['tip' => $config['tip'] ?? null, 'warning' => $config['warning'] ?? null], $class . ' project config');
+    }
 });
 
 $suite->finish();
