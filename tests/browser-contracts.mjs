@@ -104,6 +104,18 @@ for (const engine of engines.split(',')) {
         await change('types[visual][appearance][size]', 'sm');
         assert.ok(await page.evaluate(() => { const $form = $('#settings-visual'); return $form.data('initialSerializedValue') !== $form.serialize(); }), 'A real settings edit was not detected');
     });
+    await test('option dialogs load lazy chunks from the asset folder', async (page) => {
+        const chunks = [];
+        page.on('request', (request) => { if (request.url().includes('/chunks/')) chunks.push(new URL(request.url()).pathname); });
+        await page.goto(new URL('settings.html', url).href);
+        await page.waitForFunction(() => document.querySelectorAll('[data-bb-kit-values]').length === 5);
+        const markdown = page.waitForResponse((response) => response.url().includes('/chunks/markdown-'));
+        await page.locator('#settings-visual [aria-label^="Actions for"]').first().click();
+        await page.getByText('Edit option…', { exact: true }).first().click();
+        await markdown;
+        await page.waitForLoadState('networkidle');
+        assert.deepEqual(chunks.filter((path) => !path.startsWith('/dist/chunks/')), [], 'Chunks were requested outside the asset folder');
+    });
     await test('settings previews keep a trial selection until defaults change', async (page) => {
         await page.goto(new URL('settings.html', url).href);
         await page.waitForFunction(() => $('#settings-visual .buttonbox-visual-settings').data('buttonboxSettings'));

@@ -7,6 +7,8 @@ const entries = ['input.js', 'settings.js', 'option-sets.js', 'legacy.js', 'sett
 
 export default defineConfig({
     root,
+    // Resolve lazy chunk preloads from the published asset bundle, not the site root.
+    base: './',
     input: Object.fromEntries(entries.map((entry) => [entry, resolve(root, 'src', entry)])),
     plugins: [{
         name: 'buttonbox-classic-loaders',
