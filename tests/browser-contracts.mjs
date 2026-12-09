@@ -125,6 +125,21 @@ for (const engine of engines.split(',')) {
         await serve('');
         assert.deepEqual(await checked(), [], 'A changed default did not replace the trial selection');
     });
+    await test('visual option editor never keeps a disabled default', async (page) => {
+        await page.goto(new URL('settings.html', url).href);
+        await page.waitForFunction(() => $('#settings-visual .buttonbox-visual-settings').data('buttonboxSettings'));
+        const form = page.locator('#settings-visual');
+        // [default, disabled] for the fixture's disabled option.
+        const flags = () => page.evaluate(() => $('#settings-visual .buttonbox-visual-settings').data('buttonboxSettings').readRows().map((row) => [row.default, row.disabled])[2]);
+        // Plugin Kit's styled control covers the native checkbox.
+        await form.getByRole('checkbox', { name: 'Default, Disabled', exact: true }).check({ force: true });
+        assert.deepEqual(await flags(), [true, false], 'Choosing a disabled option as the default kept it disabled');
+        await form.getByRole('button', { name: 'Actions for Disabled', exact: true }).click();
+        await page.getByRole('menuitem', { name: 'Edit option…' }).click();
+        await page.getByText('Disable this option').click();
+        await page.getByRole('button', { name: 'Done', exact: true }).click();
+        assert.deepEqual(await flags(), [false, true], 'Disabling the default option kept it as the default');
+    });
     await test('optional single choices clear, and hover previews follow the pointer', async (page) => {
         const value = (name) => page.evaluate((key) => [...new FormData(document.querySelector('#fixture'))].filter(([field]) => field === key).map(([, entry]) => entry), name);
         const clear = (id) => page.locator(`#${id}`).getByRole('button', { name: 'Clear selection', exact: true });

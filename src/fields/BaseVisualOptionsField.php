@@ -221,6 +221,11 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
                 $this->addError('options', Craft::t('buttonbox', 'Option labels and values must be unique.'));
             }
 
+            // A disabled default would make every new element fail validation.
+            if (!empty($option['default']) && !empty($option['disabled'])) {
+                $this->addError('options', Craft::t('buttonbox', 'Option {number} cannot be both the default and disabled.', ['number' => $index + 1]));
+            }
+
             $labels[] = $option['label'];
             $values[] = $option['value'];
             $defaults += !empty($option['default']) ? 1 : 0;
@@ -476,6 +481,20 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
     protected function options(): array
     {
         return $this->resolveOptions();
+    }
+
+    protected function defaultValue(): array|string|null
+    {
+        // Fields saved before a disabled default was rejected must not preselect a value that fails validation.
+        $defaults = [];
+
+        foreach ($this->options() as $option) {
+            if (!empty($option['default']) && empty($option['disabled'])) {
+                $defaults[] = $option['value'];
+            }
+        }
+
+        return static::$multi ? $defaults : ($defaults[0] ?? null);
     }
 
     protected function translatedOptions(bool $encode = false, mixed $value = null, ?ElementInterface $element = null): array

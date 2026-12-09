@@ -2,6 +2,7 @@
 
 use craft\elements\Entry;
 use verbb\buttonbox\fields\Colours;
+use verbb\buttonbox\fields\data\MultiVisualOptionData;
 use verbb\buttonbox\fields\Position;
 use verbb\buttonbox\fields\Rating;
 use verbb\buttonbox\fields\VisualChoice;
@@ -131,6 +132,17 @@ $suite->test('Rating rejects blank colours and still renders fields saved with o
         $html = $field->getInputHtml(3, null);
         $suite->check(str_contains($html, '--buttonbox-rating-active:#f4b638;--buttonbox-rating-inactive:#cdd8e4'), "Blank $attribute did not render the default colour.");
         $suite->check(!$field->validate([$attribute]) && $field->hasErrors($attribute), "Blank $attribute accepted.");
+    }
+});
+$suite->test('Visual choices reject a disabled default and never preselect one', function() use ($suite) {
+    $options = [['label' => 'Alpha', 'value' => 'a'], ['label' => 'Bravo', 'value' => 'b', 'default' => '1', 'disabled' => '1']];
+    $selected = fn($value) => $value instanceof MultiVisualOptionData ? array_map(fn($option) => $option->value, iterator_to_array($value)) : $value->value;
+    foreach ([new VisualChoice(['options' => $options]), new VisualMultiChoice(['options' => $options])] as $field) {
+        $suite->check(!$field->validate(['options']) && $field->hasErrors('options'), $field::class . ' accepted a disabled default.');
+        $suite->same($field instanceof VisualMultiChoice ? [] : null, $selected($field->normalizeValue(null, null)), $field::class . ' preselected a disabled default.');
+        $field->options[1]['disabled'] = '';
+        $suite->check($field->validate(['options']), $field::class . ' rejected an enabled default.');
+        $suite->same($field instanceof VisualMultiChoice ? ['b'] : 'b', $selected($field->normalizeValue(null, null)), $field::class . ' lost an enabled default.');
     }
 });
 $suite->finish();

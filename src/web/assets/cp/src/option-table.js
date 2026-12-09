@@ -71,9 +71,9 @@ export class OptionTable {
         this.handleTableChange = (event) => {
             if (event.target !== this.table || !Array.isArray(event.detail?.rows)) return;
             this.rows = event.detail.rows;
-            // Selecting a default makes that position available; disabling it in
+            // Selecting a default makes that option available; disabling it in
             // the option dialog clears the default instead.
-            if (this.position && this.rows.some((row) => row.default && row.disabled)) {
+            if (this.rows.some((row) => row.default && row.disabled)) {
                 this.rows = this.rows.map((row) => row.default ? { ...row, disabled: false } : row);
                 this.table.rows = this.rows;
                 for (const row of this.rows) {
@@ -215,7 +215,7 @@ export class OptionTable {
     }
 
     writeCell(cell, changes) {
-        if (this.position && changes.disabled) changes.default = false;
+        if (changes.disabled) changes.default = false;
         this.rows = this.rows.map((row) => row._id === cell.id ? { ...row, ...changes } : row);
         this.table.rows = this.rows;
         const row = this.rows.find((item) => item._id === cell.id);
