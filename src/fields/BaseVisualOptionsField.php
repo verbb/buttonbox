@@ -366,6 +366,37 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         ];
     }
 
+    public function previewPlaceholderHtml(mixed $value, ?ElementInterface $element): string
+    {
+        // Craft reads the Custom rows, which aren't the choices for option sets or providers.
+        $options = array_values(array_filter($this->resolveOptions(), fn(array $option) => $option['value'] !== ''));
+
+        if (!$options) {
+            return Craft::t('app', 'Option Label');
+        }
+
+        $labels = [$options[0]['label']];
+
+        if (static::$multi) {
+            $labels[] = end($options)['label'];
+        }
+
+        return implode(', ', array_map(fn(string $label) => Html::encode($label), $labels));
+    }
+
+    public function getInputSchema(): array
+    {
+        // Craft 5.12+ lists the Custom rows here too. Provider choices can depend on the element, so they aren't listed.
+        $values = $this->optionSource === 'provider' ? [] : array_column($this->resolveOptions(), 'value');
+        $itemSchema = ['type' => 'string'];
+
+        if (!$this->customOptions && $values) {
+            $itemSchema['enum'] = $values;
+        }
+
+        return static::$multi ? ['type' => 'array', 'items' => $itemSchema] : $itemSchema;
+    }
+
     public function resolveOptions(mixed $value = null, ?ElementInterface $element = null): array
     {
         if ($this->optionSource === 'projectSet') {
