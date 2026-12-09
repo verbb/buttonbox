@@ -44,5 +44,8 @@
         "documentationUrl": "https://github.com/verbb/buttonbox",
         "changelogUrl": "https://raw.githubusercontent.com/verbb/buttonbox/craft-5/CHANGELOG.md",
         "class": "verbb\\buttonbox\\ButtonBox"
+    },
+    "config": {
+        "sort-packages": true
     }
 }
