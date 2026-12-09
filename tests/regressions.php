@@ -145,4 +145,13 @@ $suite->test('Visual choices reject a disabled default and never preselect one',
         $suite->same($field instanceof VisualMultiChoice ? ['b'] : 'b', $selected($field->normalizeValue(null, null)), $field::class . ' lost an enabled default.');
     }
 });
+$suite->test('Option set fields require a chosen set', function() use ($suite) {
+    foreach ([VisualChoice::class, VisualMultiChoice::class] as $class) {
+        foreach ([null, ''] as $projectSet) {
+            $field = new $class(['optionSource' => 'projectSet', 'projectSet' => $projectSet]);
+            $suite->check(!$field->validate(['projectSet']) && $field->hasErrors('projectSet'), $class . ' accepted an option set field without a set: ' . var_export($projectSet, true));
+        }
+        $suite->check((new $class(['optionSource' => 'local', 'projectSet' => null]))->validate(['projectSet']), $class . ' required a set for custom options.');
+    }
+});
 $suite->finish();

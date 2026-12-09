@@ -5,6 +5,7 @@
 ### Fixed
 - Fixed Rating fields and presets accepting a blank active or inactive colour, which made pages showing the field fail to load.
 - Fixed Visual Choice and Visual Multi-Choice fields allowing a disabled option to be the default, which made new entries fail validation.
+- Fixed Visual Choice and Visual Multi-Choice fields saving with Options Type set to “Option set” but no option set chosen.
 
 ## 5.1.2 - 2026-12-05
 

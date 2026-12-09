@@ -472,7 +472,8 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         $rules[] = [['imageFit'], 'in', 'range' => ['contain', 'cover']];
         $rules[] = [['showClearButton'], 'boolean'];
         $rules[] = [['appearance'], 'validateAppearance', 'skipOnEmpty' => false];
-        $rules[] = [['projectSet'], 'validateProjectSet'];
+        // An Option set source with no set chosen must reach the validator, which reports it.
+        $rules[] = [['projectSet'], 'validateProjectSet', 'skipOnEmpty' => false];
         $rules[] = [['options'], 'validateVisualOptions'];
 
         return $rules;
