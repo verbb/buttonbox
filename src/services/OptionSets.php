@@ -20,25 +20,27 @@ class OptionSets extends Component
     public const CONFIG_PATH = 'plugins.buttonbox.optionSets';
 
 
+    // Properties
+    // =========================================================================
+
+    private ?array $_config = null;
+    private array $_sets = [];
+
+
     // Public Methods
     // =========================================================================
 
     public function getAll(): array
     {
-        $sets = [];
-
-        foreach (Craft::$app->getProjectConfig()->get(self::CONFIG_PATH) ?? [] as $uid => $config) {
-            $sets[$uid] = new OptionSet(array_merge(ProjectConfig::unpackAssociativeArrays($config), ['uid' => $uid]));
-        }
-
-        uasort($sets, fn(OptionSet $a, OptionSet $b) => strnatcasecmp($a->name, $b->name));
-
-        return $sets;
+        // Callers may change the returned models, so they never share the memoized instances.
+        return array_map(fn(OptionSet $set) => clone $set, $this->_getSets());
     }
 
     public function getByUid(string $uid): ?OptionSet
     {
-        return $this->getAll()[$uid] ?? null;
+        $set = $this->_getSets()[$uid] ?? null;
+
+        return $set ? clone $set : null;
     }
 
     public function save(OptionSet $set): bool
@@ -87,5 +89,33 @@ class OptionSets extends Component
         }
 
         Craft::$app->getProjectConfig()->remove(self::CONFIG_PATH . '.' . $uid, 'Delete Button Box option set');
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _getSets(): array
+    {
+        $config = Craft::$app->getProjectConfig()->get(self::CONFIG_PATH) ?? [];
+
+        // Option set fields resolve their set for every value, so the models are built once per config state.
+        // Keying the memo on the stored config, rather than clearing it from save() and delete(), also covers
+        // changes applied from project config files and resets in the same request. An unchanged config is
+        // the same array, so the comparison is cheap.
+        if ($this->_config === null || $config !== $this->_config) {
+            $sets = [];
+
+            foreach ($config as $uid => $setConfig) {
+                $sets[$uid] = new OptionSet(array_merge(ProjectConfig::unpackAssociativeArrays($setConfig), ['uid' => $uid]));
+            }
+
+            uasort($sets, fn(OptionSet $a, OptionSet $b) => strnatcasecmp($a->name, $b->name));
+            $this->_sets = $sets;
+        }
+
+        $this->_config = $config;
+
+        return $this->_sets;
     }
 }

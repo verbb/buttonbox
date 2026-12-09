@@ -146,7 +146,15 @@ class Options extends Component
 
     public function getProjectSet(string $handle): ?array
     {
-        $set = $this->getProjectSets()[$handle] ?? null;
+        // Look up the one referenced set rather than building them all, as fields call this for every value.
+        // A project config set wins over a config-file set with the same key, as in getProjectSets().
+        $optionSet = ButtonBox::$plugin->getOptionSets()->getByUid($handle);
+
+        if ($optionSet) {
+            return array_merge($optionSet->toConfig(), ['label' => $optionSet->name]);
+        }
+
+        $set = ButtonBox::$plugin->getSettings()->optionSets[$handle] ?? null;
 
         return is_array($set) ? $set : null;
     }

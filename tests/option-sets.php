@@ -4,6 +4,9 @@ use verbb\buttonbox\ButtonBox;
 use verbb\buttonbox\fields\VisualChoice;
 use verbb\buttonbox\fields\VisualMultiChoice;
 use verbb\buttonbox\models\OptionSet;
+use verbb\buttonbox\services\OptionSets;
+
+use craft\helpers\ProjectConfig;
 
 $basePath = $argv[1] ?? null;
 if (!$basePath || !is_file($basePath . '/bootstrap.php')) {
@@ -88,6 +91,47 @@ try {
     $set->options[0]['label'] = 'Updated zero';
     check($service->save($set), 'Could not update set options.');
     check($field->resolveOptions()[0]['label'] === 'Updated zero', 'Referenced options did not refresh.');
+
+    // Resolving values must not rebuild every option set for each value.
+    $builds = 0;
+    $countBuild = function() use (&$builds) {
+        $builds++;
+    };
+    yii\base\Event::on(OptionSet::class, OptionSet::EVENT_INIT, $countBuild);
+    try {
+        for ($i = 0; $i < 20; $i++) {
+            $field->normalizeValue('zero', null);
+        }
+    } finally {
+        yii\base\Event::off(OptionSet::class, OptionSet::EVENT_INIT, $countBuild);
+    }
+    check($builds <= 1, "Option sets were rebuilt for each resolved value ($builds builds).");
+
+    // Changes applied straight to project config, as from a YAML apply, must still be picked up in the same request.
+    $setPath = OptionSets::CONFIG_PATH . '.' . $uid;
+    $setConfig = ProjectConfig::unpackAssociativeArrays(Craft::$app->getProjectConfig()->get($setPath));
+    $setConfig['options'][0]['label'] = 'Applied zero';
+    Craft::$app->getProjectConfig()->set($setPath, ProjectConfig::packAssociativeArrays($setConfig));
+    check($field->resolveOptions()[0]['label'] === 'Applied zero', 'A project config change to a set was not picked up.');
+    $service->getByUid($uid)->options = [];
+    check(($field->resolveOptions()[0]['label'] ?? null) === 'Applied zero', 'Changing a returned option set changed the resolved options.');
+
+    $removable = new OptionSet(['name' => 'Removable', 'handle' => 'buttonBoxRemovable' . bin2hex(random_bytes(5)), 'options' => [['label' => 'Gone', 'value' => 'gone']]]);
+    check($service->save($removable), json_encode($removable->getErrors()));
+    $removableField = new VisualChoice(['optionSource' => 'projectSet', 'projectSet' => $removable->uid]);
+    check($removableField->resolveOptions()[0]['value'] === 'gone', 'A new set did not resolve.');
+    $service->delete($removable->uid);
+    check($removableField->resolveOptions() === [] && ButtonBox::$plugin->getOptions()->getProjectSet($removable->uid) === null, 'A deleted set still resolved.');
+
+    $configuredSets = ButtonBox::$plugin->getSettings()->optionSets;
+    ButtonBox::$plugin->getSettings()->optionSets = ['buttonBoxConfigured' => ['label' => 'Configured', 'options' => [['label' => 'Config', 'value' => 'config']]]];
+    try {
+        $configuredField = new VisualChoice(['optionSource' => 'projectSet', 'projectSet' => 'buttonBoxConfigured']);
+        check($configuredField->resolveOptions()[0]['value'] === 'config' && $configuredField->validate(['projectSet']), 'A config-file set did not resolve.');
+        check(ButtonBox::$plugin->getOptions()->getProjectSet($uid)['label'] === $set->name, 'A project set did not resolve alongside config-file sets.');
+    } finally {
+        ButtonBox::$plugin->getSettings()->optionSets = $configuredSets;
+    }
 
     $duplicate = new OptionSet(['name' => 'Duplicate', 'handle' => $set->handle, 'options' => $set->options]);
     check(!$service->save($duplicate) && $duplicate->hasErrors('handle'), 'Duplicate handle accepted.');
