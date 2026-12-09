@@ -7,7 +7,9 @@ use verbb\buttonbox\migrations\m261202_000000_action_links_custom_fields;
 use verbb\buttonbox\fields\Triggers;
 use craft\db\Query;
 use craft\db\Table;
+use craft\elements\Address;
 use craft\elements\Entry;
+use craft\elements\User;
 use craft\fieldlayoutelements\CustomField;
 use craft\helpers\Db;
 use craft\helpers\Json;
@@ -82,8 +84,9 @@ foreach ([['size' => 'huge'], ['alignment' => 'bad'], ['spacing' => 'bad'], ['ac
     checkAction(!(new ActionLinksConfig($config))->validate(), 'Invalid settings accepted.');
 }
 if (!in_array('--persist', $argv, true)) { echo "Action Links rendering and validation passed.\n"; exit; }
-$types = []; $createdFields = []; $legacyField = null;
+$types = []; $createdFields = []; $legacyField = null; $ownerLayouts = [];
 $suffix = bin2hex(random_bytes(5)); $original = [];
+$saveLayout = [User::class => [Craft::$app->getUsers(), 'saveLayout'], Address::class => [Craft::$app->getAddresses(), 'saveFieldLayout']];
 try {
     $shared = new ActionLinks(['name' => 'Shared actions', 'handle' => 'sharedActions' . $suffix, 'actions' => $actions]);
     checkAction(Craft::$app->getFields()->saveField($shared), 'Cannot create shared field.');
@@ -131,7 +134,29 @@ try {
     Db::delete(Table::FIELDLAYOUTS, ['uid' => $legacyRow['uid']]);
     $shared->actions[0]['label'] = 'Updated shared action';
     checkAction(Craft::$app->getFields()->saveField($shared), 'Cannot update shared field.');
+    // User and Address layouts are handled on their own fieldLayouts paths rather than an owner UID.
+    foreach ($saveLayout as $elementType => $save) {
+        $layout = Craft::$app->getFields()->getLayoutByType($elementType);
+        $tab = new FieldLayoutTab(['name' => 'Links ' . $suffix, 'layout' => $layout]);
+        $tab->setElements([new CustomField($legacyField, ['uid' => StringHelper::UUID(), 'required' => true, 'label' => 'Links', 'layout' => $layout])]);
+        $layout->setTabs([...$layout->getTabs(), $tab]);
+        checkAction($save($layout), 'Cannot save ' . $elementType . ' layout: ' . implode(' ', $layout->getErrorSummary(true)));
+        $ownerLayouts[$elementType] = $layout->uid;
+    }
     ButtonBox::$plugin->getConversions()->convert($legacyField->handle);
+    $pathsByType = [User::class => 'users.fieldLayouts', Address::class => 'addresses.fieldLayouts'];
+    foreach ($ownerLayouts as $elementType => $layoutUid) {
+        $tabs = Craft::$app->getProjectConfig()->get($pathsByType[$elementType] . '.' . $layoutUid . '.tabs');
+        $configElement = end($tabs)['elements'][0];
+        checkAction($configElement['type'] === CustomField::class && $configElement['required'] === false, "$elementType placement was not converted in project config.");
+        // Read the stored row as well, since later requests rebuild the runtime layout from it.
+        $stored = Json::decode((new Query())->select('config')->from(Table::FIELDLAYOUTS)->where(['uid' => $layoutUid])->scalar());
+        $storedElement = end($stored['tabs'])['elements'][0];
+        checkAction($storedElement['type'] === CustomField::class && empty($storedElement['required']), "$elementType placement was not converted in the database layout.");
+        $tabs = Craft::$app->getFields()->getLayoutByType($elementType)->getTabs();
+        $element = end($tabs)->getElements()[0];
+        checkAction(get_class($element) === CustomField::class && !$element->required, "$elementType placement was not converted at runtime.");
+    }
     foreach ($types as $type) {
         $config = Craft::$app->getProjectConfig()->get('entryTypes.' . $type->uid . '.fieldLayouts.' . $type->getFieldLayout()->uid);
         $expected = $original[$type->uid];
@@ -193,6 +218,11 @@ try {
     echo "Action Links reuse and Triggers conversion passed.\n";
 } finally {
     foreach ($types as $type) Craft::$app->getEntries()->deleteEntryType($type);
+    foreach (array_keys($ownerLayouts) as $elementType) {
+        $layout = Craft::$app->getFields()->getLayoutByType($elementType);
+        $layout->setTabs(array_values(array_filter($layout->getTabs(), fn(FieldLayoutTab $tab) => $tab->name !== 'Links ' . $suffix)));
+        $saveLayout[$elementType]($layout, false);
+    }
     foreach ($createdFields as $created) Craft::$app->getFields()->deleteField($created);
     if ($legacyField) Craft::$app->getFields()->deleteField(Craft::$app->getFields()->getFieldByUid($legacyField->uid));
     // Standalone scripts do not dispatch Craft's normal after-request flush.

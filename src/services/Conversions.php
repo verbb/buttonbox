@@ -18,8 +18,8 @@ use craft\base\FieldInterface;
 use craft\db\Query;
 use craft\db\Table;
 use craft\fieldlayoutelements\CustomField;
-use craft\helpers\ArrayHelper;
 use craft\helpers\Json;
+use craft\models\FieldLayout;
 
 use InvalidArgumentException;
 use RuntimeException;
@@ -289,63 +289,56 @@ class Conversions extends Component
     private function _convertTriggerLayouts(Triggers $field): void
     {
         $projectConfig = Craft::$app->getProjectConfig();
-        $owners = [];
+        $fieldsService = Craft::$app->getFields();
+        $layouts = [];
 
-        foreach ($this->_projectConfigLayouts($projectConfig->get()) as $path => $layout) {
-            $changed = false;
-
-            foreach ($layout['tabs'] ?? [] as $tabIndex => $tab) {
-                foreach ($tab['elements'] ?? [] as $index => $element) {
-                    if (($element['type'] ?? null) !== CustomField::class || ($element['fieldUid'] ?? null) !== $field->uid) {
-                        continue;
-                    }
-
-                    // Keep the core placement type, identity, conditions and appearance. Action Links can't be required.
-                    $element['required'] = false;
-                    $layout['tabs'][$tabIndex]['elements'][$index] = $element;
-                    $changed = true;
-                }
-            }
-
-            if (!$changed) {
-                continue;
-            }
-
-            $parts = explode('.', $path);
-            $ownerPath = implode('.', array_slice($parts, 0, $parts[1] === 'fieldLayouts' ? 1 : 2));
-            $owners[$ownerPath] ??= $projectConfig->get($ownerPath);
-            ArrayHelper::setValue($owners[$ownerPath], substr($path, strlen($ownerPath) + 1), $layout);
+        foreach ($this->_fieldPlacements($field) as $placement) {
+            $layouts[$placement['layout']->uid] = $placement['layout'];
         }
 
-        foreach ($owners as $path => $config) {
-            // Replay the owner handler so its database layout matches project config within the conversion transaction.
-            $projectConfig->set($path, $config, 'Convert Button Box Triggers placements to Action Links', force: true);
+        foreach ($layouts as $uid => $layout) {
+            // Find each layout by its UID, as Craft's own field merge does, so owners that store layouts under
+            // other keys (such as Commerce's `productFieldLayouts` and `variantFieldLayouts`) are included.
+            foreach ($projectConfig->find(fn(array $item) => is_array($item[$uid] ?? null)) as $path => $item) {
+                $config = $this->_actionLinksLayoutConfig($item[$uid], $field);
+
+                if ($config === null) {
+                    continue;
+                }
+
+                // Setting the layout's own path lets Craft route the change to whichever owner handler contains it,
+                // whether that is registered on an owner UID (entry types) or on the `fieldLayouts` path (users and addresses).
+                $projectConfig->set("$path.$uid", $config, 'Convert Button Box Triggers placements to Action Links');
+
+                // Craft skips that routing when the owner was already processed earlier in the same request. Save the layout
+                // directly too, as Craft's own field merge does, so the database layout matches project config even then.
+                $convertedLayout = FieldLayout::createFromConfig($config);
+                $convertedLayout->id = $layout->id;
+                $convertedLayout->type = $layout->type;
+                $convertedLayout->uid = $uid;
+                $fieldsService->saveLayout($convertedLayout, false);
+            }
         }
     }
 
-    private function _projectConfigLayouts(array $config, string $prefix = ''): array
+    private function _actionLinksLayoutConfig(array $layout, Triggers $field): ?array
     {
-        $layouts = [];
+        $changed = false;
 
-        foreach ($config as $key => $value) {
-            if (!is_array($value)) {
-                continue;
-            }
-
-            $path = $prefix === '' ? (string)$key : $prefix . '.' . $key;
-
-            if ($key === 'fieldLayouts') {
-                foreach ($value as $uid => $layout) {
-                    if (is_array($layout)) {
-                        $layouts[$path . '.' . $uid] = $layout;
-                    }
+        foreach ($layout['tabs'] ?? [] as $tabIndex => $tab) {
+            foreach ($tab['elements'] ?? [] as $index => $element) {
+                if (($element['type'] ?? null) !== CustomField::class || ($element['fieldUid'] ?? null) !== $field->uid || empty($element['required'])) {
+                    continue;
                 }
-            } else {
-                $layouts += $this->_projectConfigLayouts($value, $path);
+
+                // Keep the core placement type, identity, conditions and appearance. Action Links can't be required.
+                $element['required'] = false;
+                $layout['tabs'][$tabIndex]['elements'][$index] = $element;
+                $changed = true;
             }
         }
 
-        return $layouts;
+        return $changed ? $layout : null;
     }
 
     private function _fieldPlacements(FieldInterface $field): array
