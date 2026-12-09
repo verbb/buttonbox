@@ -638,8 +638,9 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
     {
         $surface = is_array($option['surface'] ?? null) ? $option['surface'] : [];
 
+        // An unknown mode stays null, so the editor still reads a plain `color` as a solid colour.
         return array_merge($option, [
-            'surfaceMode' => $option['surfaceMode'] ?? ($surface['mode'] ?? ''),
+            'surfaceMode' => $option['surfaceMode'] ?? ($surface['mode'] ?? null),
             'surfaceValue' => $option['surfaceValue'] ?? ($surface['value'] ?? $surface['from'] ?? $surface['radius'] ?? $surface['size'] ?? $option['color'] ?? ''),
             'surfaceSecondary' => $option['surfaceSecondary'] ?? ($surface['to'] ?? $surface['aspectRatio'] ?? ''),
             'surfaceAngle' => $option['surfaceAngle'] ?? ($surface['angle'] ?? ''),

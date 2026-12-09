@@ -154,4 +154,12 @@ $suite->test('Option set fields require a chosen set', function() use ($suite) {
         $suite->check((new $class(['optionSource' => 'local', 'projectSet' => null]))->validate(['projectSet']), $class . ' required a set for custom options.');
     }
 });
+$suite->test('Option editor rows leave the mode unset for colour-only options', function() use ($suite) {
+    $field = new VisualChoice(['options' => [['label' => 'Slate', 'value' => 'slate', 'color' => '#64748b']]]);
+    preg_match('/data-config="([^"]*)"/', $field->getOptionEditorHtml(), $match);
+    $row = json_decode(html_entity_decode($match[1] ?? '', ENT_QUOTES | ENT_HTML5), true)['rows'][0] ?? [];
+    // The editor only reads `color` as a solid colour when the row has no mode.
+    $suite->same(null, $row['surfaceMode'] ?? null, 'Colour-only option reached the editor with a mode.');
+    $suite->same('#64748b', $row['surfaceValue'] ?? null);
+});
 $suite->finish();
