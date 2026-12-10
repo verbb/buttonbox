@@ -61,12 +61,13 @@ foreach (['rtlGrid' => new Position(['showTooltips' => false]), 'rtlHorizontal' 
 }
 file_put_contents('/app/web/rtl.html', '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Button Box RTL fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body dir="rtl"><form id="rtl" onsubmit="return false">' . $rtlHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
-// Optional Positions and a Width without a clear button, storing disabled and removed values.
+// Optional Positions and a Width without a clear button, storing disabled and removed values, and a Rating above its maximum.
 $unavailableHtml = '';
 foreach ([
     'disabledPosition' => [new Position(['showTooltips' => false, 'allowedPositions' => ['top-left', 'top-center', 'center-left', 'center', 'center-right', 'bottom-left', 'bottom-center', 'bottom-right']]), 'top-right'],
     'removedPosition' => [new Position(['showTooltips' => false]), 'removed'],
     'removedWidth' => [new WidthChoice(['showTooltips' => false]), 'removed'],
+    'overRating' => [new Rating(['max' => 5, 'showClearButton' => true]), 8],
 ] as $handle => [$field, $raw]) {
     $field->handle = $handle;
     $field->name = $handle;

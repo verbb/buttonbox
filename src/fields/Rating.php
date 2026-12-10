@@ -266,6 +266,8 @@ class Rating extends Field implements
             'name' => $this->handle,
             'value' => $value,
             'max' => $this->max,
+            // A stored rating outside the range, such as one saved before the maximum was lowered.
+            'invalid' => is_int($value) && ($value < 1 || $value > $this->max),
             'clearable' => !$static && !$this->required,
             'showClearButton' => $this->showClearButton,
             'symbol' => $this->symbol,

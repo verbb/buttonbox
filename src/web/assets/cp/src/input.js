@@ -19,7 +19,7 @@ function refreshNativeField(field) {
     if (label) label.textContent = selectedWidthLabel(field);
     const host = field.closest('[data-bb-clearable]') || field;
     const fallback = host.querySelector('[data-bb-fallback]');
-    const warning = field.querySelector('[data-width-invalid], [data-position-invalid]');
+    const warning = field.querySelector('[data-width-invalid], [data-position-invalid], [data-rating-invalid]');
     if (warning) warning.hidden = Boolean(selected && !selected.disabled) || fallback?.value === '';
     const clear = host.querySelector('[data-bb-clear]');
     if (clear) clear.hidden = !selected && !fallback?.value;

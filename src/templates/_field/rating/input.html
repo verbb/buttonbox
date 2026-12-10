@@ -6,15 +6,18 @@
 } %}
 
 {% set clearable = clearable ?? false %}
+{% set invalid = invalid ?? false %}
 {# An optional rating clears by selecting its current value again, like other single choices. #}
 <div {{ attr({
     class: ['buttonbox-rating', static ? 'buttonbox-rating--static' : false] | filter,
     style: '--buttonbox-rating-active:' ~ activeColor ~ ';--buttonbox-rating-inactive:' ~ inactiveColor,
     'data-bb-clearable': clearable,
 }) }}>
-    {% if not static %}{{ hiddenInput(name, '') }}{% endif %}
+    {# An out-of-range stored rating lights no symbols and submits through the fallback until it is replaced or cleared; reset restores it. #}
+    {% if not static %}{{ hiddenInput(name, invalid ? value : '', { 'data-bb-fallback': invalid ? value : false }) }}{% endif %}
+    {% if invalid %}<p class="warning" data-rating-invalid>{{ 'Unavailable: {value}' | t('buttonbox', { value: value }) }}</p>{% endif %}
     {% for rating in 1..max %}
-        <label class="buttonbox-rating__option{% if rating <= value %} is-selected{% endif %}" title="{{ rating }} {{ 'of' | t('buttonbox') }} {{ max }}">
+        <label class="buttonbox-rating__option{% if not invalid and rating <= value %} is-selected{% endif %}" title="{{ rating }} {{ 'of' | t('buttonbox') }} {{ max }}">
             <input class="buttonbox-rating__input" type="radio" name="{{ name }}" value="{{ rating }}"{% if rating == value %} checked{% endif %}{% if static %} disabled{% endif %}>
             <span class="buttonbox-rating__star" aria-hidden="true">{{ symbols[symbol] ?? symbols.star }}</span>
             {% if showLabels %}<span class="buttonbox-rating__label" aria-hidden="true">{{ rating }}</span>{% endif %}

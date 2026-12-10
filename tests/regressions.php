@@ -226,4 +226,25 @@ $suite->test('Untouched unavailable single choices serialise to their initial de
         }
     }
 });
+$suite->test('Ratings above the maximum show as unavailable instead of full', function() use ($suite) {
+    $field = new Rating(['name' => 'Rating', 'handle' => 'rating', 'max' => 5]);
+    $dom = function(string $html) {
+        $dom = new DOMDocument();
+        @$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+        return new DOMXPath($dom);
+    };
+    foreach (['input' => $field->getInputHtml(8, null), 'static' => $field->getStaticHtml(8, new Entry())] as $mode => $html) {
+        $xpath = $dom($html);
+        $suite->check(str_contains($html, 'Unavailable: 8'), "The $mode Rating did not warn about a value above its maximum.");
+        $suite->same(0, $xpath->query('//*[contains(@class, "is-selected")]')->length, "The $mode Rating lit symbols for a value above its maximum.");
+    }
+    // Untouched, the stored value still submits so validation reports it rather than it being silently cleared.
+    $hidden = $dom($field->getInputHtml(8, null))->query('//input[@type="hidden"]')->item(0);
+    $suite->same('8', $hidden->getAttribute('value'));
+    $suite->same('8', $hidden->getAttribute('data-bb-fallback'));
+    $xpath = $dom($html = $field->getInputHtml(3, null));
+    $suite->check(!str_contains($html, 'Unavailable:'), 'An in-range Rating showed a warning.');
+    $suite->same(3, $xpath->query('//*[contains(@class, "is-selected")]')->length);
+    $suite->same('', $xpath->query('//input[@type="hidden"]')->item(0)->getAttribute('value'));
+});
 $suite->finish();

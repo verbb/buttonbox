@@ -276,6 +276,25 @@ for (const engine of engines.split(',')) {
         await page.locator('#removedWidth').getByRole('radio', { name: '50%', exact: true }).press('Delete');
         assert.deepEqual(await value('removedWidth'), [''], 'Delete did not clear the removed width');
         assert.ok(await page.locator('#removedWidth [data-width-invalid]').isHidden(), 'Cleared Width kept its unavailable warning');
+        // A Rating above its maximum lights no symbols and warns until a rating replaces it or it is cleared.
+        const warning = page.locator('#overRating [data-rating-invalid]');
+        const lit = () => page.locator('#overRating .buttonbox-rating__option.is-selected').count();
+        assert.deepEqual(await value('overRating'), ['8']);
+        assert.ok(await warning.isVisible(), 'Out-of-range Rating showed no warning');
+        assert.equal(await lit(), 0, 'Out-of-range Rating lit its symbols');
+        await page.locator('#overRating').getByRole('radio', { name: '3 of 5', exact: true }).press('Space');
+        assert.equal((await value('overRating')).at(-1), '3', 'Choosing a rating did not replace the out-of-range value');
+        assert.ok(await warning.isHidden(), 'Replaced Rating kept its warning');
+        assert.equal(await lit(), 3);
+        await reset();
+        assert.deepEqual(await value('overRating'), ['8'], 'Reset lost the out-of-range Rating');
+        assert.ok(await warning.isVisible() && await lit() === 0, 'Reset did not restore the out-of-range Rating');
+        await page.locator('#overRating').getByRole('button', { name: 'Clear selection', exact: true }).click();
+        assert.deepEqual(await value('overRating'), [''], 'Clear did not clear the out-of-range Rating');
+        assert.ok(await warning.isHidden(), 'Cleared Rating kept its warning');
+        await reset();
+        await page.locator('#overRating').getByRole('radio', { name: '2 of 5', exact: true }).press('Delete');
+        assert.deepEqual(await value('overRating'), [''], 'Delete did not clear the out-of-range Rating');
     });
     await test('focus rings resolve without a customised Craft token', async (page) => {
         // Craft defines --focus-ring-color only when customised; the ring must still resolve to a colour.

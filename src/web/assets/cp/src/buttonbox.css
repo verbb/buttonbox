@@ -516,7 +516,14 @@
 
 .buttonbox-rating {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+}
+
+/* An out-of-range warning takes its own line above the symbols. */
+.buttonbox-rating > [data-rating-invalid] {
+    flex-basis: 100%;
+    margin-block: 0 4px;
 }
 
 .buttonbox-rating__option {
