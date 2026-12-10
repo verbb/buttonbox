@@ -44,6 +44,6 @@ Supply variables using the ID of an existing Blog entry:
 }
 ```
 
-For optional fields, use an empty list to clear multiple choices and null to clear an existing single choice, position or rating. Required fields and minimum-selection settings still apply. A supplied null clears Rating even on a new entry. Omitting the field lets its configured default initialise the value. Omit an argument when that field should remain unchanged. A rating must be a whole integer within its configured maximum. Send no label, image or surface data as mutation input.
+For optional fields, use an empty list to clear multiple choices and null to clear an existing single choice, position or rating. Required fields and minimum-selection settings still apply. A supplied null clears Rating even on a new entry, on the site you save. When the new entry is also created on other sites, Craft gives those sites the field’s default, if it has one. Omitting the field lets its configured default initialise the value. Omit an argument when that field should remain unchanged. A rating must be a whole integer within its configured maximum. Send no label, image or surface data as mutation input.
 
 After a successful mutation, query the same entry again to verify the stored identities. Handle GraphQL errors explicitly. A response containing `errors` is not confirmation that the requested save succeeded.

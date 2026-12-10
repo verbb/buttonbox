@@ -46,7 +46,7 @@ See [Config-Defined Sets](../feature-tour/option-sets.md#config-defined-sets) fo
 
 ## Gallery Folders
 
-Under **Settings → Plugins → Button Box → General Settings**, set **Icons Path** and **Images Path** to local folders. Both accept Craft aliases and environment variables. The galleries include files in the configured folder and one level of subfolders. Leave a path empty to disable its custom files; a missing folder gives an empty custom gallery.
+Under **Settings → Plugins → Button Box → General Settings**, set **Icons Path** and **Images Path** to local folders. Both accept Craft aliases and environment variables. The galleries include files in the configured folder and one level of subfolders. File and subfolder names can contain unaccented letters, numbers, spaces, underscores, hyphens and full stops. Files with other characters, such as `card@2x.png`, `hero (1).png` or `Café.png`, aren’t shown in the gallery and can’t be selected, so rename them to fit. Leave a path empty to disable its custom files; a missing folder gives an empty custom gallery.
 
 Icons accept SVG files, which Craft sanitizes when rendering. Images accept PNG, JPEG, WebP, GIF and AVIF files. Image files offered by the gallery are published through Craft’s asset manager and are publicly accessible. Only place images intended for display in this folder.
 

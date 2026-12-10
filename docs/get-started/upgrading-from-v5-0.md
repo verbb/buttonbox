@@ -36,6 +36,8 @@ Conversion preserves field identity and layout placements, but appearance and re
 
 Stored string values are preserved. Buttons uses Button group or Tiles, Colours uses Swatches, and Text Size uses List with typography metadata; not all legacy appearance settings are copied. Buttons whose images all hide their labels keep those labels hidden and show them as tooltips. The conversion preview warns about mixed label settings, image alignment and full-width display, which aren’t copied.
 
+Each Text Size option’s **Pixel Size** becomes its preview size, which must be between 10 and 64 pixels. An option outside that range, such as 8px or 72px, blocks conversion. Change its pixel size to fit the range, then run the conversion again. Pixel sizes only affect how options look in the control panel, so stored values and templates are unaffected.
+
 Values become [SingleVisualOptionData](../reference/visual-option.md) objects. GraphQL output changes from a string to an object: select properties such as `value` and `label`. Mutation input remains a string.
 
 ### Stars to Rating
