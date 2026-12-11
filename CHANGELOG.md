@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.1.3 - 2026-12-11
 
 ### Fixed
 - Fixed Action Links field layout placements being removed when a field layout was saved while Button Box was disabled. Updating rewrites affected field layouts in project config, so commit the resulting YAML changes.
