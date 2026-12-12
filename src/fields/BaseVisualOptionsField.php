@@ -394,19 +394,6 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         return implode(', ', array_map(fn(string $label) => Html::encode($label), $labels));
     }
 
-    public function getInputSchema(): array
-    {
-        // Craft 5.12+ lists the Custom rows here too. Provider choices can depend on the element, so they aren't listed.
-        $values = $this->optionSource === 'provider' ? [] : array_column($this->resolveOptions(), 'value');
-        $itemSchema = ['type' => 'string'];
-
-        if (!$this->customOptions && $values) {
-            $itemSchema['enum'] = $values;
-        }
-
-        return static::$multi ? ['type' => 'array', 'items' => $itemSchema] : $itemSchema;
-    }
-
     public function resolveOptions(mixed $value = null, ?ElementInterface $element = null): array
     {
         if ($this->optionSource === 'projectSet') {
@@ -527,6 +514,12 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
     protected function options(): array
     {
         return $this->resolveOptions(null, $this->_defaultElement);
+    }
+
+    protected function inputSchemaOptions(): array
+    {
+        // Provider choices can depend on the element, so they aren't listed.
+        return $this->optionSource === 'provider' ? [] : $this->resolveOptions();
     }
 
     protected function defaultValue(): array|string|null

@@ -39,6 +39,19 @@ abstract class BaseChoiceField extends BaseOptionsField
         return $value instanceof OptionData ? $value->value : parent::serializeValue($value, $element);
     }
 
+    public function getInputSchema(): array
+    {
+        // Craft 5.12+ lists the field's stored rows, including disabled options, which fail validation.
+        $options = array_filter($this->inputSchemaOptions(), fn(array $option) => empty($option['disabled']));
+        $itemSchema = ['type' => 'string'];
+
+        if (!$this->customOptions && $options) {
+            $itemSchema['enum'] = array_column($options, 'value');
+        }
+
+        return static::$multi ? ['type' => 'array', 'items' => $itemSchema] : $itemSchema;
+    }
+
     public function getElementValidationRules(): array
     {
         return [[function(ElementInterface $element) {
@@ -87,6 +100,11 @@ abstract class BaseChoiceField extends BaseOptionsField
 
     // Protected Methods
     // =========================================================================
+
+    protected function inputSchemaOptions(): array
+    {
+        return $this->options();
+    }
 
     protected function encodeValue(mixed $value): string|array|null
     {

@@ -167,6 +167,23 @@ $suite->test('Option-set choices reach multi-choice conditions, layout previews 
         $settings->optionSets = $originalSets;
     }
 });
+$suite->test('Input schemas leave out disabled options, which entries can’t be saved with', function() use ($suite) {
+    $options = [
+        ['label' => 'First', 'value' => 'first'],
+        ['label' => 'Second', 'value' => 'second', 'disabled' => true],
+        ['label' => 'Third', 'value' => 'third'],
+    ];
+    $multi = new VisualMultiChoice(['options' => $options]);
+    $single = new VisualChoice(['options' => $options]);
+    $suite->same(['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['first', 'third']]], $multi->getInputSchema());
+    $suite->same(['type' => 'string', 'enum' => ['first', 'third']], $single->getInputSchema());
+    $single->customOptions = true;
+    $suite->same(['type' => 'string'], $single->getInputSchema());
+    $width = new WidthChoice(['options' => [['label' => 'Half', 'value' => '50', 'percentage' => 50], ['label' => 'Full', 'value' => '100', 'percentage' => 100, 'disabled' => true]]]);
+    $suite->same(['type' => 'string', 'enum' => ['50']], $width->getInputSchema());
+    $position = new Position(['allowedPositions' => ['top-left', 'bottom-right']]);
+    $suite->same(['type' => 'string', 'enum' => ['top-left', 'bottom-right']], $position->getInputSchema());
+});
 $suite->test('Published Twig examples render owned field values', function() use ($suite, $existing) {
     $choice = new VisualChoice(['options' => [['label' => 'Featured', 'value' => 'featured', 'description' => 'Lead story']]]);
     $multi = new VisualMultiChoice(['options' => [['label' => 'Analytics', 'value' => 'analytics']]]);
