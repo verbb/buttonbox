@@ -148,6 +148,18 @@ $suite->test('Element previews draw colour swatches', function() use ($suite, $e
     $suite->check(str_contains($legacy->getPreviewHtml($legacy->normalizeValue('red', $existing), $existing), 'background-color: #ff0000'), 'Legacy colour swatch missing from preview.');
     $suite->check(!str_contains($legacy->getPreviewHtml($legacy->normalizeValue('bad', $existing), $existing), 'color-preview'), 'Legacy preview drew an invalid colour.');
 });
+$suite->test('Swatch previews show a label of 0', function() use ($suite, $existing) {
+    $options = [
+        ['label' => '0', 'value' => 'none', 'visualType' => 'solid', 'surfaceValue' => '#ffffff'],
+        ['label' => '1', 'value' => 'single', 'visualType' => 'solid', 'surfaceValue' => '#000000'],
+    ];
+    $single = new VisualChoice(['options' => $options]);
+    $multi = new VisualMultiChoice(['options' => $options]);
+    $text = fn($field, $raw) => strip_tags($field->getPreviewHtml($field->normalizeValue($raw, $existing), $existing));
+    $suite->same('0', $text($single, 'none'));
+    $suite->same('0,1', $text($multi, ['none', 'single']));
+    $suite->same('0,removed', $text($multi, ['none', 'removed']), 'A removed value lost its stored identity.');
+});
 $suite->test('Option colours are normalised before validation', function() use ($suite) {
     foreach (['#2563EB' => '#2563eb', '#fff' => '#ffffff', '#FFF' => '#ffffff', 'transparent' => 'transparent'] as $color => $expected) {
         $field = new VisualChoice(['name' => 'Colour', 'handle' => 'colour', 'options' => [['label' => 'A', 'value' => 'a', 'color' => $color]]]);

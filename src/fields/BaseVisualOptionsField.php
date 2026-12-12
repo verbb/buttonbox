@@ -344,7 +344,7 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         $last = count($options) - 1;
 
         foreach ($options as $index => [$option, $style]) {
-            $label = $option->label ? Craft::t('site', $option->label) : $option->value;
+            $label = $option->label !== null && $option->label !== '' ? Craft::t('site', $option->label) : $option->value;
             $swatch = $style ? Html::tag('div', Html::tag('div', '', ['class' => 'color-preview', 'style' => $style]), ['class' => ['color', 'small', 'static']]) : '';
 
             $items[] = Html::tag('div', $swatch . Html::tag('div', Html::encode($label . ($index < $last ? ',' : ''))), [
