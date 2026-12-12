@@ -160,6 +160,14 @@ $suite->test('Swatch previews show a label of 0', function() use ($suite, $exist
     $suite->same('0,1', $text($multi, ['none', 'single']));
     $suite->same('0,removed', $text($multi, ['none', 'removed']), 'A removed value lost its stored identity.');
 });
+$suite->test('Aspect ratios need two positive dimensions', function() use ($suite) {
+    foreach (['16:9' => true, '1.5:1' => true, '0.5:1' => true, '16:0' => false, '0:9' => false, '0.0:1' => false, 'abc:9' => false] as $ratio => $valid) {
+        foreach ([VisualChoice::class, VisualMultiChoice::class] as $class) {
+            $field = new $class(['name' => 'Ratio', 'handle' => 'ratio', 'options' => [['label' => 'A', 'value' => 'a', 'surface' => ['mode' => 'ratio', 'value' => (string)$ratio]]]]);
+            $suite->same($valid, $field->validate(['options']), $class . ' ratio ' . $ratio);
+        }
+    }
+});
 $suite->test('Option colours are normalised before validation', function() use ($suite) {
     foreach (['#2563EB' => '#2563eb', '#fff' => '#ffffff', '#FFF' => '#ffffff', 'transparent' => 'transparent'] as $color => $expected) {
         $field = new VisualChoice(['name' => 'Colour', 'handle' => 'colour', 'options' => [['label' => 'A', 'value' => 'a', 'color' => $color]]]);

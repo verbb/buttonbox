@@ -481,8 +481,12 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
                 $error = Craft::t('buttonbox', 'an angle outside the 0–360 range');
             } elseif ($mode === 'width' && (!is_numeric($surface['value'] ?? null) || (float)$surface['value'] < 5 || (float)$surface['value'] > 100)) {
                 $error = Craft::t('buttonbox', 'a width outside the 5–100 range');
-            } elseif ($mode === 'ratio' && !preg_match('/^\d+(?:\.\d+)?:\d+(?:\.\d+)?$/', (string)($surface['value'] ?? ''))) {
-                $error = Craft::t('buttonbox', 'an invalid aspect ratio');
+            } elseif ($mode === 'ratio') {
+                $ratio = (string)($surface['value'] ?? '');
+
+                if (!preg_match('/^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/', $ratio, $dimensions) || (float)$dimensions[1] <= 0 || (float)$dimensions[2] <= 0) {
+                    $error = Craft::t('buttonbox', 'an invalid aspect ratio');
+                }
             } elseif ($mode === 'text' && (!is_numeric($surface['size'] ?? null) || (float)$surface['size'] < 10 || (float)$surface['size'] > 64)) {
                 $error = Craft::t('buttonbox', 'a text size outside the 10–64 range');
             } elseif ($mode === 'shape' && (!is_numeric($surface['radius'] ?? null) || (float)$surface['radius'] < 0 || (float)$surface['radius'] > 999)) {

@@ -6,6 +6,7 @@
 - Fixed new entries missing the default choice in Visual Choice and Visual Multi-Choice fields when dynamic options depend on the entry.
 - Fixed a stored disabled option in Visual Choice and Visual Multi-Choice fields being selectable again after it was replaced or cleared, which made the entry fail validation.
 - Fixed colour swatch previews in element indexes showing an option’s value instead of its label when the label is `0`.
+- Fixed visual options accepting an aspect ratio with a zero width or height.
 
 ## 5.1.3 - 2026-12-11
 
