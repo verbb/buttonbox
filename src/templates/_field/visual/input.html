@@ -61,6 +61,7 @@
                 value: option.value,
                 checked: selected,
                 disabled: optionDisabled,
+                'data-bb-stored-disabled': option.disabled and selected and not static ? true : false,
                 'data-bb-tooltip': tooltipId ? true : false,
                 aria: { label: option.label, describedby: descriptionId, invalid: option.invalid ?? false ? 'true' : false },
             }) }}>

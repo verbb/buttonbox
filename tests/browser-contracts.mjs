@@ -296,6 +296,41 @@ for (const engine of engines.split(',')) {
         await page.locator('#overRating').getByRole('radio', { name: '2 of 5', exact: true }).press('Delete');
         assert.deepEqual(await value('overRating'), [''], 'Delete did not clear the out-of-range Rating');
     });
+    await test('a stored disabled choice cannot be selected again once replaced or cleared', async (page) => {
+        await page.goto(new URL('unavailable.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        const value = (name) => page.evaluate((key) => [...new FormData(document.querySelector('#unavailable'))].filter(([field]) => field.startsWith(key)).map(([, entry]) => entry).filter(Boolean), `fields[nested][${name}]`);
+        const reset = async () => {
+            await page.getByRole('button', { name: 'Reset', exact: true }).click();
+            await settle(page);
+        };
+        const stored = 'base64:ZGlzYWJsZWQ=';
+        for (const [id, role] of [['retiredChoice', 'radio'], ['retiredMulti', 'checkbox']]) {
+            const retired = page.locator(`#${id}`).getByRole(role, { name: 'Disabled', exact: true });
+            const alpha = page.locator(`#${id}`).getByRole(role, { name: 'Alpha', exact: true });
+            assert.deepEqual(await value(id), [stored], `${id} stopped submitting its stored value`);
+            assert.ok(await retired.isEnabled(), `${id} cannot be corrected`);
+            if (role === 'checkbox') await retired.press('Space');
+            await alpha.press('Space');
+            await settle(page);
+            assert.deepEqual(await value(id), ['base64:YWxwaGE='], `${id} did not take its replacement`);
+            assert.ok(await retired.isDisabled(), `${id} can select its disabled option again`);
+            await reset();
+            assert.deepEqual(await value(id), [stored], `Reset lost the stored value of ${id}`);
+            assert.ok(await retired.isEnabled(), `Reset left ${id} disabled`);
+            // Clearing it without a replacement keeps focus inside the field.
+            await retired.press('Space');
+            await settle(page);
+            assert.deepEqual(await value(id), [], `${id} did not clear`);
+            assert.ok(await retired.isDisabled(), `Cleared ${id} can select its disabled option again`);
+            assert.ok(await page.evaluate((field) => document.querySelector(`#${field}`).contains(document.activeElement), id), `Clearing ${id} lost keyboard focus`);
+            await reset();
+        }
+        await page.locator('#onlyRetired').getByRole('radio', { name: 'Disabled', exact: true }).press('Space');
+        await settle(page);
+        assert.deepEqual(await value('onlyRetired'), [], 'onlyRetired did not clear');
+        assert.ok(await page.evaluate(() => document.querySelector('#onlyRetired').contains(document.activeElement)), 'Clearing the only choice lost keyboard focus');
+    });
     await test('focus rings resolve without a customised Craft token', async (page) => {
         // Craft defines --focus-ring-color only when customised; the ring must still resolve to a colour.
         await page.locator('#position').getByRole('radio', { name: 'Center', exact: true }).focus();

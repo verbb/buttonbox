@@ -13,7 +13,21 @@ function refreshNativeField(field) {
     const selected = inputs.find((input) => input.checked);
     const rating = field.matches('.buttonbox-rating');
     for (const input of inputs) {
-        input.closest('label').classList.toggle('is-selected', rating ? Boolean(selected) && Number(input.value) <= Number(selected.value) : input.checked);
+        const option = input.closest('label');
+        // Keep a stored disabled choice submittable until the author replaces it. A reset restores it.
+        if (input.hasAttribute('data-bb-stored-disabled')) {
+            const losingFocus = !input.checked && document.activeElement === input;
+            input.disabled = !input.checked;
+            if (input.disabled) option.setAttribute('aria-disabled', 'true');
+            else option.removeAttribute('aria-disabled');
+            if (input.disabled) {
+                option.tabIndex = input.hasAttribute('data-bb-tooltip') ? 0 : -1;
+                if (losingFocus) (inputs.find((choice) => !choice.disabled) || option).focus();
+            } else {
+                option.removeAttribute('tabindex');
+            }
+        }
+        option.classList.toggle('is-selected', rating ? Boolean(selected) && Number(input.value) <= Number(selected.value) : input.checked);
     }
     const label = field.querySelector('.buttonbox-width-field__value, .buttonbox-width-choice__value');
     if (label) label.textContent = selectedWidthLabel(field);

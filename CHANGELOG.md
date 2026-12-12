@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed new entries missing the default choice in Visual Choice and Visual Multi-Choice fields when dynamic options depend on the entry.
+- Fixed a stored disabled option in Visual Choice and Visual Multi-Choice fields being selectable again after it was replaced or cleared, which made the entry fail validation.
 
 ## 5.1.3 - 2026-12-11
 
