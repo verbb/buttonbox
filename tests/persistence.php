@@ -1,7 +1,9 @@
 <?php
 
 use craft\elements\Entry;
+use verbb\buttonbox\events\DefineVisualOptionsEvent;
 use verbb\buttonbox\fields\ActionLinks;
+use verbb\buttonbox\fields\BaseVisualOptionsField;
 use verbb\buttonbox\fields\Position;
 use verbb\buttonbox\fields\Rating;
 use verbb\buttonbox\fields\VisualChoice;
@@ -99,6 +101,40 @@ $suite->test('Rating defaults, clears and invalid submissions follow the real sa
     $empty = ButtonBoxFixtures::entry($required, [$field->handle => '']);
     $suite->same(false, Craft::$app->getElements()->saveElement($empty), 'Required Rating accepted clearing.');
     $suite->check($empty->hasErrors($field->handle), 'Required Rating has no error.');
+});
+
+$suite->test('Provider options that depend on the entry supply the default of a new entry', function() use ($suite) {
+    $single = ButtonBoxFixtures::field(VisualChoice::class, ['optionSource' => 'provider']);
+    $multi = ButtonBoxFixtures::field(VisualMultiChoice::class, ['optionSource' => 'provider']);
+    $section = ButtonBoxFixtures::section([$single, $multi]);
+    $other = ButtonBoxFixtures::section([$single, $multi]);
+    $handler = function(DefineVisualOptionsEvent $event) use ($single, $multi, $section) {
+        if (in_array($event->sender->handle, [$single->handle, $multi->handle], true) && $event->element instanceof Entry) {
+            $inSection = $event->element->sectionId === $section->id;
+            $event->options = [
+                ['label' => 'One', 'value' => 'one', 'default' => $inSection],
+                ['label' => 'Two', 'value' => 'two', 'default' => !$inSection],
+            ];
+        }
+    };
+    yii\base\Event::on(BaseVisualOptionsField::class, BaseVisualOptionsField::EVENT_DEFINE_VISUAL_OPTIONS, $handler);
+    try {
+        foreach ([[$section, 'one'], [$other, 'two']] as [$entrySection, $default]) {
+            $entry = ButtonBoxFixtures::entry($entrySection, []);
+            ButtonBoxFixtures::save($entry);
+            $suite->same($default, ButtonBoxFixtures::raw($entry, $single->handle), 'Single choice default');
+            $suite->same([$default], ButtonBoxFixtures::raw($entry, $multi->handle), 'Multi-choice default');
+        }
+        // An author's own choice and an explicit clear both win over the default.
+        $entry = ButtonBoxFixtures::entry($section, [$single->handle => 'two', $multi->handle => '']);
+        ButtonBoxFixtures::save($entry);
+        $suite->same('two', ButtonBoxFixtures::raw($entry, $single->handle));
+        $suite->check(!ButtonBoxFixtures::raw($entry, $multi->handle), 'Clearing a new entry brought the default back.');
+        // The entry is only known while its own default is looked up.
+        $suite->same(null, $single->normalizeValue(null, null)->value, 'Default kept the previous entry.');
+    } finally {
+        yii\base\Event::off(BaseVisualOptionsField::class, BaseVisualOptionsField::EVENT_DEFINE_VISUAL_OPTIONS, $handler);
+    }
 });
 
 $suite->finish();

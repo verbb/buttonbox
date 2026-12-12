@@ -83,6 +83,8 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
     protected static bool $optionIcons = true;
     protected static bool $optionColors = true;
 
+    private ?ElementInterface $_defaultElement = null;
+
 
     // Public Methods
     // =========================================================================
@@ -262,7 +264,15 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         } elseif (is_string($value) && strtolower($value) === '__blank__') {
             $value = '';
         } elseif ($value === null && $this->isFresh($element)) {
-            $value = $this->defaultValue();
+            // Keep the entry available to providers while Craft's default lookup calls options().
+            $previousElement = $this->_defaultElement;
+            $this->_defaultElement = $element;
+
+            try {
+                $value = $this->defaultValue();
+            } finally {
+                $this->_defaultElement = $previousElement;
+            }
         }
 
         $selectedValues = [];
@@ -512,7 +522,7 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
 
     protected function options(): array
     {
-        return $this->resolveOptions();
+        return $this->resolveOptions(null, $this->_defaultElement);
     }
 
     protected function defaultValue(): array|string|null
