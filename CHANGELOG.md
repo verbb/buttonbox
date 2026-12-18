@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.1.4 - 2026-12-19
 
 ### Fixed
 - Fixed new entries missing the default choice in Visual Choice and Visual Multi-Choice fields when dynamic options depend on the entry.
