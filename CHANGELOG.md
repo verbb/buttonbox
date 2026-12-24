@@ -16,6 +16,7 @@
 - Fixed unreadable Dropdown menu options, unavailable choices and chosen Width samples when a field uses light text on a dark background.
 - Fixed chosen options being hard to read, or losing their width sample, in the Buttons, Button group and Chips presentations.
 - Fixed Dropdown icons not following the field’s text colour.
+- Fixed foreground and background swatches losing their foreground colour in the Buttons, Button group, Chips and Dropdown presentations.
 - Fixed the checkmark covering the end of a chosen label in the Swatches presentation when the option has no visual.
 - Fixed large typography samples spilling out of their buttons in the Buttons, Button group and Chips presentations.
 - Fixed Action Links images ignoring the field’s button size.

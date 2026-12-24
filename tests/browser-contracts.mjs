@@ -811,6 +811,21 @@ for (const engine of engines.split(',')) {
         });
         assert.equal(padding, '0px');
     });
+    await test('foreground and background samples show both colours', async (page) => {
+        await page.goto(new URL('rings.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        await page.waitForFunction(() => [...document.querySelectorAll('#rings pk-select')].every((select) => select.shadowRoot?.querySelector('.trigger-start [style*="inset"]')));
+        const samples = await page.locator('#rings fieldset').evaluateAll((fields) => fields.map((field) => {
+            // A Dropdown draws a copy of the chosen option's sample in its closed control.
+            const sample = field.querySelector('pk-select')?.shadowRoot.querySelector('.trigger-start [style*="inset"]') ?? field.querySelector('[style*="inset"]');
+            const ring = Number.parseFloat(getComputedStyle(sample).boxShadow.match(/([\d.]+)px inset/)[1]);
+            return { id: field.id, ring, foreground: Math.min(sample.clientWidth, sample.clientHeight) - ring * 2 };
+        }));
+        assert.equal(samples.length, 36);
+        assert.deepEqual(samples.filter(({ foreground }) => foreground < 5), []);
+        // Samples with room for it keep the wider ring.
+        assert.deepEqual(samples.filter(({ id, ring }) => /^(list|tile|card|swatch|generated)/.test(id) && ring !== 7), []);
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

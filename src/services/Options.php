@@ -259,7 +259,7 @@ class Options extends Component
 
             if ($foreground && $background) {
                 $styles[] = "background-color:{$foreground}";
-                $styles[] = "box-shadow:inset 0 0 0 7px {$background}";
+                $styles[] = "box-shadow:inset 0 0 0 var(--buttonbox-surface-ring, 7px) {$background}";
             }
         } elseif ($mode === 'solid') {
             $color = $this->_validColor($surface['value'] ?? null);

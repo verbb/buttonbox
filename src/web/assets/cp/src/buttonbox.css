@@ -745,6 +745,7 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
 
 .buttonbox-visual:is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip) .buttonbox-visual__surface:not(.buttonbox-visual__surface--text),
 .buttonbox-visual:is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip) .buttonbox-visual__geometry {
+    --buttonbox-surface-ring: calc(var(--buttonbox-icon-size) / 4);
     inline-size: var(--buttonbox-icon-size);
     block-size: var(--buttonbox-icon-size);
 }

@@ -198,6 +198,17 @@ foreach (['swatch', 'list', 'tile', 'card', 'generated'] as $presentation) forea
 }
 file_put_contents('/app/web/checks.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box checkmark fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="checks" onsubmit="return false">' . $checksHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Foreground and background samples at different sizes.
+$ringsHtml = '';
+$ringOptions = [['label' => 'Ink on paper', 'value' => 'ink', 'surface' => ['mode' => 'foregroundBackground', 'from' => '#1c1917', 'to' => '#f5f5f4']]];
+foreach (['buttons', 'segmented', 'chip', 'dropdown', 'list', 'tile', 'card', 'swatch', 'generated'] as $presentation) {
+    foreach (['xxs', 'xs', 'default', 'lg'] as $size) {
+        $field = new VisualChoice(['handle' => $presentation . ucfirst($size), 'name' => $presentation, 'presentation' => $presentation, 'options' => $ringOptions, 'appearance' => ['size' => $size]]);
+        $ringsHtml .= '<fieldset id="' . $field->handle . '"><legend>' . $field->handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('ink', $entry), $entry), 'fields[nested]') . '</fieldset>';
+    }
+}
+file_put_contents('/app/web/rings.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box foreground and background fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="rings" onsubmit="return false">' . $ringsHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

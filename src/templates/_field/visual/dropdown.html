@@ -37,7 +37,7 @@
                 {% elseif (option.surface.mode ?? '') == 'shape' %}
                     <span slot="start" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;{{ option.surfaceStyle }}"><span style="display:block;width:100%;height:var(--buttonbox-visual-shape-height,70%);border:1px solid currentColor;border-radius:var(--buttonbox-visual-radius);box-sizing:border-box"></span></span>
                 {% elseif not typography and (option.surfaceStyle or option.color) %}
-                    <span slot="start" aria-hidden="true" style="display:block;width:20px;height:20px;flex:none;border:2px solid white;border-radius:3px;box-sizing:border-box;{{ option.surfaceStyle }}"></span>
+                    <span slot="start" aria-hidden="true" style="display:block;width:20px;height:20px;flex:none;border:2px solid white;border-radius:3px;box-sizing:border-box;--buttonbox-surface-ring:4px;{{ option.surfaceStyle }}"></span>
                 {% endif %}
                 <span class="buttonbox-dropdown__copy">
                     <span {% if typography %}style="{{ option.surfaceStyle }};font-size:var(--buttonbox-visual-font-size);line-height:1.2"{% endif %}>{{ option.label }}</span>
