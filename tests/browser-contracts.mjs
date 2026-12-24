@@ -1050,6 +1050,21 @@ for (const engine of engines.split(',')) {
         assert.equal(fields.length, 18);
         assert.deepEqual(fields.filter(({ count, outside, cut, shortLinkChanged }) => count !== 4 || outside || cut || shortLinkChanged), []);
     });
+    await test('option and action dialogs are titled with the whole label', async (page) => {
+        for (const [form, item, title] of [['visual', 'Edit option…', 'Edit option: $$'], ['actions', 'Edit action…', 'Edit action: $$']]) {
+            await page.goto(new URL('settings.html', url).href);
+            await page.waitForFunction(() => document.querySelectorAll('[data-bb-kit-values]').length === 5);
+            // The fixture's Craft.t() ignores parameters.
+            await page.evaluate(() => { Craft.t = (category, message, params = {}) => message.replace(/\{(\w+)\}/g, (match, name) => params[name] ?? match); });
+            const settings = page.locator(`#settings-${form}`);
+            await settings.locator('tbody tr[data-row-id] pk-input input').first().fill('$$');
+            await settings.getByRole('button', { name: 'Actions for $$', exact: true }).click();
+            await page.getByRole('menuitem', { name: item }).filter({ visible: true }).click();
+            const dialog = page.locator('pk-dialog.buttonbox-option-dialog[open]');
+            await dialog.waitFor({ state: 'attached' });
+            assert.equal(await dialog.evaluate((node) => node.label), title);
+        }
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

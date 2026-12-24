@@ -170,7 +170,7 @@ Craft.ButtonBoxActionSettings = Garnish.Base.extend({
             document.body.append(dialog);
             cell.dialog = dialog;
         }
-        cell.dialog.label = t('Edit action: {label}').replace('{label}', this.rows.find((row) => row._id === id)?.label || t('Action'));
+        cell.dialog.label = Craft.t('buttonbox', 'Edit action: {label}', { label: this.rows.find((row) => row._id === id)?.label || t('Action') });
         await cell.dialog.updateComplete;
         if (cell.dialog.isConnected) await cell.dialog.show();
     },

@@ -277,7 +277,7 @@ export class OptionTable {
         }
         const dialog = cell.dialog;
         const row = this.rows.find((item) => item._id === cell.id);
-        dialog.label = translate('Edit option: {label}').replace('{label}', row?.label || translate('Option'));
+        dialog.label = Craft.t('buttonbox', 'Edit option: {label}', { label: row?.label || translate('Option') });
         await dialog.updateComplete;
         if (dialog.isConnected && !dialog.open) await dialog.show();
     }
