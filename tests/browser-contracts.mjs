@@ -995,6 +995,35 @@ for (const engine of engines.split(',')) {
         assert.ok(await page.evaluate(() => !document.activeElement.matches('[data-bb-clear]')), 'Tab reached the hidden button');
         assert.equal(await page.locator('#buttonsShort').getByRole('button', { name: 'Clear selection' }).count(), 0);
     });
+    await test('keyboard shortcuts leave choices alone and stay with the browser', async (page) => {
+        const read = (id) => page.evaluate((field) => document.querySelector(`#${field} input:checked`)?.value ?? '', id);
+        // Whether the page left the key to the browser. Sent as events, because browsers act on the real shortcuts.
+        const press = (selector, key, modifier = {}) => page.locator(selector).evaluate((node, init) => node.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })), { key, ...modifier });
+        const modifiers = [{ altKey: true }, { ctrlKey: true }, { metaKey: true }];
+        for (const id of ['choice', 'width', 'position', 'rating']) {
+            const before = await read(id);
+            assert.ok(before, `${id} starts empty`);
+            const keys = [' ', 'Delete', 'Backspace', ...(id === 'position' ? ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'] : [])];
+            for (const key of keys) for (const modifier of modifiers) {
+                const pressed = `${JSON.stringify(modifier)} with "${key}" on ${id}`;
+                assert.ok(await press(`#${id} input:checked`, key, modifier), `${pressed} was cancelled`);
+                assert.equal(await read(id), before, `${pressed} changed the choice`);
+            }
+        }
+        // Shift isn't a shortcut on its own, and plain keys still work.
+        const before = await read('position');
+        assert.equal(await press('#position input:checked', 'ArrowLeft', { shiftKey: true }), false);
+        assert.notEqual(await read('position'), before);
+        assert.equal(await press('#position input:checked', 'Delete'), false);
+        assert.equal(await read('position'), '');
+        // The label of an unavailable stored position follows the same rule.
+        await page.goto(new URL('unavailable.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        for (const modifier of modifiers) assert.ok(await press('#disabledPosition label.is-disabled', 'Delete', modifier));
+        assert.notEqual(await read('disabledPosition'), '');
+        assert.equal(await press('#disabledPosition label.is-disabled', 'Delete'), false);
+        assert.equal(await read('disabledPosition'), '');
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

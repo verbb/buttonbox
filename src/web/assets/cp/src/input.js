@@ -3,6 +3,11 @@ import '@verbb/plugin-kit-web/components/button.js';
 import './visual-dropdown.js';
 import { positionTarget } from './position-navigation.js';
 
+// Browser shortcuts, such as Back, aren't meant for the field. Chromium's own radio buttons ignore them too.
+function isShortcut(event) {
+    return event.altKey || event.ctrlKey || event.metaKey;
+}
+
 function selectedWidthLabel(field) {
     return field.querySelector('.buttonbox-width-field__input:checked, .buttonbox-visual__input:checked')?.getAttribute('aria-label') || '—';
 }
@@ -103,6 +108,7 @@ function hasUnavailableValue(host) {
 
 // Chromium and WebKit do not click an already-checked radio on Space, so handle the keyboard here.
 $(document).on('keydown.buttonboxDeselect', '[data-bb-clearable] input[type=radio]', function(event) {
+    if (isShortcut(event)) return;
     const input = event.currentTarget;
     const host = input.closest('[data-bb-clearable]');
     // A removed value has no option to press Delete on, so Delete on any option clears an unavailable value.
@@ -127,7 +133,7 @@ $(document).on('click.buttonboxDeselect', '[data-bb-clearable] label[aria-disabl
 
 $(document).on('keydown.buttonboxDeselect', '[data-bb-clearable] label[aria-disabled="true"]', function(event) {
     const label = event.currentTarget;
-    if (event.target !== label || ![' ', 'Delete', 'Backspace'].includes(event.key)) return;
+    if (event.target !== label || isShortcut(event) || ![' ', 'Delete', 'Backspace'].includes(event.key)) return;
     const host = label.closest('[data-bb-clearable]');
     if (!isUnavailableSelection(label) && !(event.key !== ' ' && hasUnavailableValue(host))) return;
     event.preventDefault();
@@ -178,7 +184,7 @@ $(document).on('change.buttonboxPosition', '.buttonbox-position__input', functio
 });
 
 $(document).on('keydown.buttonboxPosition', '.buttonbox-position__input', function(event) {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    if (isShortcut(event) || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
     // Prevent the browser's linear radio navigation, including at grid boundaries.
     event.preventDefault();
     const $input = $(event.currentTarget);
