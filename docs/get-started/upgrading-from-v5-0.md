@@ -42,7 +42,11 @@ Values become [SingleVisualOptionData](../reference/visual-option.md) objects. G
 
 ### Stars to Rating
 
-The configured maximum is retained and must be between 2 and 20. Invalid stored values block conversion, as do zeros in required placements. Optional zeros become `null` when read and are stored as null on the next save. GraphQL output and mutation input change from `String` to `Int`.
+The configured maximum is retained and must be between 2 and 20. Invalid stored values block conversion, as do zeros in required placements.
+
+Optional zeros become `null` when read, but the stored zero stays until the rating is changed or the element is resaved. Until then, `:empty:` queries miss those elements, and `:notempty:` and “less than” queries include them. To clear them all, run `php craft resave/entries`, or the matching command for other element types, such as `php craft resave/users`.
+
+GraphQL output and mutation input change from `String` to `Int`.
 
 ### Triggers to Action Links
 
