@@ -1,6 +1,7 @@
 <?php
 
 use craft\elements\Entry;
+use craft\fieldlayoutelements\CustomField;
 use verbb\buttonbox\events\DefineVisualOptionsEvent;
 use verbb\buttonbox\fields\VisualChoice;
 use verbb\buttonbox\fields\VisualMultiChoice;
@@ -55,6 +56,15 @@ $html = $field->getInputHtml($field->normalizeValue('heading', null), null);
 dropdownCheck(str_contains($html, '--buttonbox-dropdown-font:28px') && str_contains($html, '--buttonbox-visual-font-size:14px'), 'Selected and menu typography previews were lost.');
 dropdownCheck(str_contains($html, '--buttonbox-choice-text:#123456') && str_contains($html, '--buttonbox-choice-radius:0px'), 'Appearance overrides were lost.');
 dropdownCheck(dropdownDom($html)->query('//pk-option[@label="Heading"]')->length === 1, 'Labels must remain available in Dropdown.');
+
+// Craft renames a field to `__blank__` when its layout hides the label, so the accessible name needs the original.
+foreach ([[], ['label' => 'Theme'], ['label' => '__blank__']] as $config) {
+    $placement = new CustomField(new VisualChoice(['name' => 'Colour or text size', 'handle' => 'dropdownTest', 'presentation' => 'dropdown', 'options' => $options]), $config);
+    $label = ($config['label'] ?? '') === 'Theme' ? 'Theme' : 'Colour or text size';
+    $dom = dropdownDom($placement->getField()->getInputHtml('small', null));
+    dropdownCheck($dom->query('//pk-select')->item(0)->getAttribute('aria-label') === $label . ': Small', 'The Dropdown lost its accessible name.');
+    dropdownCheck($dom->query('//buttonbox-dropdown')->item(0)->getAttribute('data-label') === $label, 'The Dropdown script would lose the accessible name.');
+}
 
 $cleared = $field->normalizeValue('', null);
 dropdownCheck($cleared->value === null && $field->isValueEmpty($cleared, new Entry()), 'Clearing reapplied the default or became an invalid option.');

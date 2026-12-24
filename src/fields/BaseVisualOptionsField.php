@@ -599,6 +599,8 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         return Craft::$app->getView()->renderTemplate('buttonbox/_field/visual/' . $template, [
             'field' => $this,
             'name' => $this->handle,
+            // Craft sets the name to a placeholder when a layout hides the label, so ask the layout for the real one.
+            'label' => $this->layoutElement?->label() ?? $this->name,
             'value' => $this->encodeValue($value),
             'options' => $options,
             'multi' => static::$multi,

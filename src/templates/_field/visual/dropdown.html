@@ -13,10 +13,10 @@
 {% endfor %}
 {% set selectedMetadata = metadata[value ?? ''] ?? null %}
 {% set warningId = 'buttonbox-dropdown-warning-' ~ random() %}
-<buttonbox-dropdown class="buttonbox-dropdown" style="{{ field.appearanceStyle }};{{ selectedMetadata.size ?? false ? '--buttonbox-dropdown-font:' ~ selectedMetadata.size ~ 'px' : '' }}" data-options="{{ metadata | json_encode | e('html_attr') }}" data-label="{{ field.name }}" data-placeholder="{{ 'Select an option' | t('buttonbox') }}">
+<buttonbox-dropdown class="buttonbox-dropdown" style="{{ field.appearanceStyle }};{{ selectedMetadata.size ?? false ? '--buttonbox-dropdown-font:' ~ selectedMetadata.size ~ 'px' : '' }}" data-options="{{ metadata | json_encode | e('html_attr') }}" data-label="{{ label }}" data-placeholder="{{ 'Select an option' | t('buttonbox') }}">
     {# A native input owns submission and Craft's change tracking; the Select remains nameless. #}
     {{ hiddenInput(name, value ?? '', { disabled: static, 'data-dropdown-value': true }) }}
-    <pk-select class="buttonbox-dropdown__select" value="{{ value ?? '' }}" default-value="{{ value ?? '' }}" size="{{ field.appearance.size ?? 'default' }}" placeholder="{{ 'Select an option' | t('buttonbox') }}" aria-label="{{ field.name }}: {{ selectedOption.label ?? ('Select an option' | t('buttonbox')) }}" {% if static %}disabled{% endif %} {% if selectedMetadata.unavailable ?? false %}invalid{% endif %}>
+    <pk-select class="buttonbox-dropdown__select" value="{{ value ?? '' }}" default-value="{{ value ?? '' }}" size="{{ field.appearance.size ?? 'default' }}" placeholder="{{ 'Select an option' | t('buttonbox') }}" aria-label="{{ label }}: {{ selectedOption.label ?? ('Select an option' | t('buttonbox')) }}" {% if static %}disabled{% endif %} {% if selectedMetadata.unavailable ?? false %}invalid{% endif %}>
         <pk-option value="" label="{{ 'Select an option' | t('buttonbox') }}">{{ 'None' | t('buttonbox') }}</pk-option>
         {% for option in options %}
             {% set typography = (option.surface.mode ?? '') == 'text' %}

@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed the Spacing preset’s icons missing from element cards and index columns.
+- Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
 
 ## 5.1.4 - 2026-12-19
 
