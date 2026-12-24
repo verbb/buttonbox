@@ -21,7 +21,7 @@
             {% endfor %}
             {% if displayStyle == 'bar' and remainder > 0 %}<span class="buttonbox-width-field__tail" style="flex-basis:{{ remainder }}%" aria-hidden="true"><span class="buttonbox-width-field__sample"></span></span>{% endif %}
         </div>
-        {% if labelDisplay == 'selected' %}<span class="buttonbox-width-field__value">{{ selectedLabel ?? '—' }}</span>{% endif %}
+        {% if labelDisplay == 'selected' %}<span class="buttonbox-width-field__value" data-bb-labels="{{ options | map(option => option.label) | merge(['—']) | join("\n") }}">{{ selectedLabel ?? '—' }}</span>{% endif %}
         {% if clearable and (showClearButton ?? false) %}{% include 'buttonbox/_field/clear' with { visible: invalid or selectedLabel is not null } only %}{% endif %}
     </div>
 </div>

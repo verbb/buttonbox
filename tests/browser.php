@@ -233,6 +233,15 @@ file_put_contents('/app/web/outline.html', '<!doctype html><html lang="en"><head
 $corners = new Position(['handle' => 'corners', 'name' => 'Corners', 'showTooltips' => false, 'allowedPositions' => ['top-left', 'top-right', 'center', 'bottom-left', 'bottom-right']]);
 file_put_contents('/app/web/corners.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box split Position fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="corners" onsubmit="return false">' . Craft::$app->getView()->namespaceInputs($corners->getInputHtml($corners->normalizeValue('top-left', $entry), $entry), 'fields[nested]') . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Width fields in a column too narrow for the bar and its longest label.
+$narrowHtml = '';
+$worded = [['label' => 'Narrow', 'value' => 'narrow', 'percentage' => 25], ['label' => 'Content column', 'value' => 'content', 'percentage' => 50], ['label' => 'Wide', 'value' => 'wide', 'percentage' => 75], ['label' => 'Full width of the page', 'value' => 'full', 'percentage' => 100]];
+foreach (['narrowBar' => [], 'narrowWorded' => ['options' => $worded], 'narrowSamples' => ['displayStyle' => 'samples', 'options' => $worded]] as $handle => $config) {
+    $field = new WidthChoice($config + ['handle' => $handle, 'name' => $handle, 'showTooltips' => false]);
+    $narrowHtml .= '<div id="' . $handle . '">' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</div>';
+}
+file_put_contents('/app/web/narrow.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box narrow Width fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}form{width:270px}</style></head><body><form id="narrow" onsubmit="return false">' . $narrowHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

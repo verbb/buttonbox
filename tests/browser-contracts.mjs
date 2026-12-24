@@ -888,6 +888,27 @@ for (const engine of engines.split(',')) {
         assert.equal(await angle(), '135');
         assert.ok(await box.isHidden(), 'A named direction kept the angle box open');
     });
+    await test('widths stay still as the label follows the pointer in a narrow column', async (page) => {
+        await page.goto(new URL('narrow.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        for (const id of ['narrowBar', 'narrowWorded', 'narrowSamples']) {
+            const options = page.locator(`#${id} .buttonbox-width-field__option`);
+            const boxes = () => options.evaluateAll((nodes) => nodes.map((node) => { const { x, y, width } = node.getBoundingClientRect(); return [x, y, width]; }));
+            await page.mouse.move(0, 0);
+            const rest = await boxes();
+            assert.ok(rest.every(([,, width]) => width > 35), `${id} is too small to use: ${JSON.stringify(rest)}`);
+            for (let index = 0; index < rest.length; index++) {
+                const [x, y, width] = rest[index];
+                await page.mouse.move(x + width - 2, y + 10);
+                assert.equal(await page.locator(`#${id} .buttonbox-width-field__value`).textContent(), await options.nth(index).locator('input').getAttribute('aria-label'));
+                assert.deepEqual(await boxes(), rest, `${id} moved under the pointer`);
+                await page.mouse.down();
+                await page.mouse.up();
+                assert.ok(await options.nth(index).locator('input').isChecked(), `A click on ${id} missed option ${index + 1}`);
+                assert.deepEqual(await boxes(), rest, `${id} moved after a click`);
+            }
+        }
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

@@ -1082,6 +1082,17 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
     block-size: 100%;
 }
 
+/* When there's no room beside the bar, the label goes below it. */
+.buttonbox-width-field--bar .buttonbox-width-field__layout {
+    flex-wrap: wrap;
+    row-gap: 0;
+}
+
+.buttonbox-width-field--bar .buttonbox-width-field__choices {
+    flex: 1 1 calc(var(--buttonbox-choice-height, 34px) * 160 / 34);
+    max-inline-size: min(100%, calc(var(--buttonbox-choice-height, 34px) * 280 / 34));
+}
+
 .buttonbox-width-field--bar .buttonbox-width-field__option {
     flex: 0 0 var(--width-span);
     min-block-size: var(--buttonbox-choice-height, 34px);
@@ -1167,6 +1178,16 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
 .buttonbox-width-field__value {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+}
+
+/* Hold room for the longest label, so the widths stay still as the label follows the pointer. */
+.buttonbox-width-field__value::after {
+    content: attr(data-bb-labels);
+    display: block;
+    block-size: 0;
+    overflow: hidden;
+    white-space: pre;
+    visibility: hidden;
 }
 
 .buttonbox-width-field__label {
