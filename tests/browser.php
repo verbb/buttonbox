@@ -229,6 +229,10 @@ foreach (['buttons', 'segmented', 'chip', 'list', 'tile', 'card', 'swatch', 'gen
 }
 file_put_contents('/app/web/outline.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box outline icon fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="outline" onsubmit="return false">' . $outlineHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Only the corners and center are enabled, so no row or column joins the center to a corner.
+$corners = new Position(['handle' => 'corners', 'name' => 'Corners', 'showTooltips' => false, 'allowedPositions' => ['top-left', 'top-right', 'center', 'bottom-left', 'bottom-right']]);
+file_put_contents('/app/web/corners.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box split Position fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="corners" onsubmit="return false">' . Craft::$app->getView()->namespaceInputs($corners->getInputHtml($corners->normalizeValue('top-left', $entry), $entry), 'fields[nested]') . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

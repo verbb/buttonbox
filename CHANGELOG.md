@@ -11,6 +11,7 @@
 - Fixed clearing a legacy Stars field from a front-end form, GraphQL or `resave/entries` storing a blank value, which broke queries on PostgreSQL. Run `php craft resave/entries` to clear blank values that are already stored.
 - Fixed option tooltips blocking clicks on the option above them.
 - Fixed wide Position fields cutting off their last columns in narrow spaces instead of scrolling.
+- Fixed arrow keys not reaching some enabled positions in Position fields when disabled positions separate them.
 - Fixed Rating, Width, Visual Choice and Visual Multi-Choice fields still looking selected on touchscreens after a tap cleared them.
 - Fixed visual choice fields in the Tiles and Cards presentations showing two columns on narrow screens when set to one.
 - Fixed unreadable Dropdown menu options, unavailable choices and chosen Width samples when a field uses light text on a dark background.

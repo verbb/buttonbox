@@ -851,6 +851,18 @@ for (const engine of engines.split(',')) {
         assert.equal(await page.locator('#outline fieldset').count(), 8);
         assert.deepEqual(wrong, []);
     });
+    await test('arrow keys reach every enabled position when disabled ones cut them off', async (page) => {
+        await page.goto(new URL('corners.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        const checked = () => page.locator('#corners input:checked').evaluate((input) => atob(input.value.replace('base64:', '')));
+        await page.locator('#corners input:checked').focus();
+        const visited = [await checked()];
+        for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowLeft', 'ArrowDown']) {
+            await page.keyboard.press(key);
+            visited.push(await checked());
+        }
+        assert.deepEqual(visited, ['top-left', 'top-right', 'center', 'bottom-left', 'bottom-right', 'bottom-right', 'bottom-left', 'center', 'center', 'top-right', 'bottom-right']);
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');
