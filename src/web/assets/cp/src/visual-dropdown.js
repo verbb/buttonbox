@@ -52,6 +52,7 @@ class VisualDropdown extends HTMLElement {
         if (option?.size) this.style.setProperty('--buttonbox-dropdown-font', `${option.size}px`);
         else this.style.removeProperty('--buttonbox-dropdown-font');
         this.select.setAttribute('aria-label', `${this.dataset.label}: ${option?.label || this.dataset.placeholder}`);
+        this.querySelector('[data-dropdown-label]').textContent = option?.label || '';
         this.select.invalid = Boolean(option?.unavailable);
         const warning = this.querySelector('[data-dropdown-warning]');
         warning.hidden = !option?.unavailable;

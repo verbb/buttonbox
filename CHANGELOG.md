@@ -8,6 +8,7 @@
 - Fixed Rating, Width, Visual Choice and Visual Multi-Choice fields still looking selected on touchscreens after a tap cleared them.
 - Fixed visual choice fields in the Tiles and Cards presentations showing two columns on narrow screens when set to one.
 - Fixed Action Links images ignoring the field’s button size.
+- Fixed collapsed Matrix blocks showing encoded values instead of option labels.
 - Fixed the Spacing preset’s icons missing from element cards and index columns.
 - Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
 

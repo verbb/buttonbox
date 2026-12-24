@@ -439,6 +439,25 @@ for (const engine of engines.split(',')) {
         assert.deepEqual(await page.locator('#choice .is-selected input').evaluateAll((nodes) => nodes.map((node) => node.value)), ['base64:YWxwaGE=']);
         assert.equal(await page.locator('#multi .is-selected').count(), 1);
     });
+    await test('collapsed Matrix block previews read option labels', async (page) => {
+        // Matches Craft's MatrixInput.previewHtml(), which reads `.label` text and the `for` label of each checked input.
+        const preview = (id) => page.locator(`#${id}`).evaluate((field) => [...field.querySelectorAll('select, input:not([type=hidden]), textarea, .label')].map((node) => {
+            if (node.matches('.label')) return node.textContent;
+            if (!node.checked) return '';
+            const labels = [...document.querySelectorAll(`label[for="${node.id}"]`)];
+            return labels.length ? labels.map((label) => label.textContent).join('') : node.value;
+        }).map((text) => text.trim()).filter(Boolean).join(', '));
+        for (const [id, text] of Object.entries({ choice: 'Alpha', multi: 'Alpha', dropdown: 'Alpha', width: '50%', position: 'Center', 'static-choice': 'Alpha', static: 'Alpha' })) {
+            assert.equal(await preview(id), text, `Wrong preview for ${id}`);
+        }
+        await radio(page, 'choice', 'Beta');
+        await page.locator('#multi').getByRole('checkbox', { name: 'Beta', exact: true }).press('Space');
+        await select(page, 'dropdown', 'Beta');
+        assert.equal(await preview('choice'), 'Beta');
+        assert.equal(await preview('multi'), 'Alpha, Beta');
+        assert.equal(await preview('dropdown'), 'Beta', 'The Dropdown preview kept its old label');
+        assert.equal(await page.locator('#fixture label[hidden]').evaluateAll((nodes) => nodes.filter((node) => node.getClientRects().length).length), 0, 'Preview labels are visible');
+    });
     await test('native submissions for persistence: selected, cleared and reset', async (page) => {
         await radio(page, 'choice', 'Beta');
         await page.locator('#multi').getByRole('checkbox', { name: 'Beta', exact: true }).press('Space');

@@ -1,4 +1,5 @@
 {%- set optionTooltips = [] -%}
+{%- set inputId = 'buttonbox-input-' ~ random() ~ '-' -%}
 {%- set widthBar = field.presentation == 'width' and not multi -%}
 {%- set selectedLabel = '' -%}
 {%- set outlined = field.presentation not in ['buttons', 'segmented', 'chip', 'width'] -%}
@@ -55,6 +56,7 @@
             aria: { disabled: optionDisabled and option.disabled ? 'true' : false, label: option.disabled ? option.label : false },
         }) }}>
             <input {{ attr({
+                id: inputId ~ loop.index,
                 class: 'buttonbox-visual__input',
                 type: multi ? 'checkbox' : 'radio',
                 name: multi ? name ~ '[]' : name,
@@ -95,6 +97,9 @@
         </label>
     {% endfor %}
 </div>
+{# Craft previews a collapsed Matrix block from the `for` labels of its checked inputs, so give each one only its option label. #}
+{% for option in options %}<label class="hidden" for="{{ inputId ~ loop.index }}" hidden>{{ option.label }}</label>{% endfor %}
+
 {% if widthBar %}<span class="buttonbox-width-choice__value" {% if not showLabels %}hidden{% endif %}>{{ selectedLabel ?: '—' }}</span></div>{% endif %}
 {# Every clearable choice clears by selecting its current option again; the button is opt-in. #}
 {% if clearable %}{% if field.showClearButton %}{% include 'buttonbox/_field/clear' with { visible: hasSelection, labelled: field.presentation in ['list', 'tile', 'card'] } only %}{% endif %}</div>{% endif %}

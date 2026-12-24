@@ -1,4 +1,5 @@
 {% set tooltips = [] %}
+{% set inputId = 'buttonbox-width-input-' ~ random() ~ '-' %}
 {% set remainder = 100 - (options | last).percentage | default(100) %}
 {% set clearable = clearable ?? false %}
 <div class="buttonbox-width-field buttonbox-width-field--{{ displayStyle }} buttonbox-width-field--labels-{{ labelDisplay }}{% if static %} buttonbox-width-field--static{% endif %}" style="{{ appearanceStyle }}"{% if clearable %} data-bb-clearable{% endif %}>
@@ -13,7 +14,7 @@
                 {% set content = option.label ~ (option.disabled and option.explanation | trim is not empty ? ' — ' ~ option.explanation : '') %}
                 {% if showTooltips %}{% set tooltips = tooltips | merge([{id: id, content: content}]) %}{% endif %}
                 <label id="{{ id }}" class="buttonbox-width-field__option{% if selected %} is-selected{% endif %}{% if option.disabled %} is-disabled{% endif %}" style="--width-span:{{ option.span }}%;--width-percentage:{{ option.percentage }}%"{% if option.disabled %} aria-disabled="true" aria-label="{{ content }}"{% if not static %} tabindex="0"{% endif %}{% endif %}>
-                    <input class="buttonbox-width-field__input" type="radio" name="{{ name }}" value="{{ option.value }}" aria-label="{{ option.label }}"{% if selected %} checked{% endif %}{% if static or option.disabled %} disabled{% endif %}{% if showTooltips %} data-bb-tooltip{% endif %}>
+                    <input id="{{ inputId ~ loop.index }}" class="buttonbox-width-field__input" type="radio" name="{{ name }}" value="{{ option.value }}" aria-label="{{ option.label }}"{% if selected %} checked{% endif %}{% if static or option.disabled %} disabled{% endif %}{% if showTooltips %} data-bb-tooltip{% endif %}>
                     <span class="buttonbox-width-field__sample" aria-hidden="true"><span class="buttonbox-width-field__fill"></span></span>
                     {% if labelDisplay == 'all' %}<span class="buttonbox-width-field__label" aria-hidden="true">{{ option.label }}</span>{% endif %}
                 </label>
@@ -24,4 +25,7 @@
         {% if clearable and (showClearButton ?? false) %}{% include 'buttonbox/_field/clear' with { visible: invalid or selectedLabel is not null } only %}{% endif %}
     </div>
 </div>
+{# Craft previews a collapsed Matrix block from the `for` labels of its checked inputs, so give each one only its option label. #}
+{% for option in options %}<label class="hidden" for="{{ inputId ~ loop.index }}" hidden>{{ option.label }}</label>{% endfor %}
+
 {% for tooltip in tooltips %}<pk-tooltip class="buttonbox-visual__tooltip" id="{{ tooltip.id }}-tooltip" for="{{ tooltip.id }}" content="{{ tooltip.content }}"></pk-tooltip>{% endfor %}

@@ -14,8 +14,10 @@
         {% set optionLabel = (option.label is defined ? option.label : option) %}
         {% set optionValue = (option.value is defined ? option.value : key) %}
         {% set optionDisabled = (option.disabled is defined ? option.disabled : false) %}
+        {% set inputId = 'buttonbox-button-input-' ~ random() %}
         
         <label {{ attr({
+            for: inputId,
             class: [
                 'buttonbox-button',
                 'btn',
@@ -24,6 +26,7 @@
             ] | filter,
         }) }}>
             <input {{ attr({
+                id: inputId,
                 type: 'radio',
                 name: name,
                 value: optionValue,
