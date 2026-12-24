@@ -7,6 +7,7 @@
 - Fixed Action Links placements in Content Block fields being removed when the field was saved while Button Box was disabled. Updating rewrites affected fields in project config, so commit the resulting YAML changes.
 - Fixed fields showing the saved choice but holding an unsaved one after using the browser’s Back button, which could save the wrong value on global sets.
 - Fixed cached templates showing an option set’s old options after the set was changed.
+- Fixed Visual Choice and Visual Multi-Choice fields losing their default on a new global set deployed together with its option set.
 - Fixed legacy fields saving translated option labels over the original ones.
 - Fixed an error when saving a legacy field with a repeated option label.
 - Fixed Visual Multi-Choice selection limits being enforced on elements that aren’t live, which stopped authors from saving unfinished disabled entries, disabling published entries and adding tags in groups that use the field.

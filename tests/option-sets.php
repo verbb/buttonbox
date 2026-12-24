@@ -8,10 +8,16 @@ use verbb\buttonbox\services\OptionSets;
 
 use craft\db\Query;
 use craft\db\Table;
+use craft\elements\GlobalSet;
+use craft\fieldlayoutelements\CustomField;
+use craft\helpers\FileHelper;
 use craft\helpers\ProjectConfig;
+use craft\models\FieldLayout;
 use craft\services\Elements;
+use craft\services\Globals;
 
 use yii\base\Application;
+use yii\base\Event;
 use yii\caching\TagDependency;
 
 $basePath = $argv[1] ?? null;
@@ -206,4 +212,69 @@ try {
     if ($set->uid && $service->getByUid($set->uid)) {
         $service->delete($set->uid);
     }
+}
+
+// A global set and its option set can arrive in the same deployment, and Craft creates the global set first.
+$projectConfig = Craft::$app->getProjectConfig();
+$handle = 'buttonBoxDeployed' . bin2hex(random_bytes(5));
+$deployedSet = new OptionSet(['name' => 'Deployed', 'handle' => $handle, 'options' => [['label' => 'Light', 'value' => 'light'], ['label' => 'Dark', 'value' => 'dark', 'default' => true]]]);
+check($service->save($deployedSet), json_encode($deployedSet->getErrors()));
+$deployedFields = [];
+foreach ([VisualChoice::class, VisualMultiChoice::class] as $class) {
+    $deployedFields[] = $deployedField = new $class(['name' => 'Deployed', 'handle' => $handle . count($deployedFields), 'optionSource' => 'projectSet', 'projectSet' => $deployedSet->uid]);
+    check(Craft::$app->getFields()->saveField($deployedField), json_encode($deployedField->getErrors()));
+}
+$globalSet = new GlobalSet(['name' => 'Deployed', 'handle' => $handle]);
+$layout = new FieldLayout(['type' => GlobalSet::class]);
+$layout->setTabs([['name' => 'Content', 'elements' => array_map(fn($field) => new CustomField($field), $deployedFields)]]);
+$globalSet->setFieldLayout($layout);
+check(Craft::$app->getGlobals()->saveSet($globalSet), json_encode($globalSet->getErrors()));
+$projectConfig->flush();
+$folderName = $projectConfig->folderName;
+$deployedPath = Craft::getAlias('@storage') . '/runtime/' . $handle;
+$removeDeployed = function() use ($handle, $service, $deployedSet, $projectConfig) {
+    if ($globalSet = GlobalSet::find()->handle($handle)->one()) {
+        Craft::$app->getGlobals()->deleteSet($globalSet);
+        Craft::$app->getElements()->deleteElement($globalSet, true);
+    }
+    foreach ([0, 1] as $index) {
+        if ($field = Craft::$app->getFields()->getFieldByHandle($handle . $index)) {
+            Craft::$app->getFields()->deleteField($field);
+        }
+    }
+    if ($service->getByUid($deployedSet->uid)) {
+        $service->delete($deployedSet->uid);
+    }
+    $projectConfig->flush();
+};
+try {
+    FileHelper::copyDirectory(Craft::$app->getPath()->getProjectConfigPath(), $deployedPath);
+    $removeDeployed();
+    check(!GlobalSet::find()->handle($handle)->status(null)->trashed(null)->exists() && $service->getByUid($deployedSet->uid) === null, 'The deployed fixtures were not removed.');
+
+    // The set can also be live already, without the option that's now its default.
+    check($service->save(new OptionSet(['uid' => $deployedSet->uid, 'name' => 'Deployed', 'handle' => $handle, 'options' => [['label' => 'Light', 'value' => 'light']]])), 'The older option set was not saved.');
+    $projectConfig->flush();
+
+    // Code can also save a set of its own while Craft is applying YAML.
+    $savedDuringApply = null;
+    $saveDuringApply = function() use (&$savedDuringApply, $service, $handle, $projectConfig) {
+        $set = new OptionSet(['name' => 'Saved during apply', 'handle' => $handle . 'During', 'options' => [['label' => 'One', 'value' => 'one']]]);
+        $service->save($set);
+        $savedDuringApply = $service->getByUid($set->uid);
+        $projectConfig->remove(OptionSets::CONFIG_PATH . '.' . $set->uid);
+    };
+    Event::on(Globals::class, Globals::EVENT_AFTER_SAVE_GLOBAL_SET, $saveDuringApply);
+    $projectConfig->folderName = '../storage/runtime/' . $handle;
+    $projectConfig->applyExternalChanges();
+    Event::off(Globals::class, Globals::EVENT_AFTER_SAVE_GLOBAL_SET, $saveDuringApply);
+    check($savedDuringApply !== null, 'An option set saved while YAML was being applied could not be read back.');
+    $projectConfig->folderName = $folderName;
+    $deployed = GlobalSet::find()->handle($handle)->one();
+    check($deployed?->getFieldValue($handle . '0')?->value === 'dark', 'A deployed global set lost its Visual Choice default.');
+    check(array_map(fn($option) => $option->value, iterator_to_array($deployed->getFieldValue($handle . '1'))) === ['dark'], 'A deployed global set lost its Visual Multi-Choice default.');
+} finally {
+    $projectConfig->folderName = $folderName;
+    $removeDeployed();
+    FileHelper::removeDirectory($deployedPath);
 }

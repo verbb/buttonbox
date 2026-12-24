@@ -97,7 +97,14 @@ class OptionSets extends Component
 
     private function _getSets(): array
     {
-        $config = Craft::$app->getProjectConfig()->get(self::CONFIG_PATH) ?? [];
+        $projectConfig = Craft::$app->getProjectConfig();
+        $config = $projectConfig->get(self::CONFIG_PATH) ?? [];
+
+        // Craft creates new global sets before it reaches option sets in the YAML it's applying, and only a
+        // new element gets its default choices, so the incoming sets have to be available straight away.
+        if ($projectConfig->getIsApplyingExternalChanges()) {
+            $config = ($projectConfig->get(self::CONFIG_PATH, true) ?? []) + $config;
+        }
 
         // Option set fields resolve their set for every value, so the models are built once per config state.
         // Keying the memo on the stored config, rather than clearing it from save() and delete(), also covers
