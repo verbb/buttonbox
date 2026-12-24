@@ -19,6 +19,7 @@
     </select>
 
     {% set displayValue = field.placeholderText | t('buttonbox') %}
+    {% set displayLabel = displayValue %}
 
     {% apply spaceless %}
         {% for key, option in options %}
@@ -26,6 +27,7 @@
             {% set optionValue = (option.value is defined ? option.value : key) %}
 
             {% if optionValue == value %}
+                {% set displayLabel = optionLabel %}
                 {% set displayValue %}
                     <span{% if option.pxVal %} style="font-size: {{ option.pxVal }}px;"{% endif %}>{{ optionLabel }}</span>
                 {% endset %}
@@ -33,7 +35,7 @@
         {% endfor %}
     {% endapply %}
 
-    <button type="button" class="btn menubtn" aria-label="{{ displayValue | striptags }}">
+    <button type="button" class="btn menubtn" aria-label="{{ displayLabel }}">
         {{ displayValue }}
     </button>
 

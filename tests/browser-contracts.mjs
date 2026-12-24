@@ -676,6 +676,19 @@ for (const engine of engines.split(',')) {
         assert.deepEqual(await display(), initialDisplay);
         assert.equal(await page.evaluate(() => [...new FormData(document.querySelector('#fixture')).keys()].some((key) => key.includes('static'))), false);
     });
+    await test('legacy menus are named after the choice they show', async (page) => {
+        await page.goto(new URL('legacy-menu.html', url).href);
+        for (const [id, first, label] of [['legacyColours', 'Red & "1"', 'Blue'], ['legacyTextSize', 'Small & "1"', 'Large']]) {
+            assert.equal(await page.locator(`#${id} .menubtn`).getAttribute('aria-label'), first, `${id} is not named after its stored choice`);
+            const button = await page.evaluate((key) => {
+                const field = new window.Craft.ButtonBoxFancyOptions(key);
+                field.$menu = field.$elem.find('.menu');
+                field.onMenuOptionSelect(field.$menu.find('a')[1]);
+                return { text: field.$btn.text().trim(), name: field.$btn.attr('aria-label') };
+            }, id);
+            assert.deepEqual(button, { text: label, name: label }, `${id} kept its old name`);
+        }
+    });
     await test('rapid detach/reconnect and repeated classic loading do not multiply events', async (page) => {
         await page.locator('#dropdown buttonbox-dropdown').evaluate(async (element) => {
             const parent = element.parentElement;

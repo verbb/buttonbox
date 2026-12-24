@@ -7,6 +7,7 @@ use verbb\buttonbox\fields\Colours;
 use verbb\buttonbox\fields\Position;
 use verbb\buttonbox\fields\Rating;
 use verbb\buttonbox\fields\Stars;
+use verbb\buttonbox\fields\TextSize;
 use verbb\buttonbox\fields\VisualChoice;
 use verbb\buttonbox\fields\VisualMultiChoice;
 use verbb\buttonbox\fields\Width;
@@ -103,6 +104,14 @@ foreach (['coveredPosition' => new Position(), 'coveredChoice' => new VisualChoi
     $coveredHtml .= '<fieldset id="' . $handle . '" style="width:200px;margin-top:80px"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</fieldset>';
 }
 file_put_contents('/app/web/covered.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box covered options fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="covered" onsubmit="return false">' . $coveredHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
+// Legacy fields with a menu.
+$legacyMenuHtml = '';
+foreach (['legacyColours' => new Colours(['options' => [['label' => 'Red & "1"', 'value' => 'red', 'cssColour' => '#ff0000', 'default' => ''], ['label' => 'Blue', 'value' => 'blue', 'cssColour' => '#0000ff', 'default' => '']]]), 'legacyTextSize' => new TextSize(['options' => [['label' => 'Small & "1"', 'value' => 'small', 'pxVal' => '12', 'default' => ''], ['label' => 'Large', 'value' => 'large', 'pxVal' => '24', 'default' => '']]])] as $handle => $field) {
+    $field->handle = $field->name = $handle;
+    $legacyMenuHtml .= $field->getInputHtml($field->normalizeValue($field->options[0]['value'], $entry), $entry);
+}
+file_put_contents('/app/web/legacy-menu.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box legacy fixture</title></head><body><form id="legacy" onsubmit="return false">' . $legacyMenuHtml . '</form><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = {};</script><script src="/dist/legacy.js"></script></body></html>');
 
 // Optional Positions and a Width without a clear button, storing disabled and removed values, a Rating above its maximum and visual choices storing a disabled option.
 $unavailableHtml = '';

@@ -123,6 +123,7 @@ Craft.ButtonBoxFancyOptions = Garnish.Base.extend({
         }
 
         this.$btn.html(btnInnerHtml);
+        this.$btn.attr('aria-label', $newSelectedOption.text());
     },
 });
 

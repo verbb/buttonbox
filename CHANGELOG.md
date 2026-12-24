@@ -39,6 +39,8 @@
 - Fixed field errors, instructions, tips and warnings not being linked to the inputs for screen readers.
 - Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
 - Fixed Position fields not showing their tooltips on keyboard focus.
+- Fixed legacy Colours and Text Size fields keeping their previous accessible name after another option was chosen.
+- Fixed the accessible name of legacy Colours and Text Size fields showing HTML entities for labels with ampersands or quotes.
 - Fixed legacy Stars, Buttons and Width fields scrolling the page sideways in right-to-left control panel languages.
 - Fixed the “Choose asset…” button not responding in Safari when the options table had been scrolled.
 - Fixed keyboard focus being lost after choosing an image asset for a visual option or action.

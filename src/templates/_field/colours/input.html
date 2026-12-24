@@ -19,6 +19,7 @@
     </select>
 
     {% set displayValue = field.placeholderText | t('buttonbox') %}
+    {% set displayLabel = displayValue %}
 
     {% apply spaceless %}
         {% for key, option in options %}
@@ -27,6 +28,7 @@
             {% set optionCssColour = (option.cssColour is defined ? option.cssColour : key) %}
             
             {% if optionValue == value %}
+                {% set displayLabel = optionLabel %}
                 {% set displayValue %}
                     <div class="buttonbox-colours__block" style="background: {{ optionCssColour }};"></div>
                     <div class="buttonbox-colours__label">{{ optionLabel }}</div>
@@ -35,7 +37,7 @@
         {% endfor %}
     {% endapply %}
 
-    <button type="button" class="btn menubtn" aria-label="{{ displayValue | striptags }}">
+    <button type="button" class="btn menubtn" aria-label="{{ displayLabel }}">
         {{ displayValue }}
     </button>
 
