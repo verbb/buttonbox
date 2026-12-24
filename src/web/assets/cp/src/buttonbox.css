@@ -94,6 +94,12 @@
     position: absolute;
 }
 
+/* A tooltip can cover the option above, which must still take the click. */
+.buttonbox-visual__tooltip,
+.buttonbox-position-field ~ pk-tooltip[for] {
+    pointer-events: none;
+}
+
 .buttonbox-visual__option {
     position: relative;
     display: flex;

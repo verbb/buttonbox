@@ -257,6 +257,33 @@ for (const engine of engines.split(',')) {
         assert.equal(legacy.buttons[1], legacy.buttons[0], 'Legacy Buttons draw a different choice from the one they hold');
         assert.equal(legacy.colours[1], legacy.colours[0], 'Legacy Colours draws a different choice from the one it holds');
     });
+    await test('an open tooltip lets clicks through to the option it covers', async (page) => {
+        await page.goto(new URL('covered.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        for (const id of ['coveredPosition', 'coveredChoice']) {
+            // The last option, and the one directly above it.
+            const [above, below] = await page.locator(`#${id}`).evaluate((element) => {
+                const labels = [...element.querySelectorAll('label:has(input)')];
+                const box = labels.at(-1).getBoundingClientRect();
+                const index = labels.findLastIndex((label) => Math.abs(label.getBoundingClientRect().x - box.x) < 2 && label.getBoundingClientRect().y < box.y);
+                return [index, labels.length - 1];
+            });
+            assert.notEqual(above, -1, `${id} has a single row`);
+            const option = (index) => page.locator(`#${id} label:has(input)`).nth(index);
+            await option(below).hover();
+            await page.waitForFunction(() => [...document.querySelectorAll('pk-tooltip[for]')].some((tooltip) => tooltip.open));
+            await settle(page);
+            // Check every point of the option above, since the tooltip only covers part of a tall one.
+            const covered = await option(above).evaluate((label) => {
+                const box = label.getBoundingClientRect();
+                // Plugin Kit's own 4px strip beside the option isn't ours to change.
+                return Array.from({ length: Math.floor(box.height) - 6 }, (_, y) => document.elementFromPoint(box.x + box.width / 2, box.y + 1 + y)).filter((element) => !label.contains(element)).length;
+            });
+            assert.equal(covered, 0, `${id}'s tooltip covers the option above`);
+            await page.mouse.move(0, 0);
+            await page.waitForFunction(() => ![...document.querySelectorAll('pk-tooltip[for]')].some((tooltip) => tooltip.open));
+        }
+    });
     await test('optional single choices clear, and hover previews follow the pointer', async (page) => {
         const value = (name) => page.evaluate((key) => [...new FormData(document.querySelector('#fixture'))].filter(([field]) => field === key).map(([, entry]) => entry), name);
         const clear = (id) => page.locator(`#${id}`).getByRole('button', { name: 'Clear selection', exact: true });

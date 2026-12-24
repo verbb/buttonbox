@@ -95,6 +95,15 @@ foreach (['legacyButtons' => new Buttons(['options' => $legacyOptions(['showLabe
 }
 file_put_contents('/app/web/legacy-back.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box legacy fixture</title></head><body><form id="legacy">' . $legacyHtml . '</form><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = {};</script><script src="/dist/legacy.js"></script></body></html>');
 
+// Rows close enough for one option's tooltip to cover the option above.
+$coveredHtml = '';
+$coveredOptions = array_map(fn($i) => ['label' => 'Option ' . $i, 'value' => 'option' . $i, 'color' => '#336699'], range(1, 24));
+foreach (['coveredPosition' => new Position(), 'coveredChoice' => new VisualChoice(['presentation' => 'swatch', 'options' => $coveredOptions, 'appearance' => ['showLabels' => false, 'labelTooltips' => true]])] as $handle => $field) {
+    $field->handle = $field->name = $handle;
+    $coveredHtml .= '<fieldset id="' . $handle . '" style="width:200px;margin-top:80px"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</fieldset>';
+}
+file_put_contents('/app/web/covered.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box covered options fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="covered" onsubmit="return false">' . $coveredHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 // Optional Positions and a Width without a clear button, storing disabled and removed values, a Rating above its maximum and visual choices storing a disabled option.
 $unavailableHtml = '';
 foreach ([
