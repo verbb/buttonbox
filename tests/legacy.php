@@ -158,6 +158,16 @@ $triggerHtml = function(array $rows, string $title = 'Example'): string {
     return $field->getInputHtml($field->normalizeValue(null, $entry), $entry);
 };
 
+$suite->test('Legacy Stars settings explain a star count that is refused', function() use ($suite) {
+    foreach ([1, 0, '', 'five'] as $count) {
+        $field = new Stars(['name' => 'Stars', 'handle' => 'stars', 'totalStars' => $count]);
+        $suite->check(!$field->validate(), 'A star count was accepted: ' . json_encode($count));
+        $suite->check(str_contains($field->getSettingsHtml(), $field->getFirstError('totalStars')), 'The settings do not say why a star count was refused: ' . json_encode($count));
+    }
+    $field = new Stars(['name' => 'Stars', 'handle' => 'stars', 'totalStars' => 5]);
+    $suite->check($field->validate() && !str_contains($field->getSettingsHtml(), 'class="errors"'), 'A valid star count shows an error.');
+});
+
 $suite->test('Triggers output decoded links with element tags parsed, and JavaScript as written', function() use ($suite, $triggerHtml) {
     $html = $triggerHtml([
         ['label' => 'Open', 'value' => '/preview/{title}', 'type' => 'link'],

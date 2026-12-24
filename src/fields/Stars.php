@@ -66,6 +66,7 @@ class Stars extends Field
     {
         return Compatibility::settingsNotice(Craft::t('buttonbox', 'Rating')) . Craft::$app->getView()->renderTemplate('buttonbox/_field/stars/settings', [
             'settings' => $this->getSettings(),
+            'errors' => $this->getErrors('totalStars'),
         ]);
     }
 

@@ -49,6 +49,7 @@
 - Fixed the custom angle box closing while an angle was being typed in an option’s settings.
 - Fixed preset previews being cropped or unreadable for presets with many options or images.
 - Fixed the title of the option and action dialogs when a label contains dollar signs.
+- Fixed legacy Stars field settings not saying why a star count was refused.
 
 ## 5.1.4 - 2026-12-19
 
