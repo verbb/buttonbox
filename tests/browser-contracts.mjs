@@ -733,6 +733,30 @@ for (const engine of engines.split(',')) {
         });
         assert.deepEqual(active, ['Two'], 'Legacy Buttons draws a different choice from the one it holds');
     });
+    await test('an image gallery only blames the search when it has images', async (page) => {
+        for (const [form, type] of [['visual', '[data-bb-key="visualType"]'], ['actions', '[data-action-key="visualType"]']]) {
+            // No images, some images, and a request that fails.
+            for (const items of [[], [{ value: 'cat.svg', label: 'Cat', url: '/pixel.svg' }], null]) {
+                await page.goto(new URL('settings.html', url).href);
+                await page.waitForFunction(() => document.querySelectorAll('[data-bb-kit-values]').length === 5);
+                await page.evaluate(({ form, type, items }) => {
+                    Craft.sendActionRequest = async () => { if (!items) throw new Error('Offline'); return { data: { groups: [{ name: 'Images', items }] } }; };
+                    const select = document.querySelector(`#settings-${form} pk-select${type}`);
+                    select.value = 'image';
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                }, { form, type, items });
+                const gallery = page.locator(`#settings-${form} pk-image-browser[mode="image"]`).first();
+                await page.waitForFunction((element) => element.groups && !element.loading, await gallery.elementHandle());
+                await gallery.locator('button').first().click();
+                if (items?.length) await gallery.locator('.panel-input').fill('dog');
+                const notice = gallery.locator('.notice');
+                await notice.waitFor();
+                const text = (await notice.textContent()).trim();
+                assert.match(text, items?.length ? /match your search/ : /^No images available/, `${form}: wrong message`);
+                assert.ok(await notice.evaluate((element) => element.scrollWidth <= element.clientWidth && getComputedStyle(element).whiteSpace === 'normal'), `${form}: the message is cut off`);
+            }
+        }
+    });
     await test('rapid detach/reconnect and repeated classic loading do not multiply events', async (page) => {
         await page.locator('#dropdown buttonbox-dropdown').evaluate(async (element) => {
             const parent = element.parentElement;

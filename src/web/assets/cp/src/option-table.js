@@ -207,6 +207,8 @@ export class OptionTable {
             const groups = await loadCatalog(type);
             if (!this.cells.has(cell.id)) return;
             browser.groups = groups.filter((group) => group.items.length);
+            // With images to show, only a search can leave the gallery empty.
+            if (browser.groups.length && browser.dataset.searchMessage) browser.emptyMessage = browser.dataset.searchMessage;
             cell.$visual.find('[data-bb-catalog-error]').prop('hidden', true);
         } catch (error) {
             cell.catalogTypes.delete(type);

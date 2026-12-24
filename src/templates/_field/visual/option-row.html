@@ -6,7 +6,7 @@
         {% endfor %}
     </pk-select>
     <pk-image-browser data-bb-visual="icon" data-bb-key="icon" mode="icon" size="xs" with-clear aria-label="{{ 'Choose icon' | t('buttonbox') }}" placeholder="{{ 'Choose icon' | t('buttonbox') }}"></pk-image-browser>
-    <pk-image-browser data-bb-visual="image" data-bb-key="imageUrl" mode="image" size="xs" with-clear aria-label="{{ 'Choose image' | t('buttonbox') }}" placeholder="{{ 'Choose image' | t('buttonbox') }}" empty-message="{{ 'No images available. Configure Images Path in Button Box settings, choose an asset, or enter a URL in Edit option.' | t('buttonbox') }}"></pk-image-browser>
+    <pk-image-browser data-bb-visual="image" data-bb-key="imageUrl" mode="image" size="xs" with-clear aria-label="{{ 'Choose image' | t('buttonbox') }}" placeholder="{{ 'Choose image' | t('buttonbox') }}" empty-message="{{ 'No images available. Configure Images Path in Button Box settings, choose an asset, or enter a URL in Edit option.' | t('buttonbox') }}" data-search-message="{{ 'No images match your search.' | t('buttonbox') }}"></pk-image-browser>
     {# Safari only focuses a pressed button with a tabindex. Otherwise the table focuses its first control and scrolls to it. #}
     <button type="button" class="btn small" tabindex="0" data-bb-visual="image" data-bb-asset-image>{{ 'Choose asset…' | t('buttonbox') }}</button>
     <div data-bb-visual="solid split foregroundBackground gradient" class="buttonbox-option-colours">

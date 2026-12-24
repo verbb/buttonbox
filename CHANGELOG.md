@@ -48,6 +48,7 @@
 - Fixed keyboard focus being lost after choosing an image asset for a visual option or action.
 - Fixed the custom angle box closing while an angle was being typed in an option’s settings.
 - Fixed preset previews being cropped or unreadable for presets with many options or images.
+- Fixed the image gallery cutting off its message when there are no images, and showing it when a search has no results.
 - Fixed the title of the option and action dialogs when a label contains dollar signs.
 - Fixed legacy Stars field settings not saying why a star count was refused.
 

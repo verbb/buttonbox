@@ -13,7 +13,7 @@
         <div data-action-cell="visual" class="buttonbox-action-cell">
             <pk-select data-action-key="visualType" size="xs" aria-label="{{ 'Visual type' | t('buttonbox') }}"><pk-option value="none">{{ 'None' | t('buttonbox') }}</pk-option><pk-option value="icon">{{ 'Icon' | t('buttonbox') }}</pk-option><pk-option value="image">{{ 'Image' | t('buttonbox') }}</pk-option></pk-select>
             <pk-image-browser data-action-key="icon" mode="icon" size="xs" placeholder="{{ 'Choose icon' | t('buttonbox') }}" aria-label="{{ 'Icon' | t('buttonbox') }}"></pk-image-browser>
-            <pk-image-browser data-action-key="imageUrl" mode="image" size="xs" placeholder="{{ 'Choose image' | t('buttonbox') }}" aria-label="{{ 'Image' | t('buttonbox') }}"></pk-image-browser>
+            <pk-image-browser data-action-key="imageUrl" mode="image" size="xs" placeholder="{{ 'Choose image' | t('buttonbox') }}" aria-label="{{ 'Image' | t('buttonbox') }}" empty-message="{{ 'No images available. Configure Images Path in Button Box settings, or choose an asset.' | t('buttonbox') }}" data-search-message="{{ 'No images match your search.' | t('buttonbox') }}"></pk-image-browser>
             {# Safari only focuses a pressed button with a tabindex. Otherwise the table focuses its first control and scrolls to it. #}
             <button type="button" class="btn small" tabindex="0" data-action-asset-image hidden>{{ 'Choose asset…' | t('buttonbox') }}</button>
             <span data-gallery-error class="error" hidden></span>

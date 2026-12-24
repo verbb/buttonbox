@@ -88,6 +88,8 @@
 .buttonbox-option-visual > pk-image-browser {
     inline-size: 12.5rem;
     flex-shrink: 0;
+    /* Table cells don't wrap, which cuts off messages in the gallery. */
+    white-space: normal;
 }
 
 .buttonbox-option-visual > pk-tooltip {
@@ -524,6 +526,7 @@
 .buttonbox-action-cell > pk-image-browser {
     width: 12.5rem;
     flex-shrink: 0;
+    white-space: normal;
 }
 
 .buttonbox-action-details {

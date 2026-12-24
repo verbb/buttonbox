@@ -145,6 +145,8 @@ Craft.ButtonBoxActionSettings = Garnish.Base.extend({
             const groups = await loadCatalog(browser.mode);
             if (!this.cells.has(cell.id)) return;
             browser.groups = groups.filter((group) => group.items.length);
+            // With images to show, only a search can leave the gallery empty.
+            if (browser.groups.length && browser.dataset.searchMessage) browser.emptyMessage = browser.dataset.searchMessage;
             cell.$parts.find('[data-gallery-error]').prop('hidden', true);
         } catch (error) {
             cell.loaded.delete(browser.mode);
