@@ -209,6 +209,14 @@ foreach (['buttons', 'segmented', 'chip', 'dropdown', 'list', 'tile', 'card', 's
 }
 file_put_contents('/app/web/rings.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box foreground and background fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="rings" onsubmit="return false">' . $ringsHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Action Links in styles with and without a button shape.
+$linksHtml = '';
+foreach (['xs', 'default', 'lg'] as $size) {
+    $field = new ActionLinks(['handle' => 'links' . ucfirst($size), 'name' => $size, 'size' => $size, 'actions' => array_map(fn($style) => ['label' => 'Go', 'url' => '/go', 'urlType' => 'url', 'style' => $style], ['primary', 'link', 'transparent'])]);
+    $linksHtml .= '<fieldset id="' . $field->handle . '"><legend>' . $field->handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</fieldset>';
+}
+file_put_contents('/app/web/links.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box actions fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="links" onsubmit="return false">' . $linksHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

@@ -826,6 +826,22 @@ for (const engine of engines.split(',')) {
         // Samples with room for it keep the wider ring.
         assert.deepEqual(samples.filter(({ id, ring }) => /^(list|tile|card|swatch|generated)/.test(id) && ring !== 7), []);
     });
+    await test('links line up with the buttons beside them', async (page) => {
+        await page.goto(new URL('links.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        await settle(page);
+        const rows = await page.locator('#links fieldset').evaluateAll((fields) => fields.map((field) => {
+            const middles = [...field.querySelectorAll('.buttonbox-action-links__actions > *')].map((action) => {
+                const range = document.createRange();
+                range.selectNodeContents(action);
+                const text = range.getBoundingClientRect();
+                return (text.top + text.bottom) / 2;
+            });
+            return { id: field.id, count: middles.length, apart: Math.max(...middles) - Math.min(...middles) };
+        }));
+        assert.deepEqual(rows.map(({ count }) => count), [3, 3, 3]);
+        assert.deepEqual(rows.filter(({ apart }) => apart > 1.5), []);
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');
