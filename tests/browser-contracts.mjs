@@ -967,6 +967,34 @@ for (const engine of engines.split(',')) {
             assert.ok(id === 'unlabelled' || shortest > 5, `${id} has a label with ${shortest} letters a line in a small window`);
         }
     });
+    await test('options stay still when the clear button appears beside them', async (page) => {
+        await page.goto(new URL('beside.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        const fields = page.locator('#beside > div');
+        const moved = await fields.evaluateAll((nodes) => nodes.flatMap((field) => {
+            const inputs = [...field.querySelectorAll('input[type="radio"]')];
+            const clear = field.querySelector('[data-bb-clear]');
+            const shown = () => getComputedStyle(clear).visibility === 'visible' && clear.getClientRects().length > 0;
+            const boxes = () => JSON.stringify([...inputs.map((input) => input.closest('label')), field].map((node) => { const { x, y, width, height } = node.getBoundingClientRect(); return [x, y - field.getBoundingClientRect().y, width, height].map(Math.round); }));
+            for (let width = 160; width <= 600; width += 5) {
+                field.style.width = `${width}px`;
+                const empty = boxes();
+                if (shown()) return [`${field.id}: the button shows without a selection`];
+                inputs[1].click();
+                const chosen = boxes();
+                if (!shown()) return [`${field.id}: the button doesn't show with a selection`];
+                clear.click();
+                if (chosen !== empty || boxes() !== empty) return [`${field.id} at ${width}px`];
+            }
+            return [];
+        }));
+        assert.deepEqual(moved, []);
+        // Until it shows, the button can't be reached.
+        await page.locator('#buttonsShort input').first().focus();
+        await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+        assert.ok(await page.evaluate(() => !document.activeElement.matches('[data-bb-clear]')), 'Tab reached the hidden button');
+        assert.equal(await page.locator('#buttonsShort').getByRole('button', { name: 'Clear selection' }).count(), 0);
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

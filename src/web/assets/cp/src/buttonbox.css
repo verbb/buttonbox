@@ -510,6 +510,13 @@
     display: none;
 }
 
+/* Beside the options, hold the button's place so nothing moves when it appears. */
+.buttonbox-clearable:not(.buttonbox-clearable--block) > .buttonbox-clear[hidden],
+.buttonbox-width-field__layout > .buttonbox-clear[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+}
+
 .buttonbox-clear:hover {
     color: var(--text-color);
 }

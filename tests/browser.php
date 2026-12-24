@@ -269,6 +269,27 @@ $field = new VisualChoice(['handle' => 'inlineTiles', 'name' => 'inlineTiles', '
 $inlineTiles = $field->getInlineInputHtml($field->normalizeValue(null, $entry), $entry);
 file_put_contents('/app/web/tiles.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box tile widths fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="tiles" onsubmit="return false">' . $tilesHtml . '</form><table><tr><td>Title</td><td id="inlineTiles">' . $inlineTiles . '</td></tr></table><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Optional choices whose clear button sits beside the options.
+$beside = ['spacing' => ['Small', 'Medium', 'Large', 'Extra large'], 'short' => ['S', 'M', 'L', 'XL', 'Full']];
+$besideHtml = '';
+foreach (['buttons', 'segmented', 'chip', 'swatch', 'generated', 'width'] as $presentation) {
+    foreach ($beside as $kind => $labels) {
+        // The older Width presentation's label changes length by itself, unless every option is short.
+        if ($presentation === 'width' && $kind === 'spacing') {
+            continue;
+        }
+        $handle = $presentation . ucfirst($kind);
+        $field = new VisualChoice(['handle' => $handle, 'name' => $handle, 'presentation' => $presentation, 'showClearButton' => true, 'options' => array_map(fn($label) => ['label' => $label, 'value' => strtolower(strtr($label, ' ', '-')), 'color' => '#1e3a8a'], $labels)]);
+        $besideHtml .= '<div id="' . $handle . '">' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</div>';
+    }
+}
+foreach (['bar', 'samples'] as $style) {
+    // Every label is shown, so only the button could move the widths.
+    $field = new WidthChoice(['handle' => $style . 'Width', 'name' => $style . 'Width', 'displayStyle' => $style, 'labelDisplay' => 'all', 'showClearButton' => true, 'showTooltips' => false]);
+    $besideHtml .= '<div id="' . $field->handle . '">' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</div>';
+}
+file_put_contents('/app/web/beside.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box clear button fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="beside" onsubmit="return false">' . $besideHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';
