@@ -6,12 +6,13 @@
     {% if invalid %}<p class="warning" data-position-invalid>{{ 'Unavailable: {value}' | t('buttonbox', { value: rawValue }) }}</p>{% endif %}
     <div class="buttonbox-position-field__layout">
     <div class="buttonbox-position buttonbox-position--{{ mode }}{% if static %} buttonbox-position--static{% endif %}" data-columns="{{ columns }}" style="--buttonbox-position-columns: {{ columns }};{{ appearanceStyle }}">
+        {# WebKit can't tab into a radio group whose checked choice is disabled. An optional field still needs it checked, to clear it. #}
         {% for option in options %}
             {% set tooltipId = 'buttonbox-position-option-' ~ random() %}
             {% set tooltipContent = option.label ~ (option.disabled and option.explanation | trim is not empty ? ' — ' ~ option.explanation : '') %}
             {% if showTooltips %}{% set tooltips = tooltips | merge([{id: tooltipId, content: tooltipContent}]) %}{% endif %}
             <label class="buttonbox-position__option{% if option.value == value %} is-selected{% endif %}{% if option.disabled %} is-disabled{% endif %}" id="{{ tooltipId }}" for="{{ tooltipId }}-input"{% if option.disabled %} aria-disabled="true" aria-label="{{ tooltipContent }}"{% if not static %} tabindex="0"{% endif %}{% endif %}>
-                <input id="{{ tooltipId }}-input" autocomplete="off" class="buttonbox-position__input" type="radio" name="{{ name }}" value="{{ option.value }}"{% if option.value == value %} checked{% endif %}{% if static or option.disabled %} disabled{% endif %}{% if showTooltips %} data-bb-tooltip{% endif %}>
+                <input id="{{ tooltipId }}-input" autocomplete="off" class="buttonbox-position__input" type="radio" name="{{ name }}" value="{{ option.value }}"{% if option.value == value and (static or clearable or not option.disabled) %} checked{% endif %}{% if static or option.disabled %} disabled{% endif %}{% if showTooltips %} data-bb-tooltip{% endif %}>
                 <span class="buttonbox-position__dot"><span class="visually-hidden">{{ option.label }}</span></span>
             </label>
         {% endfor %}

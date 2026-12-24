@@ -909,6 +909,25 @@ for (const engine of engines.split(',')) {
             }
         }
     });
+    await test('a required Position can be replaced by keyboard after its stored position is disabled', async (page) => {
+        await page.goto(new URL('stored.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        const value = (id) => page.evaluate((form) => atob(new FormData(document.getElementById(form)).getAll(form).at(-1).replace('base64:', '')), id);
+        const active = () => page.evaluate(() => { const { value: position, disabled } = document.activeElement; return position && !disabled ? atob(position.replace('base64:', '')) : ''; });
+        assert.deepEqual([await value('storedRequired'), await value('storedOptional')], ['center', 'center']);
+        assert.equal(await page.locator('#storedRequired .is-selected.is-disabled').count(), 1, 'The stored position is no longer marked');
+        // Safari's own shortcut for reaching every control.
+        const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab';
+        await page.locator('#storedRequired button').focus();
+        for (let presses = 0; presses < 3 && !await active(); presses++) await page.keyboard.press(tab);
+        assert.equal(await active(), 'top-left', 'Tab did not reach an enabled position');
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await value('storedRequired'), 'top-center');
+        assert.ok(await page.locator('#storedRequired [data-position-invalid]').isHidden());
+        // An optional field can still be cleared from the disabled position.
+        await page.locator('#storedOptional label.is-disabled').press('Delete');
+        assert.equal(await value('storedOptional'), '');
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

@@ -242,6 +242,14 @@ foreach (['narrowBar' => [], 'narrowWorded' => ['options' => $worded], 'narrowSa
 }
 file_put_contents('/app/web/narrow.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box narrow Width fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}form{width:270px}</style></head><body><form id="narrow" onsubmit="return false">' . $narrowHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// A position that was disabled after it was stored.
+$storedHtml = '';
+foreach (['storedRequired' => true, 'storedOptional' => false] as $handle => $required) {
+    $field = new Position(['handle' => $handle, 'name' => $handle, 'required' => $required, 'showTooltips' => false, 'allowedPositions' => ['top-left', 'top-center', 'top-right', 'center-left', 'center-right', 'bottom-left', 'bottom-center', 'bottom-right']]);
+    $storedHtml .= '<form id="' . $handle . '" onsubmit="return false"><button type="button">Before</button>' . $field->getInputHtml($field->normalizeValue('center', $entry), $entry) . '</form>';
+}
+file_put_contents('/app/web/stored.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box stored Position fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body>' . $storedHtml . '<script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';
