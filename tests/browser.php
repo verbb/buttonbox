@@ -75,6 +75,16 @@ foreach (['tile', 'card'] as $presentation) {
 }
 file_put_contents('/app/web/columns.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Button Box columns fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="columns" onsubmit="return false">' . $columnsHtml . '</form></body></html>');
 
+// The widest Position grid and a long row, with and without a clear button.
+$wideHtml = '';
+$wideOptions = array_map(fn($i) => ['label' => 'Option ' . $i, 'value' => 'option' . $i], range(1, 24));
+foreach (['wideGrid' => ['columns' => 12], 'wideRow' => ['mode' => 'horizontal', 'showClearButton' => true]] as $handle => $config) {
+    $field = new Position($config + ['showTooltips' => false, 'options' => $wideOptions]);
+    $field->handle = $field->name = $handle;
+    $wideHtml .= '<fieldset id="' . $handle . '"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('option1', $entry), $entry), 'fields[nested]') . '</fieldset>';
+}
+file_put_contents('/app/web/wide.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Button Box wide Position fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}fieldset{min-width:0}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="wide" onsubmit="return false">' . $wideHtml . '</form></body></html>');
+
 // Optional Positions and a Width without a clear button, storing disabled and removed values, a Rating above its maximum and visual choices storing a disabled option.
 $unavailableHtml = '';
 foreach ([

@@ -199,6 +199,34 @@ for (const engine of engines.split(',')) {
         assert.ok(await button.evaluate((element) => document.activeElement === element), 'Pressing the button focused another control');
         await page.mouse.up();
     });
+    await test('a Position wider than its field scrolls to every column', async (page) => {
+        await page.goto(new URL('wide.html', url).href);
+        const field = (id) => page.locator(`#${id} .buttonbox-position-field`);
+        const fits = (id) => field(id).evaluate((element) => {
+            const right = Math.max(...[...element.querySelectorAll('.buttonbox-position__option')].map((option) => option.getBoundingClientRect().right));
+            return right <= element.getBoundingClientRect().right;
+        });
+        await page.setViewportSize({ width: 390, height: 800 });
+        await settle(page);
+        for (const [id, last] of [['wideGrid', 12], ['wideRow', 24]]) {
+            assert.equal(await fits(id), false, `${id} fits the narrow field, so it can't test scrolling`);
+            const box = await field(id).boundingBox();
+            await page.mouse.move(box.x + 60, box.y + 16);
+            await page.mouse.wheel(1000, 0);
+            // Click once, after the scroll has settled. Repeated clicks would scroll a clipped grid by themselves.
+            await page.waitForTimeout(1000);
+            const option = field(id).locator('.buttonbox-position__option').nth(last - 1);
+            const { x, y, width, height } = await option.boundingBox();
+            await page.mouse.click(x + width / 2, y + height / 2);
+            assert.equal(await option.locator('input').isChecked(), true, `${id} cut off its last column`);
+        }
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, 'A wide Position widened the page');
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await settle(page);
+        for (const id of ['wideGrid', 'wideRow']) {
+            assert.equal(await field(id).evaluate((element) => element.scrollWidth <= element.clientWidth), true, `${id} scrolls when it fits`);
+        }
+    });
     await test('optional single choices clear, and hover previews follow the pointer', async (page) => {
         const value = (name) => page.evaluate((key) => [...new FormData(document.querySelector('#fixture'))].filter(([field]) => field === key).map(([, entry]) => entry), name);
         const clear = (id) => page.locator(`#${id}`).getByRole('button', { name: 'Clear selection', exact: true });

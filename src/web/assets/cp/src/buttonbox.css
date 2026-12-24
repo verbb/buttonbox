@@ -380,6 +380,8 @@
 .buttonbox-position {
     --buttonbox-position-cell-size: calc(var(--buttonbox-choice-height, 34px) - 2px);
     display: grid;
+    /* Keep every column, so a narrow field scrolls instead of cutting some off. */
+    flex: none;
     grid-template-columns: repeat(var(--buttonbox-position-columns, 3), var(--buttonbox-position-cell-size));
     gap: 1px;
     inline-size: max-content;
@@ -421,6 +423,8 @@
 }
 
 .buttonbox-position-field {
+    /* Clips the Clear button's hidden label, which would otherwise widen the page. */
+    position: relative;
     max-inline-size: 100%;
     overflow-x: auto;
 }
