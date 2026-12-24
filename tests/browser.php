@@ -148,6 +148,27 @@ foreach (['legacyStars' => new Stars(['totalStars' => 5]), 'legacyButtons' => ne
 file_put_contents('/app/web/legacy-rtl.html', '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Button Box legacy RTL fixture</title><link rel="stylesheet" href="/dist/legacy.css"></head><body><form id="legacy" onsubmit="return false">' . $legacyHtml . '</form></body></html>');
 file_put_contents('/app/web/submitted.html', '<!doctype html><title>Submitted</title><p>Submitted</p>');
 
+// Custom colours on the parts of a field that keep their own background.
+$coloursHtml = '';
+$lightOnDark = ['textColor' => '#ffffff', 'backgroundColor' => '#1f2937'];
+$colourOptions = [['label' => 'Small', 'value' => 'small', 'description' => 'For captions'], ['label' => 'Body', 'value' => 'body', 'description' => 'For articles']];
+$colourFields = [
+    'colourMenu' => [new VisualChoice(['presentation' => 'dropdown', 'options' => $colourOptions, 'appearance' => $lightOnDark]), 'small'],
+    'colourMenuSelection' => [new VisualChoice(['presentation' => 'dropdown', 'options' => $colourOptions, 'appearance' => $lightOnDark + ['selectionColor' => '#f59e0b']]), 'small'],
+    'colourWidth' => [new WidthChoice(['displayStyle' => 'samples', 'labelDisplay' => 'all', 'showTooltips' => false, 'appearance' => $lightOnDark]), '50'],
+];
+foreach (['buttons', 'segmented', 'chip', 'list', 'tile', 'card', 'swatch', 'generated'] as $presentation) {
+    $colourFields['colourRemoved' . ucfirst($presentation)] = [new VisualChoice(['presentation' => $presentation, 'options' => $colourOptions, 'appearance' => $lightOnDark]), 'removed'];
+}
+$colourFields['colourRemovedSelection'] = [new VisualChoice(['presentation' => 'buttons', 'options' => $colourOptions, 'appearance' => $lightOnDark + ['selectionColor' => '#f59e0b']]), 'removed'];
+foreach ($colourFields as $handle => [$field, $raw]) {
+    $field->handle = $handle;
+    $field->name = $handle;
+    $coloursHtml .= '<fieldset id="' . $handle . '"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue($raw, $entry), $entry), 'fields[nested]') . '</fieldset>';
+}
+// Craft's own colours, since the fixture page has no Craft stylesheet.
+file_put_contents('/app/web/colours.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box colours fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-050:#f3f7fd;--gray-100:#e4edf6;--gray-500:#606d7b;--red-050:#fef2f2;--red-500:#ef4444;--blue-050:#eff6ff;--blue-500:#3b82f6;--text-color:#3f4d5a;--light-text-color:#596673}body{font:16px sans-serif;padding:20px;background:#fff}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="colours" onsubmit="return false">' . $coloursHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

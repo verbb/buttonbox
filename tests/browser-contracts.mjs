@@ -706,6 +706,49 @@ for (const engine of engines.split(',')) {
         const offsets = await page.locator('pk-button').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node.shadowRoot.querySelector('a[part~=base]')).textUnderlineOffset));
         assert.deepEqual(new Set(offsets), new Set(['auto']), 'An underline can be cut off on small buttons');
     });
+    await test('custom colours stay readable where a field keeps its own background', async (page) => {
+        await page.goto(new URL('colours.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        // The lowest contrast of any text under a selector, against every background painted behind it.
+        const contrast = (selector) => page.evaluate((target) => {
+            const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+            const paint = (colours) => {
+                context.fillStyle = '#fff';
+                context.fillRect(0, 0, 1, 1);
+                for (const colour of colours) { context.fillStyle = colour; context.fillRect(0, 0, 1, 1); }
+                return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+            };
+            const luminance = (rgb) => rgb.map((value) => value / 255).map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+                .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+            const ratios = [...document.querySelectorAll(target)].flatMap((root) => [root, ...root.querySelectorAll('*')])
+                .filter((element) => element.checkVisibility() && [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim()))
+                .map((element) => {
+                    const behind = [];
+                    for (let node = element; node; node = node.assignedSlot ?? node.parentElement ?? node.getRootNode().host) behind.unshift(getComputedStyle(node).backgroundColor);
+                    const [light, dark] = [luminance(paint([...behind, getComputedStyle(element).color])), luminance(paint(behind))].sort((a, b) => b - a);
+                    return (light + .05) / (dark + .05);
+                });
+            return ratios.length ? Math.min(...ratios) : 0;
+        }, selector);
+        const readable = async (name, selector) => assert.ok(await contrast(selector) >= 4.5, `${name} can't be read (${(await contrast(selector)).toFixed(2)}:1)`);
+        const unreadable = [];
+        const check = (...args) => readable(...args).catch((error) => unreadable.push(error.message));
+        for (const presentation of ['Buttons', 'Segmented', 'Chip', 'List', 'Tile', 'Card', 'Swatch', 'Generated', 'Selection']) {
+            await check(`The unavailable choice in ${presentation}`, `#colourRemoved${presentation} .is-invalid .buttonbox-visual__control`);
+        }
+        await check('The chosen width', '#colourWidth .is-selected .buttonbox-width-field__label');
+        for (const id of ['colourMenu', 'colourMenuSelection']) {
+            await page.locator(`#${id}`).getByRole('button').click();
+            await page.getByRole('option', { name: 'Body' }).filter({ visible: true }).waitFor();
+            await settle(page);
+            await check(`An option in the ${id} menu`, '.buttonbox-dropdown__option');
+            const [tick, label] = await page.locator(`#${id} .buttonbox-dropdown__option[selected]`).evaluate((option) => ['check', 'option'].map((part) => getComputedStyle(option.shadowRoot.querySelector(`[part="${part}"]`)).color));
+            if (tick !== label) unreadable.push(`The tick in the ${id} menu doesn't match its label (${tick} and ${label})`);
+            await page.keyboard.press('Escape');
+            await page.waitForFunction((target) => ![...document.querySelectorAll(target)].some((option) => option.checkVisibility()), '.buttonbox-dropdown__option');
+        }
+        assert.deepEqual(unreadable, []);
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

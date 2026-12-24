@@ -20,9 +20,11 @@
     <span class="label hidden" data-dropdown-label hidden>{{ selectedOption.label ?? '' }}</span>
     <pk-select class="buttonbox-dropdown__select" value="{{ value ?? '' }}" default-value="{{ value ?? '' }}" size="{{ field.appearance.size ?? 'default' }}" placeholder="{{ 'Select an option' | t('buttonbox') }}" aria-label="{{ label }}: {{ selectedOption.label ?? ('Select an option' | t('buttonbox')) }}" {% if static %}disabled{% endif %} {% if selectedMetadata.unavailable ?? false %}invalid{% endif %}>
         <pk-option value="" label="{{ 'Select an option' | t('buttonbox') }}">{{ 'None' | t('buttonbox') }}</pk-option>
+        {# The menu has its own background, so options don't take colours chosen to suit the control. #}
+        {% set optionStyle = field.appearanceStyle ~ (field.appearance.backgroundColor ?? '' ? ';--buttonbox-choice-text:initial;--buttonbox-choice-background:initial;--buttonbox-dropdown-check:var(--text-color)' : '') %}
         {% for option in options %}
             {% set typography = (option.surface.mode ?? '') == 'text' %}
-            <pk-option class="buttonbox-dropdown__option" style="{{ field.appearanceStyle }}" value="{{ option.value }}" label="{{ option.label }}" {% if option.disabled or (option.invalid ?? false) %}disabled{% endif %}>
+            <pk-option class="buttonbox-dropdown__option" style="{{ optionStyle }}" value="{{ option.value }}" label="{{ option.label }}" {% if option.disabled or (option.invalid ?? false) %}disabled{% endif %}>
                 {# Inline artwork styles survive the Select's supported decoration mirroring and popup portal. #}
                 {% if option.imageUrl %}
                     <img slot="start" src="{{ option.imageUrl }}" alt="{{ option.imageAlt }}" style="display:block;width:22px;height:22px;object-fit:contain;border-radius:3px">

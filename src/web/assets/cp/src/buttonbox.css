@@ -59,7 +59,7 @@
 }
 
 .buttonbox-dropdown__option::part(check) {
-    color: var(--buttonbox-choice-accent, var(--text-color));
+    color: var(--buttonbox-dropdown-check, var(--buttonbox-choice-accent, var(--text-color)));
 }
 
 .buttonbox-dropdown__copy {
@@ -163,6 +163,11 @@
 /* A stored disabled choice keeps an enabled input so the author can deselect it. */
 .buttonbox-visual__option.is-disabled:has(> .buttonbox-visual__input:not(:disabled)) {
     cursor: pointer;
+}
+
+/* An unavailable choice has its own background, so the field's text colour may not suit it. */
+.buttonbox-visual__option.is-invalid {
+    --buttonbox-choice-text: initial;
 }
 
 .buttonbox-visual__option.is-invalid .buttonbox-visual__control {
@@ -1181,7 +1186,7 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
 
 .buttonbox-width-field--samples .buttonbox-width-field__option.is-selected {
     border-color: var(--width-selected);
-    background: var(--buttonbox-choice-selected-background, var(--blue-050));
+    background: var(--buttonbox-choice-selected-background, var(--buttonbox-choice-background, var(--blue-050)));
 }
 
 .buttonbox-width-field--samples .buttonbox-width-field__option.is-selected .buttonbox-width-field__fill {
