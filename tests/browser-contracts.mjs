@@ -928,6 +928,45 @@ for (const engine of engines.split(',')) {
         await page.locator('#storedOptional label.is-disabled').press('Delete');
         assert.equal(await value('storedOptional'), '');
     });
+    await test('Tiles and Cards use fewer columns where labels would not fit', async (page) => {
+        await page.goto(new URL('tiles.html', url).href);
+        const at = (width) => page.locator('#tiles > div').evaluateAll((fields, size) => Object.fromEntries(fields.map((field) => {
+            field.style.width = `${size}px`;
+            const grid = field.querySelector('.buttonbox-visual');
+            // The longest piece of each label that stays on one line.
+            const pieces = [...grid.querySelectorAll('.buttonbox-visual__label')].map((label) => {
+                const { firstChild: text } = label;
+                const lines = {};
+                for (let index = 0; index < text.length; index++) {
+                    const range = document.createRange();
+                    range.setStart(text, index);
+                    range.setEnd(text, index + 1);
+                    const top = Math.round(range.getBoundingClientRect().top);
+                    lines[top] = (lines[top] ?? 0) + 1;
+                }
+                return Math.max(...Object.values(lines));
+            });
+            return [field.id, { columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length, shortest: Math.min(...pieces) }];
+        })), width);
+        // Where there's room, the configured columns are used, whatever the fraction of a pixel.
+        for (const width of [760, 760.3, 773.7, 801.1]) {
+            for (const [id, { columns }] of Object.entries(await at(width))) assert.equal(columns, id === 'unlabelled' ? 4 : Number(id.slice(-1)), `${id} at ${width}px`);
+        }
+        for (const width of [660, 525, 433, 393, 348, 270, 200]) {
+            for (const [id, { columns, shortest }] of Object.entries(await at(width))) {
+                if (id === 'unlabelled') assert.equal(columns, 4, 'Options without labels lost a column');
+                else assert.ok(shortest > 3 && columns <= Number(id.slice(-1)), `${id} at ${width}px has ${columns} columns, and a label with ${shortest} letters a line`);
+            }
+        }
+        assert.equal((await at(393)).imageTile3.columns, 2);
+        assert.equal(await page.locator('#inlineTiles .buttonbox-visual').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length), 3, 'Inline editing lost columns');
+        // A small window keeps its limit of two columns.
+        await page.setViewportSize({ width: 390, height: 800 });
+        for (const [id, { columns, shortest }] of Object.entries(await at(360))) {
+            assert.equal(columns, id.endsWith('1') ? 1 : 2, `${id} has ${columns} columns in a small window`);
+            assert.ok(id === 'unlabelled' || shortest > 5, `${id} has a label with ${shortest} letters a line in a small window`);
+        }
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

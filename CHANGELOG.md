@@ -15,6 +15,7 @@
 - Fixed required Position fields being stuck for keyboard users in Safari when the stored position had been disabled.
 - Fixed Rating, Width, Visual Choice and Visual Multi-Choice fields still looking selected on touchscreens after a tap cleared them.
 - Fixed Width fields flickering and missing clicks in narrow columns.
+- Fixed visual choice labels being unreadable in the Tiles and Cards presentations when the field is narrow.
 - Fixed visual choice fields in the Tiles and Cards presentations showing two columns on narrow screens when set to one.
 - Fixed unreadable Dropdown menu options, unavailable choices and chosen Width samples when a field uses light text on a dark background.
 - Fixed chosen options being hard to read, or losing their width sample, in the Buttons, Button group and Chips presentations.

@@ -250,6 +250,25 @@ foreach (['storedRequired' => true, 'storedOptional' => false] as $handle => $re
 }
 file_put_contents('/app/web/stored.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box stored Position fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body>' . $storedHtml . '<script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Tiles and Cards in places of different widths, in a wide window.
+$tilesHtml = '';
+$tileOptions = fn(array $visual) => array_map(fn($label) => ['label' => $label, 'value' => strtolower(strtr($label, ' ', '-'))] + $visual, ['Editorial', 'Gallery', 'Feature', 'Testimonial', 'Full width', 'Two columns']);
+foreach (['image' => ['imageUrl' => '/pixel.svg'], 'colour' => ['color' => '#1e3a8a'], 'text' => []] as $kind => $visual) {
+    foreach (['tile', 'card'] as $presentation) {
+        foreach ([1, 3, 4] as $columns) {
+            $handle = $kind . ucfirst($presentation) . $columns;
+            $field = new VisualChoice(['handle' => $handle, 'name' => $handle, 'presentation' => $presentation, 'columns' => $columns, 'options' => $tileOptions($visual)]);
+            $tilesHtml .= '<div id="' . $handle . '">' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</div>';
+        }
+    }
+}
+$field = new VisualChoice(['handle' => 'unlabelled', 'name' => 'unlabelled', 'presentation' => 'tile', 'columns' => 4, 'options' => $tileOptions(['color' => '#1e3a8a']), 'appearance' => ['showLabels' => false]]);
+$tilesHtml .= '<div id="unlabelled">' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</div>';
+// Editing in an index puts the field in a table cell, which takes its width from the options.
+$field = new VisualChoice(['handle' => 'inlineTiles', 'name' => 'inlineTiles', 'presentation' => 'tile', 'columns' => 3, 'options' => $tileOptions(['imageUrl' => '/pixel.svg'])]);
+$inlineTiles = $field->getInlineInputHtml($field->normalizeValue(null, $entry), $entry);
+file_put_contents('/app/web/tiles.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box tile widths fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="tiles" onsubmit="return false">' . $tilesHtml . '</form><table><tr><td>Title</td><td id="inlineTiles">' . $inlineTiles . '</td></tr></table><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

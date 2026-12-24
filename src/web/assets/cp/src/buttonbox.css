@@ -311,6 +311,24 @@
     grid-template-columns: repeat(var(--buttonbox-visual-columns, 3), minmax(0, 1fr));
 }
 
+/*
+ * The configured columns are a maximum, so a slideout, column or Preview that's narrow in a wide window uses fewer.
+ * The .1px keeps rounding from losing one. Inline editing keeps them all, because a table cell takes its width from
+ * them, and so do preset cards, which show the design at a small size.
+ */
+:is(.buttonbox-visual--tile, .buttonbox-visual--card):not(.buttonbox-visual--inline, .buttonbox-preset-card__preview *) {
+    grid-template-columns: repeat(auto-fill, minmax(max(min(100%, var(--buttonbox-visual-min, 0px)), calc((100% - 8px * (var(--buttonbox-visual-max, var(--buttonbox-visual-columns, 3)) - 1)) / var(--buttonbox-visual-max, var(--buttonbox-visual-columns, 3)) - .1px)), 1fr));
+}
+
+/* Room for a label to be read. */
+:is(.buttonbox-visual--tile, .buttonbox-visual--card):has(.buttonbox-visual__copy) {
+    --buttonbox-visual-min: 112px;
+}
+
+.buttonbox-visual--tile:has(.buttonbox-visual__image-wrap + .buttonbox-visual__copy) {
+    --buttonbox-visual-min: calc(var(--buttonbox-image-size, 64px) + 96px);
+}
+
 .buttonbox-visual--tile .buttonbox-visual__control,
 .buttonbox-visual--card .buttonbox-visual__control {
     align-items: flex-start;
@@ -393,6 +411,7 @@
 @media (max-width: 700px) {
     .buttonbox-visual--tile,
     .buttonbox-visual--card {
+        --buttonbox-visual-max: min(var(--buttonbox-visual-columns, 3), 2);
         grid-template-columns: repeat(min(var(--buttonbox-visual-columns, 3), 2), minmax(0, 1fr));
     }
 }
