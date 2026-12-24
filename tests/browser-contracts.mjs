@@ -1065,6 +1065,31 @@ for (const engine of engines.split(',')) {
             assert.equal(await dialog.evaluate((node) => node.label), title);
         }
     });
+    await test('preset previews show every option', async (page) => {
+        await page.goto(new URL('presetCards.html', url).href);
+        await settle(page);
+        const cards = await page.locator('.buttonbox-preset-card').evaluateAll((all) => all.map((card) => {
+            const room = card.querySelector('.buttonbox-preset-card__preview').getBoundingClientRect();
+            const labels = [...card.querySelectorAll('.buttonbox-visual__label')];
+            const range = document.createRange();
+            return {
+                id: card.id,
+                options: labels.length,
+                outside: labels.filter((label) => {
+                    const box = label.closest('.buttonbox-visual__option').getBoundingClientRect();
+                    // The outline may touch the edge.
+                    return box.left < room.left - 3 || box.right > room.right + 3 || box.top < room.top - 3 || box.bottom > room.bottom + 3;
+                }).length,
+                // Short words fit on two lines, even in a narrow Tile.
+                shattered: labels.filter((label) => {
+                    range.selectNodeContents(label);
+                    return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 2;
+                }).length,
+            };
+        }));
+        assert.deepEqual(cards.map(({ options }) => options), [7, 8, 8, 8, 3, 6]);
+        assert.deepEqual(cards.filter(({ outside, shattered }) => outside || shattered), []);
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

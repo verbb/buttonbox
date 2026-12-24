@@ -304,6 +304,21 @@ foreach (\verbb\buttonbox\models\ActionLinksConfig::SIZES as $size) {
 }
 file_put_contents('/app/web/longLinks.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box long links fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="longLinks" onsubmit="return false">' . $longLinksHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Preset previews, in cards as wide as the chooser's.
+$presetCardsHtml = '';
+foreach (['buttons' => 7, 'segmented' => 8, 'chip' => 8, 'swatch' => 8, 'tile' => 3, 'card' => 6] as $presentation => $count) {
+    $visual = match ($presentation) {
+        'swatch' => ['color' => '#1e3a8a'],
+        'tile', 'card' => ['imageUrl' => '/photo.svg'],
+        default => [],
+    };
+    $labels = array_slice(['Hero', 'Quote', 'Gallery', 'Banner', 'Sidebar', 'Archive', 'Listing', 'Feature'], 0, $count);
+    $field = new VisualChoice(['handle' => 'card' . ucfirst($presentation), 'name' => $presentation, 'presentation' => $presentation, 'options' => array_map(fn($label) => ['label' => $label, 'value' => strtolower($label)] + $visual, $labels)]);
+    $presetCardsHtml .= '<div class="buttonbox-preset-card" id="card-' . $presentation . '"><div class="buttonbox-preset-card__preview" inert>' . $field->getInputHtml($field->normalizeValue(null, null), null) . '</div></div>';
+}
+file_put_contents('/app/web/photo.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><path fill="#4a7c59" d="M0 0h300v200H0z"/></svg>');
+file_put_contents('/app/web/presetCards.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box preset cards fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><link rel="stylesheet" href="/dist/settings.css"><style>*{box-sizing:border-box}body{font:14px/20px sans-serif;padding:20px}.buttonbox-preset-card{inline-size:275px;margin-block-end:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body>' . $presetCardsHtml . '</body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

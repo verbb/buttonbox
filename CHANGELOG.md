@@ -41,6 +41,7 @@
 - Fixed the “Choose asset…” button not responding in Safari when the options table had been scrolled.
 - Fixed keyboard focus being lost after choosing an image asset for a visual option or action.
 - Fixed the custom angle box closing while an angle was being typed in an option’s settings.
+- Fixed preset previews being cropped or unreadable for presets with many options or images.
 - Fixed the title of the option and action dialogs when a label contains dollar signs.
 
 ## 5.1.4 - 2026-12-19

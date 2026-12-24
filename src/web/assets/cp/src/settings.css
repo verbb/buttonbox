@@ -259,6 +259,22 @@
     justify-content: center;
 }
 
+/* Wrap long rows as the field does, rather than squeezing labels or running out of the sides. */
+.buttonbox-preset-card__preview .buttonbox-visual:is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip, .buttonbox-visual--swatch) {
+    flex-wrap: wrap;
+}
+
+/* Two rows of full-size images are taller than the preview. */
+.buttonbox-preset-card__preview .buttonbox-visual:is(.buttonbox-visual--tile, .buttonbox-visual--card) {
+    --buttonbox-image-size: 40px;
+    zoom: .7;
+}
+
+/* Previews hide the checkmark, so labels can use its room. */
+.buttonbox-preset-card__preview .buttonbox-visual:is(.buttonbox-visual--tile, .buttonbox-visual--card) .buttonbox-visual__control {
+    padding-inline-end: 10px;
+}
+
 .buttonbox-preset-card__preview .buttonbox-visual--chip {
     zoom: .8;
 }
