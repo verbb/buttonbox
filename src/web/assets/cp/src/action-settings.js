@@ -135,6 +135,10 @@ Craft.ButtonBoxActionSettings = Garnish.Base.extend({
         });
         cell.$parts.find('[data-action-asset-image]').prop('hidden', row.visualType !== 'image');
         cell.$parts.find('[data-image-alt]').prop('hidden', row.visualType !== 'image');
+        // Gallery images bring their own name and picture. Assets are only known by their address.
+        const image = cell.$parts.find('pk-image-browser[mode="image"]')[0];
+        image.selectedLabel = String(row.label || t('Image'));
+        image.selectedPreview = /^(https?:|\/)/.test(row.imageUrl || '') ? row.imageUrl : '';
     },
 
     populateBrowser: async function(cell, browser) {

@@ -757,6 +757,28 @@ for (const engine of engines.split(',')) {
             }
         }
     });
+    await test('an image chosen from Assets shows its picture and label', async (page) => {
+        for (const [form, type, asset] of [['visual', '[data-bb-key="visualType"]', '[data-bb-asset-image]'], ['actions', '[data-action-key="visualType"]', '[data-action-asset-image]']]) {
+            await page.goto(new URL('settings.html', url).href);
+            await page.waitForFunction(() => document.querySelectorAll('[data-bb-kit-values]').length === 5);
+            const gallery = page.locator(`#settings-${form} pk-image-browser[mode="image"]`).first();
+            const before = await page.evaluate(async ({ form, type, asset }) => {
+                Craft.createElementSelectorModal = (elementType, settings) => { window.assetModal = settings; return { destroy() {} }; };
+                Craft.sendActionRequest = async (method, action) => ({ data: action.endsWith('asset-image') ? { url: '/pixel.svg' } : { groups: [{ name: 'Images', items: [{ value: 'cat.svg', label: 'Cat', url: '/pixel.svg' }] }] } });
+                const select = document.querySelector(`#settings-${form} pk-select${type}`);
+                select.value = 'image';
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                document.querySelector(`#settings-${form} ${asset}`).click();
+                await window.assetModal.onSelect([{ id: 1 }]);
+                return document.querySelector(`#settings-${form} pk-editable-table`).rows[0].label;
+            }, { form, type, asset });
+            await page.waitForFunction((element) => element.groups?.length && !element.loading, await gallery.elementHandle());
+            const shown = await gallery.locator('.trigger').evaluate((element) => ({ text: element.textContent.trim(), images: [...element.querySelectorAll('img')].map((image) => image.getAttribute('src')) }));
+            assert.ok(before, `${form}: the row has no label`);
+            assert.ok(shown.text.includes(before) && !shown.text.includes('/pixel.svg'), `${form}: shows "${shown.text}" instead of the label`);
+            assert.deepEqual(shown.images, ['/pixel.svg'], `${form}: no picture`);
+        }
+    });
     await test('rapid detach/reconnect and repeated classic loading do not multiply events', async (page) => {
         await page.locator('#dropdown buttonbox-dropdown').evaluate(async (element) => {
             const parent = element.parentElement;
