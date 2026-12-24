@@ -689,6 +689,20 @@ for (const engine of engines.split(',')) {
             assert.deepEqual(button, { text: label, name: label }, `${id} kept its old name`);
         }
     });
+    await test('legacy choices show keyboard focus', async (page) => {
+        await page.goto(new URL('legacy-focus.html', url).href);
+        await page.keyboard.press('Shift');
+        const rings = (selector) => page.evaluate((query) => {
+            document.querySelector(query).focus();
+            return [...document.querySelectorAll('label, .buttonbox-stars__cancel')].filter((element) => getComputedStyle(element).boxShadow.includes('rgb(0, 100, 200)')).map((element) => element.querySelector('input')?.value ?? 'clear');
+        }, selector);
+        for (const id of ['focusButtons', 'focusWidth', 'focusStars']) {
+            const inputs = page.locator(`#${id} label input`);
+            const value = await inputs.nth(1).getAttribute('value');
+            assert.deepEqual(await rings(`#${id} label:nth-of-type(2) input`), [value], `${id} does not show which choice has focus`);
+        }
+        assert.deepEqual(await rings('#focusStars > input'), ['clear'], 'Legacy Stars does not show focus on its empty choice');
+    });
     await test('rapid detach/reconnect and repeated classic loading do not multiply events', async (page) => {
         await page.locator('#dropdown buttonbox-dropdown').evaluate(async (element) => {
             const parent = element.parentElement;

@@ -113,6 +113,15 @@ foreach (['legacyColours' => new Colours(['options' => [['label' => 'Red & "1"',
 }
 file_put_contents('/app/web/legacy-menu.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box legacy fixture</title></head><body><form id="legacy" onsubmit="return false">' . $legacyMenuHtml . '</form><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = {};</script><script src="/dist/legacy.js"></script></body></html>');
 
+// Legacy fields that hide their radio buttons.
+$legacyFocusHtml = '';
+$legacyFocusOptions = [['label' => 'One', 'value' => 'one', 'showLabel' => true, 'imageUrl' => '', 'imageAlign' => 'left', 'default' => ''], ['label' => 'Two', 'value' => 'two', 'showLabel' => true, 'imageUrl' => '', 'imageAlign' => 'left', 'default' => '']];
+foreach (['focusButtons' => new Buttons(['options' => $legacyFocusOptions]), 'focusWidth' => new Width(['options' => $legacyFocusOptions]), 'focusStars' => new Stars(['totalStars' => 3])] as $handle => $field) {
+    $field->handle = $field->name = $handle;
+    $legacyFocusHtml .= $field->getInputHtml($field->normalizeValue($field instanceof Stars ? 2 : 'one', $entry), $entry);
+}
+file_put_contents('/app/web/legacy-focus.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box legacy fixture</title><link rel="stylesheet" href="/dist/legacy.css"><style>:root{--focus-ring:0 0 0 3px rgb(0, 100, 200)}</style></head><body><form id="legacy" onsubmit="return false">' . $legacyFocusHtml . '</form><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = {};</script></body></html>');
+
 // Optional Positions and a Width without a clear button, storing disabled and removed values, a Rating above its maximum and visual choices storing a disabled option.
 $unavailableHtml = '';
 foreach ([

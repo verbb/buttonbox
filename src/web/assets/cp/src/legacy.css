@@ -208,3 +208,16 @@
     display: block;
 }
 
+/* The radio buttons are hidden, so their labels show keyboard focus. */
+.buttonbox-buttons .btn:has(input:focus-visible),
+.buttonbox-width .btn:has(input:focus-visible) {
+    z-index: 1;
+    box-shadow: var(--focus-ring) !important;
+}
+
+/* With no stars chosen, focus is on an input that has no star. Clearing chooses the same one. */
+.buttonbox-stars label:has(input:focus-visible),
+.buttonbox-stars > input:focus-visible ~ .buttonbox-stars__cancel {
+    border-radius: 3px;
+    box-shadow: var(--focus-ring);
+}
