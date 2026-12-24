@@ -604,9 +604,10 @@
     gap: 6px;
 }
 
+/* Follow the button's icon size. The fallback holds images down until the button component loads. */
 .buttonbox-action-links__image {
-    inline-size: 18px;
-    block-size: 18px;
+    inline-size: var(--pk-btn-icon-size, 18px);
+    block-size: var(--pk-btn-icon-size, 18px);
     object-fit: contain;
 }
 

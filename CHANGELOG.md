@@ -5,6 +5,7 @@
 ### Fixed
 - Fixed Action Links placements in Content Block fields being removed when the field was saved while Button Box was disabled. Updating rewrites affected fields in project config, so commit the resulting YAML changes.
 - Fixed querying legacy Stars fields by `:empty:` or `:notempty:` failing on PostgreSQL.
+- Fixed Action Links images ignoring the field’s button size.
 - Fixed the Spacing preset’s icons missing from element cards and index columns.
 - Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
 

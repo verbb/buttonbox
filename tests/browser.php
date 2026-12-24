@@ -77,6 +77,19 @@ foreach ([
     $unavailableHtml .= '<fieldset id="' . $handle . '"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue($raw, $entry), $entry), 'fields[nested]') . '</fieldset>';
 }
 file_put_contents('/app/web/unavailable.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box unavailable fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="unavailable" onsubmit="return false">' . $unavailableHtml . '<button type="reset">Reset</button></form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+// Action Links with an icon and an image at the smallest, default and largest button sizes.
+$actionsHtml = '';
+foreach (['xxs', 'default', 'xl'] as $size) {
+    $field = new ActionLinks(['size' => $size, 'actions' => [
+        ['label' => 'Icon', 'url' => '/icon', 'icon' => 'book'],
+        ['label' => 'Image', 'url' => '/image', 'imageUrl' => '/pixel.svg'],
+        ['label' => 'End image', 'url' => '/end', 'imageUrl' => '/pixel.svg', 'iconPosition' => 'end'],
+    ]]);
+    $field->handle = $field->name = $size;
+    $actionsHtml .= '<div id="actions-' . $size . '">' . $field->getInputHtml(null, $entry) . '</div>';
+}
+file_put_contents('/app/web/pixel.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><path d="M0 0h96v96H0z"/></svg>');
+file_put_contents('/app/web/actions.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box actions fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"></head><body>' . $actionsHtml . '<script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 file_put_contents('/app/web/submitted.html', '<!doctype html><title>Submitted</title><p>Submitted</p>');
 
 $view = Craft::$app->getView();

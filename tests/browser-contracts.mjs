@@ -338,6 +338,23 @@ for (const engine of engines.split(',')) {
         const ring = await page.locator('#position input:checked + .buttonbox-position__dot').evaluate((node) => getComputedStyle(node).boxShadow);
         assert.match(ring, /rgb\(2, 132, 199\)/, 'Position focus ring fell back to the text colour');
     });
+    await test('Action Links images follow the button size like icons', async (page) => {
+        await page.route('**/dist/buttonbox.js', (route) => route.abort());
+        await page.goto(new URL('actions.html', url).href);
+        const loading = await page.locator('#actions-default img').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
+        assert.deepEqual(loading, [18, 18], 'Images took their natural size before the button component loaded');
+        await page.unroute('**/dist/buttonbox.js');
+        await page.goto(new URL('actions.html', url).href);
+        await page.waitForFunction(() => customElements.get('pk-button'));
+        const sizes = {};
+        for (const size of ['xxs', 'default', 'xl']) {
+            const widths = await page.locator(`#actions-${size}`).locator('svg, img').evaluateAll((nodes) => nodes.map((node) => [node.getBoundingClientRect().width, node.getBoundingClientRect().height]).flat());
+            assert.equal(widths.length, 6, `Missing artwork at ${size}`);
+            assert.equal(new Set(widths).size, 1, `Images and icons differ at ${size}: ${widths}`);
+            sizes[size] = widths[0];
+        }
+        assert.ok(sizes.xxs < sizes.default && sizes.default < sizes.xl, `Artwork ignored the button size: ${JSON.stringify(sizes)}`);
+    });
     await test('choice and multi-choice visual selection follows native values and reset', async (page) => {
         await radio(page, 'choice', 'Beta');
         await page.locator('#multi').getByRole('checkbox', { name: 'Beta', exact: true }).press('Space');
