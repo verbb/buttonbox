@@ -29,7 +29,7 @@ $fields = [
 ];
 $entry = new Entry(['id' => 123, 'siteSettingsId' => 123]);
 $entry->setIsFresh(false);
-$html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box browser fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}fieldset{margin:15px 0;max-width:600px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="fixture" method="post" action="/submitted.html" target="submission"><div id="fields">';
+$html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Button Box browser fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}fieldset{margin:15px 0;max-width:600px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="fixture" method="post" action="/submitted.html" target="submission"><div id="fields">';
 foreach ($fields as $handle => [$field, $raw]) {
     $field->handle = $handle;
     $field->name = $handle;

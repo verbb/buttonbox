@@ -55,7 +55,7 @@ document.addEventListener('reset', (event) => {
     });
 });
 
-function clearChoice(host, focusTarget) {
+function clearChoice(host, focusTarget, focusOptions) {
     const inputs = [...host.querySelectorAll('input[type=radio]')];
     const checked = inputs.find((input) => input.checked);
     const fallback = host.querySelector('[data-bb-fallback]');
@@ -66,7 +66,7 @@ function clearChoice(host, focusTarget) {
     const target = checked || fallback;
     target?.dispatchEvent(new Event('input', { bubbles: true }));
     target?.dispatchEvent(new Event('change', { bubbles: true }));
-    (focusTarget || inputs.find((input) => !input.disabled))?.focus();
+    (focusTarget || inputs.find((input) => !input.disabled))?.focus(focusOptions);
 }
 
 $(document).on('click.buttonboxClear', '[data-bb-clear]', function(event) {
@@ -90,8 +90,9 @@ $(document).on('click.buttonboxDeselect', '[data-bb-clearable] input[type=radio]
         return;
     }
     if (input.disabled || !wasSelected(input)) return;
-    // Let the browser finish activating the radio before unchecking it.
-    setTimeout(() => clearChoice(input.closest('[data-bb-clearable]'), input));
+    // Let the browser finish activating the radio before unchecking it. Safari doesn't focus a clicked radio,
+    // and would take this focus for the keyboard's, which previews the width just cleared.
+    setTimeout(() => clearChoice(input.closest('[data-bb-clearable]'), input, { focusVisible: false }));
 });
 
 // An unavailable stored value submits through a non-empty fallback until an enabled option replaces it or it is cleared.
@@ -207,6 +208,6 @@ $(document).on('mouseenter.buttonboxWidth mouseleave.buttonboxWidth', '.buttonbo
     const field = event.currentTarget.closest('.buttonbox-width-field');
     const label = field.querySelector('.buttonbox-width-field__value');
     const input = event.currentTarget.querySelector('.buttonbox-width-field__input');
-    if (!label || !input) return;
+    if (!label || !input || !matchMedia('(hover: hover)').matches) return;
     label.textContent = event.type === 'mouseenter' && !input.disabled ? input.getAttribute('aria-label') : selectedWidthLabel(field);
 });

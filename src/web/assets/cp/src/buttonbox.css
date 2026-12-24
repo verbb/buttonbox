@@ -12,9 +12,14 @@
     --buttonbox-sample-stroke: var(--gray-300);
 }
 
-.buttonbox-visual__option.is-selected,
-.buttonbox-visual--outlined .buttonbox-visual__option:not(.is-disabled, .is-invalid):hover {
+.buttonbox-visual__option.is-selected {
     --buttonbox-sample-stroke: var(--gray-500);
+}
+
+@media (hover: hover) {
+    .buttonbox-visual--outlined .buttonbox-visual__option:not(.is-disabled, .is-invalid):hover {
+        --buttonbox-sample-stroke: var(--gray-500);
+    }
 }
 
 /* Filled presentations draw samples in the text colour, so they stay visible when selected. */
@@ -124,9 +129,12 @@
         background .1s linear;
 }
 
-.buttonbox-visual--outlined .buttonbox-visual__option:not(.is-invalid, .is-selected):has(.buttonbox-visual__input:not(:disabled)):hover .buttonbox-visual__control {
-    border-color: var(--buttonbox-choice-accent, var(--gray-500));
-    box-shadow: inset 0 0 0 1px var(--buttonbox-choice-accent, var(--gray-500));
+/* Hovering gives an option the border of a selected one. Touch has no pointer to move away, so a cleared option would keep it. */
+@media (hover: hover) {
+    .buttonbox-visual--outlined .buttonbox-visual__option:not(.is-invalid, .is-selected):has(.buttonbox-visual__input:not(:disabled)):hover .buttonbox-visual__control {
+        border-color: var(--buttonbox-choice-accent, var(--gray-500));
+        box-shadow: inset 0 0 0 1px var(--buttonbox-choice-accent, var(--gray-500));
+    }
 }
 
 .buttonbox-visual__option:focus-visible .buttonbox-visual__control,
@@ -556,13 +564,16 @@
     color: var(--buttonbox-rating-active, var(--yellow-500));
 }
 
-/* Hovering previews the rating it would set, including one lower than the current value. */
-.buttonbox-rating:not(.buttonbox-rating--static):has(.buttonbox-rating__option:hover, .buttonbox-clear:hover) .buttonbox-rating__option .buttonbox-rating__star {
-    color: var(--buttonbox-rating-inactive, var(--gray-300));
-}
+/* Hovering previews the rating it would set, including one lower than the current value.
+   Touch has no pointer to move away, so the preview would hide the rating just set or cleared. */
+@media (hover: hover) {
+    .buttonbox-rating:not(.buttonbox-rating--static):has(.buttonbox-rating__option:hover, .buttonbox-clear:hover) .buttonbox-rating__option .buttonbox-rating__star {
+        color: var(--buttonbox-rating-inactive, var(--gray-300));
+    }
 
-.buttonbox-rating:not(.buttonbox-rating--static):has(.buttonbox-rating__option:hover) .buttonbox-rating__option:is(:hover, :has(~ .buttonbox-rating__option:hover)) .buttonbox-rating__star {
-    color: var(--buttonbox-rating-active, var(--yellow-500));
+    .buttonbox-rating:not(.buttonbox-rating--static):has(.buttonbox-rating__option:hover) .buttonbox-rating__option:is(:hover, :has(~ .buttonbox-rating__option:hover)) .buttonbox-rating__star {
+        color: var(--buttonbox-rating-active, var(--yellow-500));
+    }
 }
 
 .buttonbox-rating__label {
@@ -1056,18 +1067,32 @@
     --width-segment-divider: 1px solid color-mix(in srgb, var(--width-selected), var(--white) 35%);
 }
 
-/* Preview the hovered or keyboard-focused width without changing the stored selection. */
-.buttonbox-width-field--bar:not(.buttonbox-width-field--static) .buttonbox-width-field__choices:has(.buttonbox-width-field__option:not(.is-disabled):hover, input:focus-visible) .buttonbox-width-field__option {
+/* Preview the keyboard-focused width without changing the stored selection. */
+.buttonbox-width-field--bar:not(.buttonbox-width-field--static) .buttonbox-width-field__choices:has(input:focus-visible) .buttonbox-width-field__option {
     --width-segment-background: var(--width-background);
     --width-segment-border: var(--buttonbox-choice-border, var(--border-hairline));
     --width-segment-divider: 0 solid transparent;
 }
 
-.buttonbox-width-field--bar:not(.buttonbox-width-field--static) .buttonbox-width-field__choices:has(.buttonbox-width-field__option:not(.is-disabled):hover) .buttonbox-width-field__option:is(:not(.is-disabled):hover, :has(~ .buttonbox-width-field__option:not(.is-disabled):hover)),
-.buttonbox-width-field--bar:not(.buttonbox-width-field--static) .buttonbox-width-field__choices:not(:has(.buttonbox-width-field__option:not(.is-disabled):hover)) .buttonbox-width-field__option:is(:has(input:focus-visible), :has(~ .buttonbox-width-field__option input:focus-visible)) {
+.buttonbox-width-field--bar:not(.buttonbox-width-field--static) .buttonbox-width-field__choices:has(input:focus-visible) .buttonbox-width-field__option:is(:has(input:focus-visible), :has(~ .buttonbox-width-field__option input:focus-visible)) {
     --width-segment-background: var(--width-selected);
     --width-segment-border: var(--width-selected);
     --width-segment-divider: 1px solid color-mix(in srgb, var(--width-selected), var(--white) 35%);
+}
+
+/* A hovered width takes over from the focused one. Touch has no pointer to move away, so it keeps showing the selection. */
+@media (hover: hover) {
+    .buttonbox-width-field--bar:not(.buttonbox-width-field--static) .buttonbox-width-field__choices:has(.buttonbox-width-field__option:not(.is-disabled):hover) .buttonbox-width-field__option:not(:not(.is-disabled):hover, :has(~ .buttonbox-width-field__option:not(.is-disabled):hover)) {
+        --width-segment-background: var(--width-background);
+        --width-segment-border: var(--buttonbox-choice-border, var(--border-hairline));
+        --width-segment-divider: 0 solid transparent;
+    }
+
+    .buttonbox-width-field--bar:not(.buttonbox-width-field--static) .buttonbox-width-field__choices:has(.buttonbox-width-field__option:not(.is-disabled):hover) .buttonbox-width-field__option:is(:not(.is-disabled):hover, :has(~ .buttonbox-width-field__option:not(.is-disabled):hover)) {
+        --width-segment-background: var(--width-selected);
+        --width-segment-border: var(--width-selected);
+        --width-segment-divider: 1px solid color-mix(in srgb, var(--width-selected), var(--white) 35%);
+    }
 }
 
 .buttonbox-width-field--bar .buttonbox-width-field__option .buttonbox-width-field__sample {

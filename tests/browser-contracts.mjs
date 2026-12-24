@@ -14,8 +14,8 @@ let failures = 0;
 let passes = 0;
 for (const engine of engines.split(',')) {
     const browser = await playwright[engine].launch();
-    const test = async (name, callback) => {
-        const page = await browser.newPage();
+    const test = async (name, callback, options = {}) => {
+        const page = await browser.newPage(options);
         page.setDefaultTimeout(5000);
         const errors = [];
         page.on('pageerror', (error) => errors.push(error.message));
@@ -57,6 +57,9 @@ for (const engine of engines.split(',')) {
         assert.deepEqual([...new URLSearchParams(query)], data, 'Submitted values differ from native form data');
         submissions.push({ name: `${engine}: ${name}`, query, expected });
     };
+
+    // The fixture has no Craft stylesheet, so give the choice colours their Craft tokens.
+    const craftColours = (page) => page.addStyleTag({ content: ':root{--white:#fff;--gray-050:#f3f7fc;--gray-300:#cbd5e1;--blue-500:#3b82f6;--yellow-500:#eab308}' });
 
     await test('shared submission/reset/remount scenario', async (page) => {
         const result = await sharedScenario(page);
@@ -217,6 +220,77 @@ for (const engine of engines.split(',')) {
         const seam = await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.buttonbox-rating__option')), [(first.right + second.left) / 2, first.top + first.height / 2]);
         assert.ok(seam, 'The seam between symbols is outside every rating option');
     });
+    await test('hover and focus preview a width, and hover wins', async (page) => {
+        await craftColours(page);
+        const filled = () => page.locator('#width .buttonbox-width-field__sample').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor)).then((colours) => colours.filter((colour) => colour === colours[0]).length);
+        const options = page.locator('#width .buttonbox-width-field__option');
+        assert.equal(await filled(), 2, 'Width bar did not show its selection');
+        await options.nth(2).hover();
+        await page.waitForTimeout(250);
+        assert.equal(await filled(), 3, 'Width bar did not preview the hovered width');
+        await options.nth(0).hover();
+        await page.waitForTimeout(250);
+        assert.equal(await filled(), 1, 'Width bar did not preview a lower width');
+        // Arrow keys show the focus ring on the next width while the pointer stays on the first.
+        await options.nth(1).locator('input').focus();
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(250);
+        assert.equal(await filled(), 1, 'A focused width replaced the hovered one');
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(250);
+        assert.equal(await filled(), 3, 'Width bar did not show the focused width');
+    });
+    // Playwright can't emulate a touch device in Firefox.
+    if (engine !== 'firefox') await test('a tapped choice, rating or width shows what is stored', async (page) => {
+        assert.ok(await page.evaluate(() => matchMedia('(hover: none)').matches), 'The page is not emulating touch');
+        await craftColours(page);
+        await page.waitForTimeout(250);
+        const state = (id, part) => page.locator(`#${id} ${part}`).evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node)[node.matches('.buttonbox-rating__star') ? 'color' : 'backgroundColor']));
+        // Poll, because a tap's effect can take a while on a busy machine.
+        const settled = async (id, part, done) => {
+            for (let i = 0; i < 40 && !done(await state(id, part)); i++) await page.waitForTimeout(50);
+            return state(id, part);
+        };
+        for (const [id, option, part] of [['rating', '.buttonbox-rating__option', '.buttonbox-rating__star'], ['width', '.buttonbox-width-field__option', '.buttonbox-width-field__sample']]) {
+            const before = await state(id, part);
+            assert.notEqual(before[0], before.at(-1), `${id} did not show its selection`);
+            await page.locator(`#${id} ${option}`).nth(1).tap();
+            assert.deepEqual(new Set(await settled(id, part, (now) => new Set(now).size === 1)), new Set([before.at(-1)]), `${id} still looks selected after a tap cleared it`);
+            await page.locator(`#${id} ${option}`).nth(1).tap();
+            assert.deepEqual(await settled(id, part, (now) => String(now) === String(before)), before, `${id} did not show the tapped value`);
+        }
+        // Tiles, Cards, List and Swatches outline the selected option.
+        await page.locator('#choice .buttonbox-visual').evaluate((element) => {
+            element.classList.replace('buttonbox-visual--segmented', 'buttonbox-visual--outlined');
+            element.style.setProperty('--buttonbox-choice-accent', 'rgb(1, 2, 3)');
+        });
+        const outlined = () => page.locator('#choice .buttonbox-visual__control').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).borderTopColor === 'rgb(1, 2, 3)'));
+        const outline = async (index, expected, message) => {
+            for (let i = 0; i < 40 && (await outlined())[index] !== expected; i++) await page.waitForTimeout(50);
+            assert.equal((await outlined())[index], expected, message);
+        };
+        await outline(0, true, 'The selected choice has no outline');
+        await page.locator('#choice .buttonbox-visual__option').first().tap();
+        await outline(0, false, 'A choice still looks selected after a tap cleared it');
+        const strokes = await page.locator('#choice .buttonbox-visual__option').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).getPropertyValue('--buttonbox-sample-stroke')));
+        assert.equal(strokes[0], strokes.at(-1), 'The artwork still looks selected after a tap cleared it');
+        // Craft's slideouts focus the first field by script, and wrap each input in a group that can't take focus.
+        await page.reload();
+        await craftColours(page);
+        await page.waitForTimeout(250);
+        await page.locator('#width').evaluate((fieldset) => {
+            const group = document.createElement('div');
+            group.id = 'width';
+            group.setAttribute('role', 'group');
+            group.append(...fieldset.childNodes);
+            fieldset.replaceWith(group);
+            const title = document.createElement('input');
+            group.before(title);
+            title.focus();
+        });
+        await page.locator('#width .buttonbox-width-field__option').nth(1).tap();
+        assert.equal(new Set(await settled('width', '.buttonbox-width-field__sample', (now) => new Set(now).size === 1)).size, 1, 'A width cleared after a scripted focus still looks selected');
+    }, { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
     await test('Position grids keep physical left and right in a right-to-left control panel', async (page) => {
         await page.goto(new URL('rtl.html', url).href);
         await page.evaluate(() => window.Craft.ButtonBoxReady);
