@@ -749,6 +749,21 @@ for (const engine of engines.split(',')) {
         }
         assert.deepEqual(unreadable, []);
     });
+    await test('typography samples stay on one line inside filled choices', async (page) => {
+        // Craft sets a fixed line height on the page, whatever the size of the sample.
+        await page.addStyleTag({ content: 'body { line-height: 20px; }' });
+        for (const size of [28, 64]) {
+            const sample = await page.locator('#choice .buttonbox-visual__surface--text').evaluate((element, pixels) => {
+                element.style.setProperty('--buttonbox-visual-font-size', `${pixels}px`);
+                const range = document.createRange();
+                range.selectNodeContents(element);
+                const box = element.getBoundingClientRect();
+                const control = element.closest('.buttonbox-visual__control').getBoundingClientRect();
+                return { lines: new Set([...range.getClientRects()].map((rect) => rect.top)).size, holdsText: box.height >= pixels, inside: box.top >= control.top && box.bottom <= control.bottom };
+            }, size);
+            assert.deepEqual(sample, { lines: 1, holdsText: true, inside: true }, `${size}px sample`);
+        }
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

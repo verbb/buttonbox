@@ -14,6 +14,7 @@
 - Fixed Rating, Width, Visual Choice and Visual Multi-Choice fields still looking selected on touchscreens after a tap cleared them.
 - Fixed visual choice fields in the Tiles and Cards presentations showing two columns on narrow screens when set to one.
 - Fixed unreadable Dropdown menu options, unavailable choices and chosen Width samples when a field uses light text on a dark background.
+- Fixed large typography samples spilling out of their buttons in the Buttons, Button group and Chips presentations.
 - Fixed Action Links images ignoring the field’s button size.
 - Fixed Action Links ignoring the “Underline links” accessibility preference.
 - Fixed collapsed Matrix blocks showing encoded values instead of option labels.

@@ -733,7 +733,12 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
     gap: var(--buttonbox-choice-icon-gap, var(--pk-btn-icon-gap-default));
 }
 
-.buttonbox-visual:is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip) .buttonbox-visual__surface,
+/* Typography samples size themselves to their text, not to the line height Craft sets on the page. */
+.buttonbox-visual:is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip) .buttonbox-visual__surface--text {
+    line-height: 1;
+}
+
+.buttonbox-visual:is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip) .buttonbox-visual__surface:not(.buttonbox-visual__surface--text),
 .buttonbox-visual:is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip) .buttonbox-visual__geometry {
     inline-size: var(--buttonbox-icon-size);
     block-size: var(--buttonbox-icon-size);
