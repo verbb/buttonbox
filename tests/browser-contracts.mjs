@@ -306,6 +306,15 @@ for (const engine of engines.split(',')) {
         await cell('rtlHorizontal', 'Center').press('ArrowLeft');
         assert.equal(await page.locator('#rtlHorizontal input:checked').getAttribute('value'), 'base64:bGVmdA==', 'ArrowLeft did not select Left');
     });
+    await test('legacy choices do not scroll a right-to-left page sideways', async (page) => {
+        await page.goto(new URL('legacy-rtl.html', url).href);
+        for (const id of ['legacyStars', 'legacyButtons', 'legacyWidth']) {
+            await page.locator(`#${id} input[type=radio]`).last().focus();
+            const { scroll, width, viewport } = await page.evaluate(() => ({ scroll: window.scrollX, width: document.scrollingElement.scrollWidth, viewport: document.documentElement.clientWidth }));
+            assert.equal(scroll, 0, `Focusing ${id} scrolled the page sideways`);
+            assert.ok(width <= viewport, `${id} widened the page to ${width}px`);
+        }
+    });
     await test('optional Positions clear unavailable values without a clear button', async (page) => {
         await page.goto(new URL('unavailable.html', url).href);
         await page.evaluate(() => window.Craft.ButtonBoxReady);

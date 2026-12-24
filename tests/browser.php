@@ -2,10 +2,13 @@
 
 use craft\elements\Entry;
 use verbb\buttonbox\fields\ActionLinks;
+use verbb\buttonbox\fields\Buttons;
 use verbb\buttonbox\fields\Position;
 use verbb\buttonbox\fields\Rating;
+use verbb\buttonbox\fields\Stars;
 use verbb\buttonbox\fields\VisualChoice;
 use verbb\buttonbox\fields\VisualMultiChoice;
+use verbb\buttonbox\fields\Width;
 use verbb\buttonbox\fields\WidthChoice;
 
 require __DIR__ . '/runtime/bootstrap.php';
@@ -105,6 +108,15 @@ file_put_contents('/app/web/actions.html', '<!doctype html><html lang="en"><head
 $field = new Position(['allowedPositions' => ['top-left', 'top-right', 'center-left', 'center', 'center-right', 'bottom-left', 'bottom-center', 'bottom-right']]);
 $field->handle = $field->name = 'tooltips';
 file_put_contents('/app/web/tooltips.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box tooltips fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:80px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="tooltips" onsubmit="return false">' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('top-left', $entry), $entry), 'fields[nested]') . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+// Legacy fields in a right-to-left control panel.
+$legacyHtml = '';
+$legacyOptions = [['label' => 'One', 'value' => 'one', 'showLabel' => true, 'imageUrl' => '', 'default' => ''], ['label' => 'Two', 'value' => 'two', 'showLabel' => true, 'imageUrl' => '', 'default' => '']];
+foreach (['legacyStars' => new Stars(['totalStars' => 5]), 'legacyButtons' => new Buttons(['options' => $legacyOptions]), 'legacyWidth' => new Width(['options' => $legacyOptions])] as $handle => $field) {
+    $field->handle = $handle;
+    $field->name = $handle;
+    $legacyHtml .= '<fieldset id="' . $handle . '"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</fieldset>';
+}
+file_put_contents('/app/web/legacy-rtl.html', '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Button Box legacy RTL fixture</title><link rel="stylesheet" href="/dist/legacy.css"></head><body><form id="legacy" onsubmit="return false">' . $legacyHtml . '</form></body></html>');
 file_put_contents('/app/web/submitted.html', '<!doctype html><title>Submitted</title><p>Submitted</p>');
 
 $view = Craft::$app->getView();

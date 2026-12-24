@@ -1,6 +1,5 @@
 .buttonbox-buttons input {
     position: absolute;
-    left: -9999px;
     clip: rect(0, 0, 0, 0);
 }
 
@@ -114,7 +113,6 @@
 
 .buttonbox-stars input {
     position: absolute;
-    left: -9999px;
     clip: rect(0, 0, 0, 0);
 }
 
@@ -199,7 +197,6 @@
 
 .buttonbox-width .btn input {
     position: absolute;
-    left: -9999px;
     clip: rect(0, 0, 0, 0);
 }
 

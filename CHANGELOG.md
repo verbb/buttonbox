@@ -12,6 +12,7 @@
 - Fixed the Spacing preset’s icons missing from element cards and index columns.
 - Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
 - Fixed Position fields not showing their tooltips on keyboard focus.
+- Fixed legacy Stars, Buttons and Width fields scrolling the page sideways in right-to-left control panel languages.
 
 ## 5.1.4 - 2026-12-19
 
