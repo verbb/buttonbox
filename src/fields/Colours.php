@@ -46,7 +46,9 @@ class Colours extends BaseOptionsField
 
     public function getSettingsHtml(): ?string
     {
-        $options = $this->translatedOptions();
+        $options = array_map(fn(array $option) => [
+            'cssColour' => ($option['cssColour'] ?? '') !== '' ? '#' . ltrim($option['cssColour'], '#') : '',
+        ] + $option, $this->options);
 
         if (!$options) {
             $options = [
@@ -86,6 +88,7 @@ class Colours extends BaseOptionsField
                 ],
             ],
             'rows' => $options,
+            'errors' => $this->getErrors('options'),
             'static' => false,
             'allowAdd' => true,
             'allowDelete' => true,

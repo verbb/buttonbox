@@ -46,7 +46,7 @@ class Triggers extends BaseOptionsField
     {
         Craft::$app->getView()->registerAssetBundle(TriggersSettingsAsset::class);
 
-        $options = $this->translatedOptions();
+        $options = $this->options;
 
         if (!$options) {
             $options = [
@@ -105,6 +105,7 @@ class Triggers extends BaseOptionsField
                 ],
             ],
             'rows' => $options,
+            'errors' => $this->getErrors('options'),
             'static' => false,
             'allowAdd' => true,
             'allowDelete' => true,

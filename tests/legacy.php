@@ -1,6 +1,8 @@
 <?php
 
 use craft\elements\Entry;
+use craft\events\DefineInputOptionsEvent;
+use craft\fields\BaseOptionsField;
 use craft\services\Deprecator;
 use craft\web\Request;
 use verbb\buttonbox\ButtonBox;
@@ -16,6 +18,8 @@ use verbb\buttonbox\web\assets\cp\ButtonBoxAsset;
 use verbb\buttonbox\web\assets\cp\LegacyAsset;
 use verbb\buttonbox\web\assets\cp\SettingsAsset;
 use verbb\buttonbox\web\assets\cp\TriggersSettingsAsset;
+use yii\base\Event;
+use yii\i18n\MessageSource;
 
 require __DIR__ . '/support/isolated.php';
 
@@ -107,6 +111,43 @@ $suite->test('Legacy settings notices show the full conversion command', functio
     $suite->check(str_contains(Compatibility::settingsNotice('Visual Choice'), $command), 'The notice dropped the conversion command placeholder.');
     $field = new Buttons(['handle' => 'legacyNoticeButtons', 'options' => [['label' => 'One', 'value' => 'one', 'default' => true, 'showLabel' => true, 'imageUrl' => '']]]);
     $suite->check(str_contains($field->getSettingsHtml(), $command), 'Legacy field settings dropped the conversion command placeholder.');
+});
+
+$suite->test('Legacy field settings hold the stored options, and show Craft\'s errors', function() use ($suite) {
+    $rows = fn(string $label) => [
+        ['label' => 'Left', 'value' => 'left', 'default' => true, 'showLabel' => true, 'imageUrl' => '', 'imageAlign' => 'left', 'type' => 'link', 'newWindow' => false, 'cssColour' => 'e11d48', 'pxVal' => 12],
+        ['label' => $label, 'value' => 'right', 'default' => false, 'showLabel' => true, 'imageUrl' => '', 'imageAlign' => 'left', 'type' => 'link', 'newWindow' => false, 'cssColour' => '', 'pxVal' => ''],
+    ];
+    // Translate every site message, as a translated control panel would.
+    $i18n = Craft::$app->getI18n();
+    $source = $i18n->translations['site'] ?? null;
+    $i18n->translations['site'] = new class extends MessageSource {
+        public function translate($category, $message, $language) { return 'Translated ' . $message; }
+    };
+    $define = function(DefineInputOptionsEvent $event): void {
+        array_pop($event->options);
+        $event->options[] = ['label' => 'Added', 'value' => 'added'] + $event->options[0];
+    };
+    Event::on(BaseOptionsField::class, BaseOptionsField::EVENT_DEFINE_OPTIONS, $define);
+    try {
+        foreach ([Buttons::class, Colours::class, TextSize::class, Triggers::class, Width::class] as $class) {
+            $html = (new $class(['handle' => 'legacySettings', 'options' => $rows('Right')]))->getSettingsHtml();
+            $suite->check(str_contains($html, '>Left</textarea>') && !str_contains($html, 'Translated'), 'Settings show translated labels: ' . $class);
+            $suite->check(str_contains($html, '>Right</textarea>') && !str_contains($html, '>Added</textarea>'), 'Settings show options from an event: ' . $class);
+            if ($class === Colours::class) $suite->check(str_contains($html, '#e11d48'), 'A colour lost its #.');
+
+            // Craft marks a repeated label by replacing it with an array.
+            $repeated = new $class(['name' => 'Legacy settings', 'handle' => 'legacySettings', 'options' => $rows('Left')]);
+            $suite->check(!$repeated->validate(['options']), 'A repeated label was accepted: ' . $class);
+            $suite->check(str_contains($repeated->getSettingsHtml(), Craft::t('app', 'All option labels must be unique.')), 'A repeated label is not explained: ' . $class);
+
+            $suite->check(str_contains((new $class(['handle' => 'legacySettings']))->getSettingsHtml(), 'options[0][label]'), 'Settings without options have no blank row: ' . $class);
+            $suite->check(str_contains((new $class(['handle' => 'legacySettings', 'options' => [['label' => 'Only', 'value' => 'only']]]))->getSettingsHtml(), '>Only</textarea>'), 'An option with only a label and value is missing: ' . $class);
+        }
+    } finally {
+        Event::off(BaseOptionsField::class, BaseOptionsField::EVENT_DEFINE_OPTIONS, $define);
+        if ($source) $i18n->translations['site'] = $source; else unset($i18n->translations['site']);
+    }
 });
 
 $triggerHtml = function(array $rows, string $title = 'Example'): string {

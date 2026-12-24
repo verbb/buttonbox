@@ -63,7 +63,7 @@ class Width extends BaseOptionsField
 
     public function getSettingsHtml(): ?string
     {
-        $options = $this->translatedOptions();
+        $options = $this->options;
 
         if (!$options) {
             $options = [
@@ -98,6 +98,7 @@ class Width extends BaseOptionsField
                 ],
             ],
             'rows' => $options,
+            'errors' => $this->getErrors('options'),
             'static' => false,
             'allowAdd' => true,
             'allowDelete' => true,
