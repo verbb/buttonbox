@@ -144,6 +144,7 @@ $suite->test('Element previews draw colour swatches', function() use ($suite, $e
     $multi = new VisualMultiChoice(['options' => $options]);
     $html = $multi->getPreviewHtml($multi->normalizeValue(['white', 'plain'], $existing), $existing);
     $suite->check(substr_count($html, 'color-preview') === 1 && str_contains($html, 'White,') && str_contains($html, 'Plain'), 'Multi-choice preview lost a swatch or label.');
+    $suite->check((bool)preg_match('/^<div class="[^"]*\bno-truncate\b/', $html), 'Multi-choice swatches would be cut off on element cards.');
     $suite->same('Plain', $multi->getPreviewHtml($multi->normalizeValue(['plain'], $existing), $existing));
     $legacy = new Colours(['options' => [['label' => 'Red', 'value' => 'red', 'cssColour' => 'F00', 'default' => false], ['label' => 'Bad', 'value' => 'bad', 'cssColour' => 'nope;', 'default' => false]]]);
     $suite->check(str_contains($legacy->getPreviewHtml($legacy->normalizeValue('red', $existing), $existing), 'background-color: #ff0000'), 'Legacy colour swatch missing from preview.');

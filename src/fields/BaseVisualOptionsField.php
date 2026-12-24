@@ -358,7 +358,8 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
             ]);
         }
 
-        return count($items) === 1 ? $items[0] : Html::tag('div', implode('', $items), ['class' => ['flex', 'flex-inline', 'gap-s']]);
+        // Element cards cut previews off at two lines of text, which wrapped swatches don't fit.
+        return count($items) === 1 ? $items[0] : Html::tag('div', implode('', $items), ['class' => ['flex', 'flex-inline', 'gap-s', 'no-truncate']]);
     }
 
     public function getStaticHtml(mixed $value, ElementInterface $element): string
