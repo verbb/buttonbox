@@ -15,6 +15,8 @@ Craft.ButtonBoxButtons = Garnish.Base.extend({
         this.$elem = $('#' + this.id);
 
         this.addListener(this.$elem, 'change', 'update');
+        // Draw any choice made while this script was still loading.
+        this.update();
     },
 
     update: function() {

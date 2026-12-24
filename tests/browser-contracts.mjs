@@ -703,6 +703,36 @@ for (const engine of engines.split(',')) {
         }
         assert.deepEqual(await rings('#focusStars > input'), ['clear'], 'Legacy Stars does not show focus on its empty choice');
     });
+    await test('choices made before the script loads are drawn once it has', async (page) => {
+        await page.route('**/dist/input*.js*', async (route) => {
+            await page.waitForFunction(() => window.early);
+            await route.continue();
+        });
+        await page.goto(url, { waitUntil: 'commit' });
+        await page.waitForSelector('#rating .buttonbox-rating__option', { state: 'attached' });
+        await page.evaluate(() => {
+            const pick = (id, index) => { document.querySelectorAll(`#${id} input:is([type=radio], [type=checkbox])`)[index].checked = true; };
+            pick('choice', 1); pick('multi', 1); pick('width', 0); pick('position', 0); pick('rating', 3);
+            window.early = true;
+        });
+        await page.waitForFunction(() => window.Craft.ButtonBoxReady);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        for (const id of ['choice', 'multi', 'width', 'position', 'rating']) {
+            const { held, drawn } = await page.locator(`#${id}`).evaluate((element) => {
+                const values = (selector) => [...element.querySelectorAll(selector)].map((input) => input.value);
+                return { held: values('input:checked'), drawn: values('.is-selected input') };
+            });
+            // A rating also draws every symbol below the one it holds.
+            assert.deepEqual(id === 'rating' ? drawn.slice(-1) : drawn, held, `${id} draws a different choice from the one it holds`);
+        }
+        await page.goto(new URL('legacy-early.html', url).href);
+        const active = await page.evaluate(() => {
+            document.querySelectorAll('#legacyEarly input')[1].checked = true;
+            new window.Craft.ButtonBoxButtons('legacyEarly');
+            return [...document.querySelectorAll('#legacyEarly .active')].map((option) => option.textContent.trim());
+        });
+        assert.deepEqual(active, ['Two'], 'Legacy Buttons draws a different choice from the one it holds');
+    });
     await test('rapid detach/reconnect and repeated classic loading do not multiply events', async (page) => {
         await page.locator('#dropdown buttonbox-dropdown').evaluate(async (element) => {
             const parent = element.parentElement;

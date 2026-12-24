@@ -122,6 +122,11 @@ foreach (['focusButtons' => new Buttons(['options' => $legacyFocusOptions]), 'fo
 }
 file_put_contents('/app/web/legacy-focus.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box legacy fixture</title><link rel="stylesheet" href="/dist/legacy.css"><style>:root{--focus-ring:0 0 0 3px rgb(0, 100, 200)}</style></head><body><form id="legacy" onsubmit="return false">' . $legacyFocusHtml . '</form><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = {};</script></body></html>');
 
+// A legacy Buttons field whose script starts after a choice.
+$field = new Buttons(['options' => array_map(fn($label) => ['label' => $label, 'value' => strtolower($label), 'showLabel' => true, 'imageUrl' => '', 'imageAlign' => 'left', 'default' => ''], ['One', 'Two'])]);
+$field->handle = $field->name = 'legacyEarly';
+file_put_contents('/app/web/legacy-early.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box legacy fixture</title></head><body><form onsubmit="return false">' . $field->getInputHtml($field->normalizeValue('one', $entry), $entry) . '</form><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = {};</script><script src="/dist/legacy.js"></script></body></html>');
+
 // Optional Positions and a Width without a clear button, storing disabled and removed values, a Rating above its maximum and visual choices storing a disabled option.
 $unavailableHtml = '';
 foreach ([

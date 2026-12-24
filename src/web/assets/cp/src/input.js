@@ -8,6 +8,8 @@ function isShortcut(event) {
     return event.altKey || event.ctrlKey || event.metaKey;
 }
 
+const NATIVE_FIELDS = '.buttonbox-visual, .buttonbox-width-field, .buttonbox-width-choice, .buttonbox-position-field, .buttonbox-rating';
+
 function selectedWidthLabel(field) {
     return field.querySelector('.buttonbox-width-field__input:checked, .buttonbox-visual__input:checked')?.getAttribute('aria-label') || '—';
 }
@@ -54,7 +56,7 @@ document.addEventListener('reset', (event) => {
         if (event.defaultPrevented || !form.isConnected) return;
         // Hidden inputs have no separate default value, so Clear's change survives a native reset.
         for (const fallback of form.querySelectorAll('[data-bb-fallback]')) fallback.value = fallback.dataset.bbFallback;
-        for (const field of form.querySelectorAll('.buttonbox-visual, .buttonbox-width-field, .buttonbox-width-choice, .buttonbox-position-field, .buttonbox-rating')) {
+        for (const field of form.querySelectorAll(NATIVE_FIELDS)) {
             if ([...field.querySelectorAll('input')].some((input) => input.form === form)) refreshNativeField(field);
         }
     });
@@ -217,3 +219,8 @@ $(document).on('mouseenter.buttonboxWidth mouseleave.buttonboxWidth', '.buttonbo
     if (!label || !input || !matchMedia('(hover: hover)').matches) return;
     label.textContent = event.type === 'mouseenter' && !input.disabled ? input.getAttribute('aria-label') : selectedWidthLabel(field);
 });
+
+// Draw any choice made while this script was still loading.
+for (const field of document.querySelectorAll(NATIVE_FIELDS)) {
+    if ([...field.querySelectorAll('input[type=radio], input[type=checkbox]')].some((input) => input.checked !== input.defaultChecked)) refreshNativeField(field);
+}

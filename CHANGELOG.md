@@ -10,6 +10,7 @@
 - Fixed an error when saving a legacy field with a repeated option label.
 - Fixed Visual Multi-Choice selection limits being enforced on elements that aren’t live, which stopped authors from saving unfinished disabled entries, disabling published entries and adding tags in groups that use the field.
 - Fixed Position fields changing when pressing browser shortcuts, such as going back.
+- Fixed fields showing their previous choice when another was picked before the page had finished loading.
 - Fixed Position fields indexing their label for search in the language of whoever ran the queue, which made searches miss entries. Run `php craft resave/entries --update-search-index` to update existing entries.
 - Fixed querying legacy Stars fields by `:empty:` or `:notempty:` failing on PostgreSQL.
 - Fixed clearing a legacy Stars field from a front-end form, GraphQL or `resave/entries` storing a blank value, which broke queries on PostgreSQL. Run `php craft resave/entries` to clear blank values that are already stored.
