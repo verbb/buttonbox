@@ -6,7 +6,13 @@ use verbb\buttonbox\fields\VisualMultiChoice;
 use verbb\buttonbox\models\OptionSet;
 use verbb\buttonbox\services\OptionSets;
 
+use craft\db\Query;
+use craft\db\Table;
 use craft\helpers\ProjectConfig;
+use craft\services\Elements;
+
+use yii\base\Application;
+use yii\caching\TagDependency;
 
 $basePath = $argv[1] ?? null;
 if (!$basePath || !is_file($basePath . '/bootstrap.php')) {
@@ -24,6 +30,37 @@ function check(bool $condition, string $message): void
 }
 
 $service = ButtonBox::$plugin->getOptionSets();
+
+// `{% cache %}` blocks depend on element caches, so every change to a set must clear them, once Craft has stored it.
+$cachedSet = new OptionSet(['name' => 'Cached', 'handle' => 'buttonBoxCached' . bin2hex(random_bytes(5)), 'options' => [['label' => 'Cached one', 'value' => 'one']]]);
+$storedLabels = null;
+$readStoredLabels = function() use (&$storedLabels, $cachedSet) {
+    $storedLabels = implode(' ', (new Query())->select('value')->from(Table::PROJECTCONFIG)->where(['like', 'path', OptionSets::CONFIG_PATH . '.' . $cachedSet->uid])->column());
+};
+yii\base\Event::on(Elements::class, Elements::EVENT_INVALIDATE_CACHES, $readStoredLabels);
+$checkClears = function(callable $change, string $what) use (&$storedLabels): void {
+    Craft::$app->getCache()->set('buttonBoxElementCache', 'old', 0, new TagDependency(['tags' => ['element']]));
+    $storedLabels = null;
+    $change();
+    Craft::$app->trigger(Application::EVENT_AFTER_REQUEST);
+    check(Craft::$app->getCache()->get('buttonBoxElementCache') === false, "$what an option set left element caches in place.");
+};
+try {
+    $checkClears(fn() => check($service->save($cachedSet), json_encode($cachedSet->getErrors())), 'Adding');
+    check(str_contains($storedLabels, 'Cached one'), 'Caches were cleared before a new option set was stored.');
+    $cachedSet->options[0]['label'] = 'Cached two';
+    $checkClears(fn() => check($service->save($cachedSet), json_encode($cachedSet->getErrors())), 'Updating');
+    check(str_contains($storedLabels, 'Cached two'), 'Caches were cleared before an option set change was stored.');
+    $checkClears(fn() => $service->delete($cachedSet->uid), 'Deleting');
+    check($storedLabels === '', 'Caches were cleared before an option set was deleted.');
+} finally {
+    if ($cachedSet->uid && $service->getByUid($cachedSet->uid)) {
+        $service->delete($cachedSet->uid);
+        Craft::$app->trigger(Application::EVENT_AFTER_REQUEST);
+    }
+    yii\base\Event::off(Elements::class, Elements::EVENT_INVALIDATE_CACHES, $readStoredLabels);
+}
+
 $set = new OptionSet([
     'name' => 'Option set integration fixture',
     'handle' => 'buttonBoxTest' . bin2hex(random_bytes(5)),

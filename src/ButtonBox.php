@@ -16,6 +16,7 @@ use verbb\buttonbox\fields\VisualMultiChoice as VisualMultiChoiceField;
 use verbb\buttonbox\fields\Width as WidthField;
 use verbb\buttonbox\fields\WidthChoice;
 use verbb\buttonbox\models\Settings;
+use verbb\buttonbox\services\OptionSets;
 
 use Craft;
 use craft\base\Plugin;
@@ -29,6 +30,7 @@ use craft\models\FieldLayout;
 use craft\services\Fields;
 use craft\web\UrlManager;
 
+use yii\base\Application;
 use yii\base\Event;
 use yii\web\Response;
 
@@ -64,6 +66,7 @@ class ButtonBox extends Plugin
         $this->_registerAliases();
         $this->_registerFieldTypes();
         $this->_registerFieldLayoutListener();
+        $this->_registerProjectConfigListeners();
     }
 
     public function getSettingsResponse(): Response
@@ -171,5 +174,29 @@ class ButtonBox extends Plugin
                 }
             }
         });
+    }
+
+    private function _registerProjectConfigListeners(): void
+    {
+        // Saving a field clears element caches, but editing its option set doesn't save the field, so `{% cache %}`
+        // blocks would keep the old options. Fields read sets from the stored project config, which Craft writes
+        // at the end of the request. Clearing any sooner would let another visitor cache the old options again.
+        $clearCaches = function() use (&$clearCaches): void {
+            Craft::$app->off(Application::EVENT_AFTER_REQUEST, $clearCaches);
+            Craft::$app->getElements()->invalidateAllCaches();
+        };
+
+        // However many sets change in a request, the caches are cleared once.
+        $clearCachesAfterRequest = function() use ($clearCaches): void {
+            Craft::$app->off(Application::EVENT_AFTER_REQUEST, $clearCaches);
+            Craft::$app->on(Application::EVENT_AFTER_REQUEST, $clearCaches);
+        };
+
+        $path = OptionSets::CONFIG_PATH . '.{uid}';
+
+        Craft::$app->getProjectConfig()
+            ->onAdd($path, $clearCachesAfterRequest)
+            ->onUpdate($path, $clearCachesAfterRequest)
+            ->onRemove($path, $clearCachesAfterRequest);
     }
 }
