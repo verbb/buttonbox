@@ -863,6 +863,31 @@ for (const engine of engines.split(',')) {
         }
         assert.deepEqual(visited, ['top-left', 'top-right', 'center', 'bottom-left', 'bottom-right', 'bottom-right', 'bottom-left', 'center', 'center', 'top-right', 'bottom-right']);
     });
+    await test('a saved custom angle can be retyped', async (page) => {
+        await page.goto(new URL('angle.html', url).href);
+        await page.waitForFunction(() => $('#angle .buttonbox-visual-settings').data('buttonboxSettings'));
+        const angle = () => page.evaluate(() => String($('#angle .buttonbox-visual-settings').data('buttonboxSettings').readRows()[0].surfaceAngle));
+        const direction = page.locator('[data-bb-direction]');
+        const box = page.locator('[data-bb-custom-angle] input');
+        assert.equal(await angle(), '30');
+        await page.getByRole('button', { name: 'Actions for Split', exact: true }).click();
+        await page.getByText('Edit option…', { exact: true }).click();
+        // The dialog takes focus just after it opens.
+        await page.locator('pk-dialog.buttonbox-option-dialog dialog:focus').waitFor();
+        await box.press('End');
+        for (const key of ['Backspace', 'Backspace', '9', '0', '0']) {
+            await page.keyboard.press(key);
+            assert.ok(await box.isVisible(), `${key} closed the angle box at "${await angle()}"`);
+        }
+        assert.equal(await angle(), '900');
+        await page.keyboard.press('Backspace');
+        assert.deepEqual([await angle(), await direction.evaluate((select) => select.value)], ['90', 'custom']);
+        // Choosing a named direction still closes the box.
+        await direction.getByRole('button').click();
+        await page.getByRole('option', { name: 'Down right', exact: true }).click();
+        assert.equal(await angle(), '135');
+        assert.ok(await box.isHidden(), 'A named direction kept the angle box open');
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

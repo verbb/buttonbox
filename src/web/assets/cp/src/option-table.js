@@ -181,6 +181,8 @@ export class OptionTable {
             }
             const key = input.dataset.bbKey;
             if (!key) return;
+            // Keep the angle box open while it's empty or passes through a named direction.
+            if (key === 'surfaceAngle') cell.customDirection = true;
             const value = input.localName === 'pk-checkbox' ? input.checked : input.value;
             this.writeCell(cell, key === 'visualType' ? changeVisualType(row, value) : { [key]: value });
         });

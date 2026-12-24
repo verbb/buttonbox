@@ -255,4 +255,10 @@ file_put_contents('/app/web/settings.html', '<!doctype html><html lang="en"><hea
 $linksField = new ActionLinks(['actions' => array_map(fn(string $style) => ['label' => $style, 'url' => '/' . $style, 'style' => $style], \verbb\buttonbox\models\ActionLinksConfig::STYLES)]);
 $linksField->handle = $linksField->name = 'links';
 file_put_contents('/app/web/action-styles.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box action styles fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"></head><body>' . $linksField->getInputHtml(null, $entry) . '<script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+// An option saved with a custom angle.
+$view->setNamespace('types[angle]');
+$view->startJsBuffer();
+$angleHtml = $view->namespaceInputs((new VisualChoice(['options' => [['label' => 'Split', 'value' => 'split', 'surface' => ['mode' => 'split', 'from' => '#1c1917', 'to' => '#f5f5f4', 'angle' => 30]]]]))->getSettingsHtml()) . $view->clearJsBuffer();
+$view->setNamespace(null);
+file_put_contents('/app/web/angle.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box angle fixture</title><link rel="stylesheet" href="/dist/settings.css"></head><body><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = { t: (category, message) => message, sendActionRequest: async () => ({ data: { html: "", errors: [] } }), getActionUrl: () => "/" }; Craft.ButtonBoxSettingsReady = import("/dist/settings.js");</script><form id="angle" onsubmit="return false">' . $angleHtml . '</form></body></html>');
 echo "Rendered browser fixture from Craft field templates.\n";
