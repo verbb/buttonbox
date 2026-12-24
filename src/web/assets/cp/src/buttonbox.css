@@ -214,9 +214,13 @@
 }
 
 .buttonbox-visual__icon svg {
-    fill: currentColor;
     inline-size: var(--buttonbox-icon-size, 18px);
     block-size: var(--buttonbox-icon-size, 18px);
+}
+
+/* Outline icons ask for no fill. */
+.buttonbox-visual__icon svg:not([fill="none"]) {
+    fill: currentColor;
 }
 
 .buttonbox-visual--icons-small {
@@ -853,10 +857,6 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
     border-color: var(--red-500);
     background: var(--red-050);
     color: var(--buttonbox-choice-text, var(--text-color));
-}
-
-.buttonbox-visual:is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip) .buttonbox-visual__icon svg {
-    fill: currentColor;
 }
 
 .buttonbox-action-links--start {

@@ -181,7 +181,9 @@ class ActionLinksConfig extends Model
             $svg = ButtonBox::$plugin->getGallery()->resolveIconSvg($action['icon']);
 
             if ($svg) {
-                $content = Html::modifyTagAttributes($svg, ['slot' => ($action['iconPosition'] ?? 'start'), 'fill' => 'currentColor', 'aria-hidden' => 'true']) . $content;
+                // Outline icons ask for no fill.
+                $fill = (Html::parseTagAttributes($svg)['fill'] ?? null) === 'none' ? 'none' : 'currentColor';
+                $content = Html::modifyTagAttributes($svg, ['slot' => ($action['iconPosition'] ?? 'start'), 'fill' => $fill, 'aria-hidden' => 'true']) . $content;
             }
         }
 

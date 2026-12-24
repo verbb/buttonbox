@@ -842,6 +842,15 @@ for (const engine of engines.split(',')) {
         assert.deepEqual(rows.map(({ count }) => count), [3, 3, 3]);
         assert.deepEqual(rows.filter(({ apart }) => apart > 1.5), []);
     });
+    await test('outline icons stay outlines, and solid icons follow the text colour', async (page) => {
+        await page.goto(new URL('outline.html', url).href);
+        const wrong = await page.locator('#outline fieldset').evaluateAll((fields) => fields.filter((field) => {
+            const [outline, solid] = [...field.querySelectorAll('.buttonbox-visual__icon svg')].map((svg) => getComputedStyle(svg));
+            return outline.fill !== 'none' || outline.stroke !== outline.color || solid.fill !== solid.color;
+        }).map((field) => field.id));
+        assert.equal(await page.locator('#outline fieldset').count(), 8);
+        assert.deepEqual(wrong, []);
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

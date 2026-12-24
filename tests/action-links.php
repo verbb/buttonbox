@@ -40,6 +40,17 @@ checkAction(str_contains($html, 'View Example') && str_contains($html, 'https://
 checkAction(str_contains($html, 'slot="end"') && str_contains($html, 'size="xs"') && str_contains($html, 'variant="outline"'), 'Button configuration was lost.');
 checkAction(str_contains($html, 'target="_blank"') && str_contains($html, 'noopener noreferrer'), 'New-window attributes were lost.');
 checkAction(!str_contains($field->getActionConfig()->render(null, true), 'href='), 'Preview buttons must not navigate.');
+$settings = ButtonBox::$plugin->getSettings();
+$iconsPath = $settings->iconsPath;
+$settings->iconsPath = sys_get_temp_dir() . '/buttonbox-icons-' . StringHelper::randomString(8);
+craft\helpers\FileHelper::createDirectory($settings->iconsPath);
+foreach (['none' => 'none', '#111111' => 'currentColor'] as $fill => $expected) {
+    file_put_contents($settings->iconsPath . '/own.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="' . $fill . '" stroke="currentColor"><circle cx="12" cy="12" r="10"/></svg>');
+    $rendered = (new ActionLinksConfig(['actions' => [['label' => 'Link', 'url' => '/link', 'icon' => '@buttonboxIcons/own.svg']]]))->render($entry);
+    checkAction(str_contains($rendered, 'fill="' . $expected . '"') && substr_count($rendered, 'fill=') === 1, 'Icon with fill ' . $fill . ' was not drawn with ' . $expected . '.');
+}
+craft\helpers\FileHelper::removeDirectory($settings->iconsPath);
+$settings->iconsPath = $iconsPath;
 foreach (['https://example.com/{{ oops', '{% if %}', '{{ nope() }}'] as $template) {
     foreach (['url', 'label'] as $key) {
         $invalid = ['label' => 'Bad', 'url' => '/bad', $key => $template];

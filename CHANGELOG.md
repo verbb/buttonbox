@@ -19,6 +19,7 @@
 - Fixed foreground and background swatches losing their foreground colour in the Buttons, Button group, Chips and Dropdown presentations.
 - Fixed the checkmark covering the end of a chosen label in the Swatches presentation when the option has no visual.
 - Fixed large typography samples spilling out of their buttons in the Buttons, Button group and Chips presentations.
+- Fixed custom outline icons being filled in solid in Visual Choice, Visual Multi-Choice and Action Links fields.
 - Fixed Action Links in the Link style sitting higher than the buttons beside them.
 - Fixed Action Links images ignoring the field’s button size.
 - Fixed Action Links ignoring the “Underline links” accessibility preference.

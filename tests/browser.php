@@ -217,6 +217,18 @@ foreach (['xs', 'default', 'lg'] as $size) {
 }
 file_put_contents('/app/web/links.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box actions fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="links" onsubmit="return false">' . $linksHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Icons from the project's own folder: drawn as outlines, and solid with a colour of their own.
+$outlineHtml = '';
+craft\helpers\FileHelper::createDirectory('/app/web/own-icons');
+file_put_contents('/app/web/own-icons/outline.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>');
+file_put_contents('/app/web/own-icons/solid.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#111111"><circle cx="12" cy="12" r="10"/></svg>');
+verbb\buttonbox\ButtonBox::$plugin->getSettings()->iconsPath = '/app/web/own-icons';
+foreach (['buttons', 'segmented', 'chip', 'list', 'tile', 'card', 'swatch', 'generated'] as $presentation) {
+    $field = new VisualChoice(['handle' => $presentation . 'Outline', 'name' => $presentation, 'presentation' => $presentation, 'options' => [['label' => 'Outline', 'value' => 'outline', 'icon' => '@buttonboxIcons/outline.svg'], ['label' => 'Solid', 'value' => 'solid', 'icon' => '@buttonboxIcons/solid.svg']]]);
+    $outlineHtml .= '<fieldset id="' . $field->handle . '"><legend>' . $field->handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('outline', $entry), $entry), 'fields[nested]') . '</fieldset>';
+}
+file_put_contents('/app/web/outline.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box outline icon fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="outline" onsubmit="return false">' . $outlineHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';
