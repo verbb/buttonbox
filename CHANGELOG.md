@@ -51,6 +51,7 @@
 - Fixed the image gallery cutting off its message when there are no images, and showing it when a search has no results.
 - Fixed the title of the option and action dialogs when a label contains dollar signs.
 - Fixed legacy Stars field settings not saying why a star count was refused.
+- Fixed the Action Links settings describing `{url}` as an element reference tag.
 
 ## 5.1.4 - 2026-12-19
 

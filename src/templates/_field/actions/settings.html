@@ -3,7 +3,7 @@
 <div id="{{ settingsId }}" class="buttonbox-action-settings" data-config="{{ {rows: field.actionConfig.settingsActions} | json_encode | e('html_attr') }}">
     <div class="field">
         <div class="heading"><h3>{{ 'Actions' | t('buttonbox') }}</h3></div>
-        <div class="instructions"><p>{{ 'Configure reusable control-panel links. Changes apply wherever this field is used. Enter a path such as /admin/my-page or /my-page, or a full URL. Paths use the current domain. URLs can include element reference tags, such as {url}.' | t('buttonbox') }}</p></div>
+        <div class="instructions"><p>{{ 'Configure reusable control-panel links. Changes apply wherever this field is used. Enter a path such as /admin/my-page or /my-page, or a full URL. Paths use the current domain. URLs can include tags that output element properties, such as {url}.' | t('buttonbox') }}</p></div>
         {{ forms.errorList(field.getErrors('actions')) }}
         <input type="hidden" name="actions" value="" data-actions-name>
         <div data-actions-values>{{ stored.inputs('actions', field.actions) }}</div>
