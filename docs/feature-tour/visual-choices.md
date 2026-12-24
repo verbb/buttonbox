@@ -104,3 +104,7 @@ If a stored identity disappears from its Custom, Option set or Dynamic source, t
 ## Craft Integration
 
 Stored visual fields participate in element previews, cards, search, option conditions, sorting and inline editing. Query Visual Choice by its stored identity and Visual Multi-Choice by membership. See [Querying Entries](../template-guides/querying-entries.md) for contains-any/contains-all examples, empty selections, numeric Rating queries and the sorting differences between field types.
+
+Conditions that use a field stop working when you change that field to or from Visual Multi-Choice, for example from Checkboxes. Add them again afterwards in field layouts, Entries and other relation fields, and custom sources. Until then, a field that depends on one may show on every entry or on none.
+
+If you change between Visual Multi-Choice and a field that stores one value, such as Visual Choice or Dropdown, run `php craft resave/entries` before adding conditions to relation fields or custom sources. Otherwise they can show an error or leave entries out.
