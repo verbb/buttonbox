@@ -1,5 +1,6 @@
 <?php
 
+use craft\base\Element;
 use craft\elements\Entry;
 use verbb\buttonbox\events\DefineVisualOptionsEvent;
 use verbb\buttonbox\fields\ActionLinks;
@@ -73,6 +74,29 @@ $suite->test('Multi-choice minimum and maximum are enforced on saved content', f
         ButtonBoxFixtures::save($entry);
         $suite->same($values, ButtonBoxFixtures::raw(ButtonBoxFixtures::reload($entry->id), $field->handle));
     }
+});
+
+$suite->test('Multi-choice minimum and maximum wait until the element is live', function() use ($suite) {
+    $field = ButtonBoxFixtures::field(VisualMultiChoice::class, ['minSelections' => 1, 'maxSelections' => 2, 'options' => [['label' => 'A', 'value' => 'a'], ['label' => 'B', 'value' => 'b'], ['label' => 'C', 'value' => 'c']]]);
+    $section = ButtonBoxFixtures::section([$field]);
+    foreach ([[], ['a', 'b', 'c']] as $values) {
+        $entry = ButtonBoxFixtures::entry($section, [$field->handle => $values]);
+        $entry->enabled = false;
+        $entry->setScenario(Element::SCENARIO_DEFAULT);
+        ButtonBoxFixtures::save($entry);
+        $suite->same($values, ButtonBoxFixtures::raw(ButtonBoxFixtures::reload($entry->id), $field->handle) ?? []);
+
+        $entry->enabled = true;
+        $entry->setScenario(Element::SCENARIO_LIVE);
+        $suite->same(false, Craft::$app->getElements()->saveElement($entry));
+        $suite->check($entry->hasErrors($field->handle), 'Selection limit did not report a field error.');
+    }
+
+    $entry = ButtonBoxFixtures::entry($section, [$field->handle => ['a', 'missing']]);
+    $entry->enabled = false;
+    $entry->setScenario(Element::SCENARIO_DEFAULT);
+    $suite->same(false, Craft::$app->getElements()->saveElement($entry));
+    $suite->check($entry->hasErrors($field->handle), 'A removed option was accepted on a disabled entry.');
 });
 
 $suite->test('Rating defaults, clears and invalid submissions follow the real save pipeline', function() use ($suite) {

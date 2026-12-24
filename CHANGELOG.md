@@ -5,6 +5,7 @@
 ### Fixed
 - Fixed Action Links placements in Content Block fields being removed when the field was saved while Button Box was disabled. Updating rewrites affected fields in project config, so commit the resulting YAML changes.
 - Fixed fields showing the saved choice but holding an unsaved one after using the browser’s Back button, which could save the wrong value on global sets.
+- Fixed Visual Multi-Choice selection limits being enforced on elements that aren’t live, which stopped authors from saving unfinished disabled entries, disabling published entries and adding tags in groups that use the field.
 - Fixed Position fields indexing their label for search in the language of whoever ran the queue, which made searches miss entries. Run `php craft resave/entries --update-search-index` to update existing entries.
 - Fixed querying legacy Stars fields by `:empty:` or `:notempty:` failing on PostgreSQL.
 - Fixed clearing a legacy Stars field from a front-end form, GraphQL or `resave/entries` storing a blank value, which broke queries on PostgreSQL. Run `php craft resave/entries` to clear blank values that are already stored.

@@ -2,6 +2,7 @@
 namespace verbb\buttonbox\fields;
 
 use Craft;
+use craft\base\Element;
 use craft\base\InlineEditableFieldInterface;
 use craft\base\SortableFieldInterface;
 use craft\helpers\Cp;
@@ -65,6 +66,7 @@ class VisualMultiChoice extends BaseVisualOptionsField implements InlineEditable
             'skipOnEmpty' => false,
             'min' => $this->minSelections ?: null,
             'max' => $this->maxSelections ?: null,
+            'on' => Element::SCENARIO_LIVE,
         ]]);
     }
 
