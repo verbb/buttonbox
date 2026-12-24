@@ -17,6 +17,7 @@
 - Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
 - Fixed Position fields not showing their tooltips on keyboard focus.
 - Fixed legacy Stars, Buttons and Width fields scrolling the page sideways in right-to-left control panel languages.
+- Fixed the “Choose asset…” button not responding in Safari when the options table had been scrolled.
 - Fixed keyboard focus being lost after choosing an image asset for a visual option or action.
 
 ## 5.1.4 - 2026-12-19

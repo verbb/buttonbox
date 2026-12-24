@@ -183,6 +183,22 @@ for (const engine of engines.split(',')) {
         });
         assert.deepEqual(result, { focused: true, opened: 1, kept: true, reopened: 2, imageUrl: '/pixel.svg' });
     });
+    await test('pressing Choose asset keeps focus out of the first row', async (page) => {
+        await page.goto(new URL('settings.html', url).href);
+        await page.waitForFunction(() => $('#settings-visual .buttonbox-visual-settings').data('buttonboxSettings'));
+        await page.evaluate(() => {
+            const type = document.querySelectorAll('#settings-visual pk-select[data-bb-key="visualType"]')[1];
+            type.value = 'image';
+            type.dispatchEvent(new Event('change', { bubbles: true }));
+            Craft.createElementSelectorModal = () => ({ destroy() {} });
+        });
+        const button = page.locator('#settings-visual [data-bb-asset-image]').nth(1);
+        await button.scrollIntoViewIfNeeded();
+        await button.hover();
+        await page.mouse.down();
+        assert.ok(await button.evaluate((element) => document.activeElement === element), 'Pressing the button focused another control');
+        await page.mouse.up();
+    });
     await test('optional single choices clear, and hover previews follow the pointer', async (page) => {
         const value = (name) => page.evaluate((key) => [...new FormData(document.querySelector('#fixture'))].filter(([field]) => field === key).map(([, entry]) => entry), name);
         const clear = (id) => page.locator(`#${id}`).getByRole('button', { name: 'Clear selection', exact: true });

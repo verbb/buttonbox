@@ -7,7 +7,8 @@
     </pk-select>
     <pk-image-browser data-bb-visual="icon" data-bb-key="icon" mode="icon" size="xs" with-clear aria-label="{{ 'Choose icon' | t('buttonbox') }}" placeholder="{{ 'Choose icon' | t('buttonbox') }}"></pk-image-browser>
     <pk-image-browser data-bb-visual="image" data-bb-key="imageUrl" mode="image" size="xs" with-clear aria-label="{{ 'Choose image' | t('buttonbox') }}" placeholder="{{ 'Choose image' | t('buttonbox') }}" empty-message="{{ 'No images available. Configure Images Path in Button Box settings, choose an asset, or enter a URL in Edit option.' | t('buttonbox') }}"></pk-image-browser>
-    <button type="button" class="btn small" data-bb-visual="image" data-bb-asset-image>{{ 'Choose asset…' | t('buttonbox') }}</button>
+    {# Safari only focuses a pressed button with a tabindex. Otherwise the table focuses its first control and scrolls to it. #}
+    <button type="button" class="btn small" tabindex="0" data-bb-visual="image" data-bb-asset-image>{{ 'Choose asset…' | t('buttonbox') }}</button>
     <div data-bb-visual="solid split foregroundBackground gradient" class="buttonbox-option-colours">
         <pk-color-input size="xs" data-bb-key="surfaceValue" aria-label="{{ 'Colour' | t('buttonbox') }}"></pk-color-input>
         <pk-color-input size="xs" data-bb-visual="split foregroundBackground gradient" data-bb-key="surfaceSecondary" aria-label="{{ 'Second colour' | t('buttonbox') }}"></pk-color-input>
