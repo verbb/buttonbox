@@ -779,6 +779,28 @@ for (const engine of engines.split(',')) {
             assert.deepEqual(shown.images, ['/pixel.svg'], `${form}: no picture`);
         }
     });
+    await test('an image chosen from Assets follows its renamed option', async (page) => {
+        await page.goto(new URL('settings.html', url).href);
+        await page.waitForFunction(() => document.querySelectorAll('[data-bb-kit-values]').length === 5);
+        const image = page.locator('#settings-visual pk-image-browser[mode="image"]').first();
+        const label = page.locator('#settings-visual pk-editable-table tbody pk-input input').first();
+        const before = await page.evaluate(async () => {
+            Craft.createElementSelectorModal = (elementType, settings) => { window.assetModal = settings; return { destroy() {} }; };
+            Craft.sendActionRequest = async (method, action) => ({ data: action.endsWith('asset-image') ? { url: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' } : { groups: [] } });
+            const select = document.querySelector('#settings-visual pk-select[data-bb-key="visualType"]');
+            select.value = 'image';
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            document.querySelector('#settings-visual [data-bb-asset-image]').click();
+            await window.assetModal.onSelect([{ id: 1 }]);
+            return document.querySelector('#settings-visual pk-editable-table').rows[0].label;
+        });
+        const shown = async () => { await settle(page); return (await image.locator('.trigger').textContent()).trim(); };
+        assert.equal(await shown(), before);
+        for (const [typed, expected] of [['Renamed', 'Renamed'], ['', 'Image']]) {
+            await label.fill(typed);
+            assert.equal(await shown(), expected, `the image menu is wrong after typing "${typed}"`);
+        }
+    });
     await test('rapid detach/reconnect and repeated classic loading do not multiply events', async (page) => {
         await page.locator('#dropdown buttonbox-dropdown').evaluate(async (element) => {
             const parent = element.parentElement;

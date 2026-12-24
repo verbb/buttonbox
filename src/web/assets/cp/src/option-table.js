@@ -130,7 +130,10 @@ export class OptionTable {
             }
         }
         for (const row of this.rows) {
-            if (!this.cells.has(row._id)) this.createCell(row);
+            const cell = this.cells.get(row._id);
+            // An asset has no name of its own here, so its menu follows the label typed in the table.
+            if (cell) cell.$visual.find('pk-image-browser[mode="image"]').prop('selectedLabel', String(row.label || translate('Image')));
+            else this.createCell(row);
         }
     }
 
