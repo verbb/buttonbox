@@ -940,6 +940,12 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
     text-align: center;
 }
 
+/* Without a visual, the label shares a line with the checkmark. Preset cards hide the checkmark. */
+.buttonbox-visual--swatch .buttonbox-visual__check + .buttonbox-visual__copy:not(.buttonbox-preset-card__preview *) {
+    box-sizing: border-box;
+    padding-inline: 14px;
+}
+
 .buttonbox-visual:is(.buttonbox-visual--swatch, .buttonbox-visual--generated) .buttonbox-visual__label {
     overflow-wrap: break-word;
 }

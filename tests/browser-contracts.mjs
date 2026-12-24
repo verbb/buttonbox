@@ -794,6 +794,23 @@ for (const engine of engines.split(',')) {
         assert.deepEqual(icons.map((group) => group.map((icon) => icon.matches)), [[true, true, true], [true, true, true]], JSON.stringify(icons));
         assert.equal(icons[1][0].fill, 'rgb(29, 78, 216)');
     });
+    await test('checkmarks stay clear of the label on options without a visual', async (page) => {
+        await page.goto(new URL('checks.html', url).href);
+        const covered = await page.locator('#checks fieldset').evaluateAll((fields) => fields.filter((field) => {
+            const option = field.querySelector('.is-selected');
+            const check = option.querySelector('.buttonbox-visual__check').getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(option.querySelector('.buttonbox-visual__copy'));
+            return [...range.getClientRects()].some((line) => line.right > check.left && line.left < check.right && line.bottom > check.top && line.top < check.bottom);
+        }).map((field) => field.id));
+        assert.deepEqual(covered, []);
+        // Preset previews hide the checkmark, so the label can use the room.
+        const padding = await page.locator('#swatchCheck').evaluate((field) => {
+            field.classList.add('buttonbox-preset-card__preview');
+            return getComputedStyle(field.querySelector('.buttonbox-visual__check + .buttonbox-visual__copy')).paddingInlineStart;
+        });
+        assert.equal(padding, '0px');
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');
