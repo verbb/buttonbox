@@ -373,7 +373,7 @@
 @media (max-width: 700px) {
     .buttonbox-visual--tile,
     .buttonbox-visual--card {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(min(var(--buttonbox-visual-columns, 3), 2), minmax(0, 1fr));
     }
 }
 

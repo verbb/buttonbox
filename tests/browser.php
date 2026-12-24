@@ -61,6 +61,17 @@ foreach (['rtlGrid' => new Position(['showTooltips' => false]), 'rtlHorizontal' 
 }
 file_put_contents('/app/web/rtl.html', '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Button Box RTL fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body dir="rtl"><form id="rtl" onsubmit="return false">' . $rtlHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Tiles and Cards with each kind of column setting.
+$columnsHtml = '';
+foreach (['tile', 'card'] as $presentation) {
+    foreach ([1, 2, 4] as $columns) {
+        $field = new VisualChoice(['presentation' => $presentation, 'columns' => $columns, 'options' => $options]);
+        $field->handle = $field->name = $presentation . $columns;
+        $columnsHtml .= '<fieldset id="' . $field->handle . '"><legend>' . $field->handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('alpha', $entry), $entry), 'fields[nested]') . '</fieldset>';
+    }
+}
+file_put_contents('/app/web/columns.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Button Box columns fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="columns" onsubmit="return false">' . $columnsHtml . '</form></body></html>');
+
 // Optional Positions and a Width without a clear button, storing disabled and removed values, a Rating above its maximum and visual choices storing a disabled option.
 $unavailableHtml = '';
 foreach ([

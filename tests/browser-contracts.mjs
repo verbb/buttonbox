@@ -476,6 +476,13 @@ for (const engine of engines.split(',')) {
         assert.equal(await page.locator('#dropdown [data-dropdown-value]').inputValue(), 'base64:YWxwaGE=');
         assert.equal(await page.locator('#dropdown pk-select').evaluate((select) => select.value), 'base64:YWxwaGE=');
     });
+    await test('Tiles and Cards never gain columns on a narrow screen', async (page) => {
+        await page.goto(new URL('columns.html', url).href);
+        const columns = () => page.locator('#columns fieldset').evaluateAll((nodes) => Object.fromEntries(nodes.map((node) => [node.id, getComputedStyle(node.querySelector('.buttonbox-visual')).gridTemplateColumns.split(' ').length])));
+        assert.deepEqual(await columns(), { tile1: 1, tile2: 2, tile4: 4, card1: 1, card2: 2, card4: 4 });
+        await page.setViewportSize({ width: 390, height: 800 });
+        assert.deepEqual(await columns(), { tile1: 1, tile2: 2, tile4: 2, card1: 1, card2: 2, card4: 2 });
+    });
     await test('read-only controls retain their display through reset and remount', async (page) => {
         const display = () => page.locator('[id^="static-"]').evaluateAll((fields) => fields.map((field) => ({
             id: field.id,
