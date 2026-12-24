@@ -141,6 +141,39 @@ foreach ([VisualChoice::class, VisualMultiChoice::class, Position::class, WidthC
         $suite->check($entry->validate(), 'Optional empty selection failed validation.');
     });
 }
+$suite->test('Search keywords do not depend on the current language', function() use ($suite, $existing) {
+    $translations = Craft::$app->getI18n()->translations;
+    $language = Craft::$app->language;
+    $site = $existing->getSite();
+    $siteLanguage = $site->getLanguage(false);
+    Craft::$app->getI18n()->translations['site'] = new class(['forceTranslation' => true]) extends \yii\i18n\MessageSource {
+        protected function loadMessages($category, $language): array
+        {
+            return $language === 'de' ? ['First' => 'Erste'] : [];
+        }
+    };
+
+    try {
+        $suite->same('Erste', Craft::t('site', 'First', [], 'de'), 'Translation fixture is not in use.');
+        foreach (['de', 'en-US'] as $current) {
+            Craft::$app->language = $current;
+            foreach (['en-US' => 'first First', 'de' => 'first First Erste'] as $target => $position) {
+                $site->setLanguage($target);
+                foreach ([VisualChoice::class => 'first First', Position::class => $position, WidthChoice::class => 'first First'] as $class => $first) {
+                    $field = new $class(['options' => [['label' => 'First', 'value' => 'first', 'percentage' => 100]]]);
+                    foreach (['first' => $first, 'removed' => 'removed ', '' => ''] as $raw => $keywords) {
+                        $suite->same($keywords, $field->getSearchKeywords($field->normalizeValue($raw, $existing), $existing), "Wrong keywords for “{$raw}” in $class on a $target site, run in $current.");
+                    }
+                }
+            }
+        }
+    } finally {
+        $site->setLanguage($siteLanguage);
+        Craft::$app->language = $language;
+        Craft::$app->getI18n()->translations = $translations;
+    }
+});
+
 $suite->test('Option-set choices reach multi-choice conditions, layout previews and input schemas', function() use ($suite) {
     $settings = \verbb\buttonbox\ButtonBox::$plugin->getSettings();
     $originalSets = $settings->optionSets;

@@ -328,6 +328,20 @@ class Position extends BaseChoiceField implements InlineEditableFieldInterface, 
         return array_values(array_filter($this->getPositionOptions(), fn(array $option) => !$option['disabled']));
     }
 
+    protected function searchKeywords(mixed $value, ElementInterface $element): string
+    {
+        // The value's label is translated for whoever runs the queue. Index the configured label and the site's own translation.
+        foreach ($this->getPositionOptions() as $option) {
+            if ($option['value'] === $value->value) {
+                $label = Craft::t('site', $option['label'], [], $element->getSite()->language);
+
+                return implode(' ', array_unique([$option['value'], $option['label'], $label]));
+            }
+        }
+
+        return parent::searchKeywords($value, $element);
+    }
+
     protected function inputHtml(mixed $value, ?ElementInterface $element, bool $inline): string
     {
         return $this->_inputHtml($value, $element, false);
