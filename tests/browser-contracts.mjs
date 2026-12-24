@@ -156,6 +156,33 @@ for (const engine of engines.split(',')) {
         await page.getByRole('button', { name: 'Done', exact: true }).click();
         assert.deepEqual(await flags(), [false, true], 'Disabling the default option kept it as the default');
     });
+    await test('choosing an asset leaves its button able to take focus', async (page) => {
+        await page.goto(new URL('settings.html', url).href);
+        await page.waitForFunction(() => $('#settings-visual .buttonbox-visual-settings').data('buttonboxSettings'));
+        const result = await page.evaluate(async () => {
+            const type = document.querySelector('#settings-visual pk-select[data-bb-key="visualType"]');
+            type.value = 'image';
+            type.dispatchEvent(new Event('change', { bubbles: true }));
+            const trigger = type.parentElement.querySelector('[data-bb-asset-image]');
+            const modals = [];
+            let respond;
+            Craft.createElementSelectorModal = (elementType, settings) => { modals.push(settings); return { destroy() {} }; };
+            const send = Craft.sendActionRequest;
+            Craft.sendActionRequest = (method, action) => action.endsWith('asset-image') ? new Promise((done) => { respond = done; }) : send();
+            trigger.click();
+            const selecting = modals[0].onSelect([{ id: 1 }]);
+            // Craft focuses the trigger 200ms later, whether or not the image has loaded.
+            trigger.focus();
+            const focused = document.activeElement === trigger;
+            trigger.click();
+            const opened = modals.length;
+            respond({ data: { url: '/pixel.svg' } });
+            await selecting;
+            trigger.click();
+            return { focused, opened, kept: document.activeElement === trigger, reopened: modals.length, imageUrl: $('#settings-visual .buttonbox-visual-settings').data('buttonboxSettings').readRows()[0].imageUrl };
+        });
+        assert.deepEqual(result, { focused: true, opened: 1, kept: true, reopened: 2, imageUrl: '/pixel.svg' });
+    });
     await test('optional single choices clear, and hover previews follow the pointer', async (page) => {
         const value = (name) => page.evaluate((key) => [...new FormData(document.querySelector('#fixture'))].filter(([field]) => field === key).map(([, entry]) => entry), name);
         const clear = (id) => page.locator(`#${id}`).getByRole('button', { name: 'Clear selection', exact: true });
