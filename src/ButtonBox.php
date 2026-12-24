@@ -44,7 +44,7 @@ class ButtonBox extends Plugin
     // =========================================================================
 
     public bool $hasCpSettings = true;
-    public string $schemaVersion = '3.1.1';
+    public string $schemaVersion = '3.1.2';
     public string $minVersionRequired = '3.0.0';
 
 
