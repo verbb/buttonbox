@@ -169,6 +169,17 @@ foreach ($colourFields as $handle => [$field, $raw]) {
 // Craft's own colours, since the fixture page has no Craft stylesheet.
 file_put_contents('/app/web/colours.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box colours fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-050:#f3f7fd;--gray-100:#e4edf6;--gray-500:#606d7b;--red-050:#fef2f2;--red-500:#ef4444;--blue-050:#eff6ff;--blue-500:#3b82f6;--text-color:#3f4d5a;--light-text-color:#596673}body{font:16px sans-serif;padding:20px;background:#fff}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="colours" onsubmit="return false">' . $coloursHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Filled choices, where the chosen option has a solid background of its own.
+$chosenHtml = '';
+$widthOption = [['label' => 'Half', 'value' => 'half', 'surface' => ['mode' => 'width', 'value' => 50]], ['label' => 'Full', 'value' => 'full', 'surface' => ['mode' => 'width', 'value' => 100]]];
+foreach (['buttons', 'segmented', 'chip'] as $presentation) {
+    foreach (['Default' => [], 'Dark' => ['textColor' => '#1e3a8a', 'backgroundColor' => '#dbeafe'], 'Light' => ['textColor' => '#ffffff', 'backgroundColor' => '#1f2937'], 'Selection' => ['textColor' => '#1e3a8a', 'selectionColor' => '#1e3a8a']] as $look => $appearance) {
+        $field = new VisualChoice(['handle' => $presentation . $look, 'name' => $presentation . $look, 'presentation' => $presentation, 'options' => $widthOption, 'appearance' => $appearance]);
+        $chosenHtml .= '<fieldset id="' . $field->handle . '"><legend>' . $field->name . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('half', $entry), $entry), 'fields[nested]') . '</fieldset>';
+    }
+}
+file_put_contents('/app/web/chosen.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box chosen fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="chosen" onsubmit="return false">' . $chosenHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

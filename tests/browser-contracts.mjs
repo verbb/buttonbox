@@ -764,6 +764,25 @@ for (const engine of engines.split(',')) {
             assert.deepEqual(sample, { lines: 1, holdsText: true, inside: true }, `${size}px sample`);
         }
     });
+    await test('chosen filled options keep a readable label and a visible width sample', async (page) => {
+        await page.goto(new URL('chosen.html', url).href);
+        const fields = await page.locator('#chosen fieldset').evaluateAll((elements) => elements.map((field) => {
+            const colour = (selector, property) => getComputedStyle(field.querySelector(selector))[property];
+            const samples = [...field.querySelectorAll('.buttonbox-visual__geometry--width')];
+            return {
+                id: field.id,
+                label: colour('.is-selected .buttonbox-visual__label', 'color'),
+                background: colour('.is-selected .buttonbox-visual__control', 'backgroundColor'),
+                hiddenSamples: samples.filter((sample) => getComputedStyle(sample).backgroundColor === getComputedStyle(sample.firstElementChild).backgroundColor).length,
+                samples: samples.length,
+            };
+        }));
+        assert.equal(fields.length, 12);
+        // A Selection colour tints the option, so it keeps the field's own text colour.
+        assert.deepEqual(fields, fields.map(({ id, background }) => id.endsWith('Selection')
+            ? { id, label: 'rgb(30, 58, 138)', background, hiddenSamples: 0, samples: 2 }
+            : { id, label: 'rgb(255, 255, 255)', background: 'rgb(96, 109, 123)', hiddenSamples: 0, samples: 2 }));
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

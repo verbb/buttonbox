@@ -27,6 +27,11 @@
     --buttonbox-sample-stroke: currentColor;
 }
 
+/* Width samples sit on their own white track. */
+.buttonbox-visual:is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip) .buttonbox-visual__geometry--width {
+    --buttonbox-sample-stroke: var(--text-color);
+}
+
 .buttonbox-dropdown {
     display: block;
     max-inline-size: 100%;
@@ -816,7 +821,7 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
 
 :is(.buttonbox-visual--buttons, .buttonbox-visual--segmented, .buttonbox-visual--chip) .buttonbox-visual__option.is-selected .buttonbox-visual__control {
     background: var(--buttonbox-choice-selected-background, var(--gray-500));
-    color: var(--buttonbox-choice-text, var(--white));
+    color: var(--white);
     border-color: var(--buttonbox-choice-accent, var(--buttonbox-choice-border, var(--border-hairline)));
     box-shadow: none;
 }
