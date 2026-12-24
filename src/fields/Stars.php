@@ -56,6 +56,12 @@ class Stars extends Field
     // Public Methods
     // =========================================================================
 
+    public function normalizeValue(mixed $value, ?ElementInterface $element = null): mixed
+    {
+        // A blank string can't be stored as an integer, and breaks PostgreSQL queries on the field.
+        return $value === '' ? null : $value;
+    }
+
     public function getSettingsHtml(): ?string
     {
         return Compatibility::settingsNotice(Craft::t('buttonbox', 'Rating')) . Craft::$app->getView()->renderTemplate('buttonbox/_field/stars/settings', [

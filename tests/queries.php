@@ -1,6 +1,9 @@
 <?php
 
+use craft\db\Query;
+use craft\db\Table;
 use craft\elements\Entry;
+use craft\helpers\Json;
 use verbb\buttonbox\fields\Position;
 use verbb\buttonbox\fields\Rating;
 use verbb\buttonbox\fields\Stars;
@@ -91,6 +94,21 @@ $suite->test('Legacy stars queries treat cleared and missing values as empty', f
     $suite->same([$ids[1]], $find('>= 3'));
     $suite->same([$ids[1], $ids[2], $ids[3]], $find(['or', ':empty:', 5]));
     $suite->same([$ids[2]], $find(0));
+});
+
+$suite->test('Legacy stars store a blank value as null and keep zero', function() use ($suite) {
+    $field = ButtonBoxFixtures::field(Stars::class, ['totalStars' => 5]);
+    $section = ButtonBoxFixtures::section([$field]);
+    $stored = [];
+    foreach (['', '0', '4'] as $value) {
+        $entry = ButtonBoxFixtures::entry($section, [$field->handle => 3]);
+        ButtonBoxFixtures::save($entry);
+        $entry->setFieldValue($field->handle, $value);
+        ButtonBoxFixtures::save($entry);
+        $content = (new Query())->select('content')->from(Table::ELEMENTS_SITES)->where(['elementId' => $entry->id])->scalar();
+        $stored[] = Json::decodeIfJson($content)[$entry->getFieldLayout()->getFieldByHandle($field->handle)->layoutElement->uid] ?? null;
+    }
+    $suite->same([null, '0', '4'], $stored);
 });
 
 $suite->finish();
