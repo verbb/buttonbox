@@ -909,6 +909,17 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
     gap: 16px;
 }
 
+/* Wrap long labels, so a button never runs over the field beside it and takes its clicks. */
+.buttonbox-action-links__actions pk-button {
+    --pk-btn-padding-block: 2px;
+}
+
+.buttonbox-action-links__actions pk-button::part(base) {
+    block-size: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 .buttonbox-visual--outlined .buttonbox-visual__control {
     position: relative;
     padding-inline-end: calc(var(--buttonbox-choice-padding-inline, 10px) + 22px);

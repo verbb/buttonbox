@@ -1024,6 +1024,32 @@ for (const engine of engines.split(',')) {
         assert.equal(await press('#disabledPosition label.is-disabled', 'Delete'), false);
         assert.equal(await read('disabledPosition'), '');
     });
+    await test('long links stay inside their field', async (page) => {
+        await page.goto(new URL('longLinks.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        // A 25% column, with a button after it that has none of the plugin's styles.
+        await page.locator('#longLinks fieldset').evaluateAll((fields) => fields.forEach((field) => {
+            field.style.cssText = 'min-inline-size: 0; inline-size: 268px; margin: 0 300px; padding: 0; border: 0;';
+            const plain = field.querySelector('pk-button:last-of-type').cloneNode(true);
+            field.after(plain);
+        }));
+        await settle(page);
+        const fields = await page.locator('#longLinks fieldset').evaluateAll((all) => all.map((field) => {
+            const room = field.getBoundingClientRect();
+            const bases = [...field.querySelectorAll('pk-button'), field.nextElementSibling].map((button) => button.shadowRoot.querySelector('[part~=base]'));
+            const boxes = bases.map((base) => base.getBoundingClientRect());
+            const [short, plain] = boxes.slice(-2);
+            return {
+                id: field.id,
+                count: bases.length,
+                outside: boxes.slice(0, -1).filter((box) => box.left < room.left - 1 || box.right > room.right + 1).length,
+                cut: bases.filter((base) => base.scrollWidth > base.clientWidth + 1 || base.scrollHeight > base.clientHeight + 1).length,
+                shortLinkChanged: Math.abs(short.height - plain.height) > .1 || Math.abs(short.width - plain.width) > .1,
+            };
+        }));
+        assert.equal(fields.length, 18);
+        assert.deepEqual(fields.filter(({ count, outside, cut, shortLinkChanged }) => count !== 4 || outside || cut || shortLinkChanged), []);
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

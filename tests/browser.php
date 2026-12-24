@@ -290,6 +290,20 @@ foreach (['bar', 'samples'] as $style) {
 }
 file_put_contents('/app/web/beside.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box clear button fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="beside" onsubmit="return false">' . $besideHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Action Links with labels wider than their field.
+$longLinksHtml = '';
+foreach (\verbb\buttonbox\models\ActionLinksConfig::SIZES as $size) {
+    foreach (['start', 'center', 'end'] as $alignment) {
+        $field = new ActionLinks(['handle' => 'long' . ucfirst($size) . ucfirst($alignment), 'name' => $size, 'size' => $size, 'alignment' => $alignment, 'actions' => [
+            ['label' => 'Preview Ten ways to make your garden greener this summer', 'url' => '/go', 'urlType' => 'url', 'style' => 'primary'],
+            ['label' => 'Donaudampfschifffahrtselektrizitätenhauptbetriebswerk', 'url' => '/go', 'urlType' => 'url', 'icon' => 'star'],
+            ['label' => 'Go', 'url' => '/go', 'urlType' => 'url', 'style' => 'secondary'],
+        ]]);
+        $longLinksHtml .= '<fieldset id="' . $field->handle . '"><legend>' . $field->handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue(null, $entry), $entry), 'fields[nested]') . '</fieldset>';
+    }
+}
+file_put_contents('/app/web/longLinks.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box long links fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="longLinks" onsubmit="return false">' . $longLinksHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

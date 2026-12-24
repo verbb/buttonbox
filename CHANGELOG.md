@@ -19,6 +19,7 @@
 - Fixed visual choice labels being unreadable in the Tiles and Cards presentations when the field is narrow.
 - Fixed visual choice fields in the Tiles and Cards presentations showing two columns on narrow screens when set to one.
 - Fixed options moving when the clear button appears in narrow fields.
+- Fixed long action labels covering the field beside them.
 - Fixed unreadable Dropdown menu options, unavailable choices and chosen Width samples when a field uses light text on a dark background.
 - Fixed chosen options being hard to read, or losing their width sample, in the Buttons, Button group and Chips presentations.
 - Fixed Dropdown icons not following the field’s text colour.
