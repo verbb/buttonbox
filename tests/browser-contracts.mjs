@@ -567,6 +567,17 @@ for (const engine of engines.split(',')) {
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => document.querySelector('#dropdown pk-select').matches(':focus-within'));
     });
+    await test('Action Links follow the Underline links preference', async (page) => {
+        await page.goto(new URL('action-styles.html', url).href);
+        await page.waitForFunction(() => document.querySelector('pk-button')?.shadowRoot?.querySelector('a[part~=base]'));
+        const underlined = () => page.locator('pk-button').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node.shadowRoot.querySelector('a[part~=base]')).textDecorationLine));
+        assert.deepEqual(new Set(await underlined()), new Set(['none']), 'Links are underlined without the preference');
+        await page.evaluate(() => document.body.classList.add('underline-links'));
+        const styles = await underlined();
+        assert.ok(styles.length > 1 && styles.every((line) => line === 'underline'), `The preference did not underline every style: ${styles}`);
+        const offsets = await page.locator('pk-button').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node.shadowRoot.querySelector('a[part~=base]')).textUnderlineOffset));
+        assert.deepEqual(new Set(offsets), new Set(['auto']), 'An underline can be cut off on small buttons');
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

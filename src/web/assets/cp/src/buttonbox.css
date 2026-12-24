@@ -609,6 +609,13 @@
     gap: 8px;
 }
 
+/* The link is in the button's shadow root, out of reach of Craft's own rule for its "Underline links" preference.
+   The Link style's underline offset would push the line out of view on small buttons. */
+body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=""])::part(base) {
+    text-decoration: underline;
+    text-underline-offset: auto;
+}
+
 .buttonbox-action-links__actions .btn {
     display: inline-flex;
     align-items: center;

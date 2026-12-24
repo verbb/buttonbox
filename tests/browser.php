@@ -137,4 +137,8 @@ foreach ([
 $view->setNamespace(null);
 // Field settings need Craft's real Garnish classes, but no Craft requests.
 file_put_contents('/app/web/settings.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box settings fixture</title><link rel="stylesheet" href="/dist/settings.css"></head><body><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = { t: (category, message) => message, sendActionRequest: async () => ({ data: { html: "", errors: [] } }), getActionUrl: () => "/" }; Craft.ButtonBoxSettingsReady = import("/dist/settings.js");</script>' . $settingsHtml . '</body></html>');
+// Every Action Links button style, for Craft's "Underline links" preference.
+$linksField = new ActionLinks(['actions' => array_map(fn(string $style) => ['label' => $style, 'url' => '/' . $style, 'style' => $style], \verbb\buttonbox\models\ActionLinksConfig::STYLES)]);
+$linksField->handle = $linksField->name = 'links';
+file_put_contents('/app/web/action-styles.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box action styles fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"></head><body>' . $linksField->getInputHtml(null, $entry) . '<script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 echo "Rendered browser fixture from Craft field templates.\n";
