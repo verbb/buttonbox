@@ -1,0 +1,15 @@
+{# The settings script builds what these settings submit. Until it has run, submit what's stored, so saving keeps it. #}
+{% macro inputs(name, value, off = '') %}
+    {%- if value is iterable -%}
+        {%- for key, item in value %}{{ _self.inputs("#{name}[#{key}]", item, off) }}{% endfor -%}
+    {%- else -%}
+        {{- hiddenInput(name, value is same as(false) ? off : value) -}}
+    {%- endif -%}
+{% endmacro %}
+
+{# Goes last, after the switches' own fallbacks. The settings script replaces these with its own copies. #}
+{% macro controls(settings) %}
+    <div hidden data-bb-kit-values>
+        {%- for name, value in settings %}{{ _self.inputs(name, value, '0') }}{% endfor -%}
+    </div>
+{% endmacro %}

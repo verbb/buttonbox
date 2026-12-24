@@ -1,4 +1,5 @@
 {% import '_includes/forms' as forms %}
+{% import 'buttonbox/_field/stored-settings' as stored %}
 {% set config = { presets: presets, multi: false, position: true, rows: rows } %}
 <div id="{{ settingsId }}" class="buttonbox-position-settings" data-config="{{ config | json_encode | e('html_attr') }}">
     {% if not (presetEditor ?? false) %}
@@ -35,7 +36,7 @@
         <div class="instructions"><p>{{ 'Define labels and stored values, then choose a default for new elements. Disabled positions keep their place in the layout.' | t('buttonbox') }}</p></div>
         {{ forms.errorList(field.getErrors('options')) }}
         {{ hiddenInput('options', '', { 'data-bb-options-name': true }) }}
-        <div data-bb-option-values></div>
+        <div data-bb-option-values>{{ stored.inputs('options', rows) }}</div>
         <pk-editable-table data-bb-table aria-label="{{ 'Positions' | t('buttonbox') }}" add-row-label="{{ 'Add a position' | t('buttonbox') }}"></pk-editable-table>
         <template data-bb-row-template>
             <div class="buttonbox-option-details" data-bb-details-content>
@@ -51,4 +52,5 @@
         <div class="buttonbox-visual-settings__preview" data-bb-preview></div>
         <p class="light" role="status" aria-live="polite" data-bb-status></p>
     </section>
+    {{ stored.controls({appearance: field.appearance, showTooltips: field.showTooltips} | merge(presetEditor ? {} : {showClearButton: field.showClearButton})) }}
 </div>

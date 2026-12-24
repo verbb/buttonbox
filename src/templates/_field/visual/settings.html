@@ -1,4 +1,5 @@
 {% import '_includes/forms' as forms %}
+{% import 'buttonbox/_field/stored-settings' as stored %}
 {% set config = { presets: presets, sets: sets, multi: multi, rows: rows, editableSetUids: editableSetUids, canManageSets: canManageSets } %}
 <div id="{{ settingsId }}" class="buttonbox-visual-settings" data-config="{{ config | json_encode | e('html_attr') }}">
     {% if includeSource %}
@@ -69,7 +70,7 @@
         <div class="instructions"><p>{{ 'Define the choices authors can select, their stored values, and any defaults.' | t('buttonbox') }}</p></div>
         {{ forms.errorList(field.getErrors('options')) }}
         {{ hiddenInput('options', '', { 'data-bb-options-name': true }) }}
-        <div data-bb-option-values></div>
+        <div data-bb-option-values>{{ stored.inputs('options', field.options) }}</div>
         <pk-editable-table data-bb-table aria-label="{{ 'Options' | t('buttonbox') }}" add-row-label="{{ 'Add an option' | t('buttonbox') }}"></pk-editable-table>
         <template data-bb-row-template>{% include 'buttonbox/_field/visual/option-row' with { row: {}, key: '__ROW__', editorId: settingsId } %}</template>
     </div>
@@ -80,4 +81,7 @@
         <div class="buttonbox-visual-settings__preview" data-bb-preview></div>
         <p class="light" role="status" aria-live="polite" data-bb-status></p>
     </section>
+    {{ stored.controls({
+        appearance: {showLabels: true, labelTooltips: false} | merge(field.appearance), imageSize: field.imageSize, imageFit: field.imageFit,
+    } | merge(not multi and includeSource ? {showClearButton: field.showClearButton} : {})) }}
 </div>

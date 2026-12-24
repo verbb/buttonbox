@@ -2,6 +2,7 @@
 
 use craft\elements\Entry;
 use verbb\buttonbox\ButtonBox;
+use verbb\buttonbox\fields\ActionLinks;
 use verbb\buttonbox\fields\Colours;
 use verbb\buttonbox\fields\data\MultiVisualOptionData;
 use verbb\buttonbox\fields\Position;
@@ -220,6 +221,64 @@ $suite->test('Option set fields require a chosen set', function() use ($suite) {
         $suite->check((new $class(['optionSource' => 'local', 'projectSet' => null]))->validate(['projectSet']), $class . ' required a set for custom options.');
     }
 });
+$suite->test('Settings submitted before the settings script has run keep what is stored', function() use ($suite) {
+    // What a browser submits from the settings as they're first rendered.
+    $submitted = function(string $html): array {
+        $dom = new DOMDocument();
+        @$dom->loadHTML('<?xml encoding="UTF-8">' . preg_replace('/<template.*?<\/template>/s', '', $html));
+        $pairs = [];
+        foreach ((new DOMXPath($dom))->query('//input[@name and not(@disabled)] | //select[@name and not(@disabled)]') as $control) {
+            if (in_array($control->getAttribute('type'), ['radio', 'checkbox'], true) && !$control->hasAttribute('checked')) continue;
+            $value = $control->getAttribute('value');
+            if ($control->nodeName === 'select') {
+                foreach ($control->getElementsByTagName('option') as $option) if ($option->hasAttribute('selected')) $value = $option->getAttribute('value');
+            }
+            $pairs[] = urlencode($control->getAttribute('name')) . '=' . urlencode($value);
+        }
+        parse_str(implode('&', $pairs), $settings);
+
+        return $settings;
+    };
+    // Submitted numbers and switches come back as text.
+    $keeps = function(mixed $was, mixed $is) use (&$keeps): bool {
+        if (!is_array($was)) return is_bool($was) ? $was === (bool)$is : (string)$was === (string)$is;
+        foreach ($was as $key => $value) if (!$keeps($value, $is[$key] ?? null)) return false;
+        return true;
+    };
+    $visual = [
+        'presentation' => 'card', 'columns' => 4, 'imageSize' => 'small', 'imageFit' => 'contain',
+        'appearance' => ['size' => 'lg', 'textColor' => '#123456', 'radius' => 4, 'showLabels' => false, 'labelTooltips' => true],
+        'options' => [
+            ['label' => 'Tom & "Jerry"', 'value' => 'one', 'description' => '<b>First</b>', 'surface' => ['mode' => 'split', 'from' => '#1c1917', 'to' => '#f5f5f4', 'angle' => 30]],
+            ['label' => 'Zero', 'value' => '0', 'default' => true, 'color' => '#1e3a8a'],
+            ['label' => 'Closed', 'value' => 'closed', 'disabled' => true, 'explanation' => 'Until spring', 'imageUrl' => '/photo.jpg'],
+        ],
+    ];
+    foreach ([
+        new VisualChoice($visual + ['showClearButton' => true]),
+        new VisualMultiChoice($visual),
+        new VisualChoice(['options' => [['label' => 'Only', 'value' => 'only']]]),
+        new Position(['mode' => 'horizontal', 'showTooltips' => false, 'showClearButton' => true, 'appearance' => ['size' => 'sm', 'selectionColor' => '#147d35'], 'options' => [['label' => 'Left', 'value' => 'left', 'default' => true], ['label' => 'Right', 'value' => 'right', 'disabled' => true, 'explanation' => 'Later']]]),
+        new WidthChoice(['displayStyle' => 'samples', 'labelDisplay' => 'all', 'showTooltips' => false, 'showClearButton' => true, 'appearance' => ['fillColor' => '#ffeedd', 'borderWidth' => 2], 'options' => [['label' => 'Third', 'value' => 'third', 'percentage' => 33.3333], ['label' => 'Full', 'value' => 'full', 'percentage' => 100, 'default' => true]]]),
+        new Rating(['max' => 7, 'defaultValue' => 3, 'symbol' => 'heart', 'activeColor' => '#e11d48', 'inactiveColor' => '#fecdd3', 'showLabels' => true, 'showClearButton' => true]),
+        new ActionLinks(['size' => 'lg', 'alignment' => 'end', 'spacing' => 'compact', 'actions' => [['label' => 'Docs', 'url' => '/docs?a=1&b=2', 'style' => 'primary', 'icon' => 'star', 'newWindow' => true], ['label' => 'Site', 'url' => '{url}']]]),
+    ] as $field) {
+        $field->name = 'Stored';
+        $field->handle = 'stored';
+        $suite->check($field->validate(), json_encode($field->getErrors()));
+        $settings = $submitted($field->getSettingsHtml());
+        // The settings script reads any text except an empty one as on.
+        foreach (array_merge((array)($settings['options'] ?? []), (array)($settings['actions'] ?? [])) as $row) {
+            $suite->check(!is_array($row) || !in_array('0', array_intersect_key($row, ['default' => 1, 'disabled' => 1, 'newWindow' => 1]), true), $field::class . ' submits a switched-off option as on.');
+        }
+        $saved = new ($field::class)($settings + ['name' => 'Stored', 'handle' => 'stored']);
+        $suite->check($saved->validate(), json_encode($saved->getErrors()));
+        foreach ($field->getSettings() as $name => $value) {
+            $suite->check($keeps($value, $saved->getSettings()[$name]), $field::class . ' lost its ' . $name . '.');
+        }
+    }
+});
+
 $suite->test('Option editor rows leave the mode unset for colour-only options', function() use ($suite) {
     $field = new VisualChoice(['options' => [['label' => 'Slate', 'value' => 'slate', 'color' => '#64748b']]]);
     preg_match('/data-config="([^"]*)"/', $field->getOptionEditorHtml(), $match);

@@ -1,11 +1,12 @@
 {% import '_includes/forms' as forms %}
+{% import 'buttonbox/_field/stored-settings' as stored %}
 <div id="{{ settingsId }}" class="buttonbox-action-settings" data-config="{{ {rows: field.actionConfig.settingsActions} | json_encode | e('html_attr') }}">
     <div class="field">
         <div class="heading"><h3>{{ 'Actions' | t('buttonbox') }}</h3></div>
         <div class="instructions"><p>{{ 'Configure reusable control-panel links. Changes apply wherever this field is used. Enter a path such as /admin/my-page or /my-page, or a full URL. Paths use the current domain. URLs can include element reference tags, such as {url}.' | t('buttonbox') }}</p></div>
         {{ forms.errorList(field.getErrors('actions')) }}
         <input type="hidden" name="actions" value="" data-actions-name>
-        <div data-actions-values></div>
+        <div data-actions-values>{{ stored.inputs('actions', field.actions) }}</div>
         <pk-editable-table data-actions-table aria-label="{{ 'Actions' | t('buttonbox') }}" add-row-label="{{ 'Add an action' | t('buttonbox') }}"></pk-editable-table>
     </div>
     <template data-actions-row>
@@ -47,4 +48,5 @@
         </details>
     </div>
     <section class="buttonbox-preview-panel" aria-label="{{ 'Preview' | t('buttonbox') }}"><h3 class="buttonbox-preview-panel__label">{{ 'Preview' | t('buttonbox') }}</h3><div class="buttonbox-visual-settings__preview" data-actions-preview></div><p class="light" data-actions-status role="status"></p></section>
+    {{ stored.controls({size: field.size, alignment: field.alignment, spacing: field.spacing}) }}
 </div>

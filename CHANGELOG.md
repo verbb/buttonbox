@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Fixed field settings, option sets and Rating presets losing their options, actions or colours when saved before the settings script had loaded.
 - Fixed Action Links placements in Content Block fields being removed when the field was saved while Button Box was disabled. Updating rewrites affected fields in project config, so commit the resulting YAML changes.
 - Fixed fields showing the saved choice but holding an unsaved one after using the browser’s Back button, which could save the wrong value on global sets.
 - Fixed legacy fields saving translated option labels over the original ones.
