@@ -15,6 +15,7 @@
 - Fixed visual choice fields in the Tiles and Cards presentations showing two columns on narrow screens when set to one.
 - Fixed unreadable Dropdown menu options, unavailable choices and chosen Width samples when a field uses light text on a dark background.
 - Fixed chosen options being hard to read, or losing their width sample, in the Buttons, Button group and Chips presentations.
+- Fixed Dropdown icons not following the field’s text colour.
 - Fixed large typography samples spilling out of their buttons in the Buttons, Button group and Chips presentations.
 - Fixed Action Links images ignoring the field’s button size.
 - Fixed Action Links ignoring the “Underline links” accessibility preference.

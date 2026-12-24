@@ -783,6 +783,17 @@ for (const engine of engines.split(',')) {
             ? { id, label: 'rgb(30, 58, 138)', background, hiddenSamples: 0, samples: 2 }
             : { id, label: 'rgb(255, 255, 255)', background: 'rgb(96, 109, 123)', hiddenSamples: 0, samples: 2 }));
     });
+    await test('dropdown icons follow the text colour in the control and its menu', async (page) => {
+        await page.goto(new URL('icons.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        await page.waitForFunction(() => [...document.querySelectorAll('#icons pk-select')].every((select) => select.shadowRoot?.querySelector('.trigger-start svg')));
+        const icons = await page.locator('#icons pk-select').evaluateAll((selects) => selects.map((select) => [select.shadowRoot.querySelector('.trigger-start svg'), ...select.querySelectorAll('.buttonbox-dropdown__option svg')].map((svg) => {
+            const { fill } = getComputedStyle(svg.querySelector('path, rect'));
+            return { fill, matches: fill === getComputedStyle(svg).color };
+        })));
+        assert.deepEqual(icons.map((group) => group.map((icon) => icon.matches)), [[true, true, true], [true, true, true]], JSON.stringify(icons));
+        assert.equal(icons[1][0].fill, 'rgb(29, 78, 216)');
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');

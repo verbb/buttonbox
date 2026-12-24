@@ -180,6 +180,15 @@ foreach (['buttons', 'segmented', 'chip'] as $presentation) {
 }
 file_put_contents('/app/web/chosen.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box chosen fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:16px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="chosen" onsubmit="return false">' . $chosenHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 
+// Dropdown icons, which are copied into the closed control.
+$iconsHtml = '';
+$iconOptions = [['label' => 'Left', 'value' => 'left', 'icon' => 'align-left'], ['label' => 'Spacing', 'value' => 'spacing', 'icon' => 'buttonbox:spacing-none']];
+foreach (['iconsDefault' => [], 'iconsColour' => ['textColor' => '#1d4ed8']] as $handle => $appearance) {
+    $field = new VisualChoice(['handle' => $handle, 'name' => $handle, 'presentation' => 'dropdown', 'options' => $iconOptions, 'appearance' => $appearance]);
+    $iconsHtml .= '<fieldset id="' . $field->handle . '"><legend>' . $field->handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('left', $entry), $entry), 'fields[nested]') . '</fieldset>';
+}
+file_put_contents('/app/web/icons.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box icons fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>:root{--white:#fff;--gray-500:#606d7b;--text-color:#3f4d5a}body{font:14px/20px sans-serif;padding:20px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="icons" onsubmit="return false">' . $iconsHtml . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+
 $view = Craft::$app->getView();
 $view->setTemplateMode('cp');
 $settingsHtml = '';

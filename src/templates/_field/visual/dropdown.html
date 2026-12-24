@@ -29,7 +29,7 @@
                 {% if option.imageUrl %}
                     <img slot="start" src="{{ option.imageUrl }}" alt="{{ option.imageAlt }}" style="display:block;width:22px;height:22px;object-fit:contain;border-radius:3px">
                 {% elseif option.iconSvg %}
-                    <span slot="start" aria-hidden="true" style="display:flex;width:18px;height:18px">{{ option.iconSvg | raw }}</span>
+                    <span slot="start" aria-hidden="true" style="display:flex;width:18px;height:18px;fill:currentColor">{{ option.iconSvg | raw }}</span>
                 {% elseif (option.surface.mode ?? '') == 'width' %}
                     <span slot="start" aria-hidden="true" style="display:flex;align-items:stretch;width:24px;height:16px;border:1px solid currentColor;{{ option.surfaceStyle }}"><span style="display:block;width:var(--buttonbox-visual-width);background:currentColor"></span></span>
                 {% elseif (option.surface.mode ?? '') == 'ratio' %}
