@@ -55,10 +55,12 @@
             tabindex: optionDisabled and option.disabled and tooltipId and not static ? 0 : false,
             aria: { disabled: optionDisabled and option.disabled ? 'true' : false, label: option.disabled ? option.label : false },
         }) }}>
+            {# The page draws the saved choice, so browsers mustn't restore an unsaved one after Back. #}
             <input {{ attr({
                 id: inputId ~ loop.index,
                 class: 'buttonbox-visual__input',
                 type: multi ? 'checkbox' : 'radio',
+                autocomplete: 'off',
                 name: multi ? name ~ '[]' : name,
                 value: option.value,
                 checked: selected,

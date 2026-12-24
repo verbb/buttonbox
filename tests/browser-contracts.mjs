@@ -227,6 +227,36 @@ for (const engine of engines.split(',')) {
             assert.equal(await field(id).evaluate((element) => element.scrollWidth <= element.clientWidth), true, `${id} scrolls when it fits`);
         }
     });
+    await test('fields show what they hold after the Back button', async (page) => {
+        const leaveAndReturn = async () => {
+            await page.goto(new URL('rtl.html', url).href);
+            await page.goBack();
+        };
+        await page.locator('#choice .buttonbox-visual__option').nth(1).click();
+        await page.locator('#multi .buttonbox-visual__option').nth(1).click();
+        await page.locator('#width').getByRole('radio', { name: '25%', exact: true }).check({ force: true });
+        await page.locator('#position .buttonbox-position__option').first().click();
+        await page.locator('#rating .buttonbox-rating__option').nth(3).click();
+        await leaveAndReturn();
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        for (const id of ['choice', 'multi', 'width', 'position', 'rating']) {
+            const { held, drawn } = await page.locator(`#${id}`).evaluate((element) => {
+                const names = (selector) => [...element.querySelectorAll(selector)].map((input) => input.value);
+                return { held: names('input:checked'), drawn: names('.is-selected input') };
+            });
+            // A rating also draws every symbol below the one it holds.
+            assert.deepEqual(id === 'rating' ? drawn.slice(-1) : drawn, held, `${id} draws a different choice from the one it holds`);
+        }
+        await page.goto(new URL('legacy-back.html', url).href);
+        await page.evaluate(() => {
+            document.querySelectorAll('#legacyButtons input')[1].click();
+            document.querySelector('#legacyColours select').selectedIndex = 1;
+        });
+        await leaveAndReturn();
+        const legacy = await page.evaluate(() => ({ buttons: [document.querySelector('#legacyButtons input:checked').value, document.querySelector('#legacyButtons .active input').value], colours: [document.querySelector('#legacyColours select').selectedOptions[0].textContent.trim(), document.querySelector('#legacyColours .menubtn').textContent.trim()] }));
+        assert.equal(legacy.buttons[1], legacy.buttons[0], 'Legacy Buttons draw a different choice from the one they hold');
+        assert.equal(legacy.colours[1], legacy.colours[0], 'Legacy Colours draws a different choice from the one it holds');
+    });
     await test('optional single choices clear, and hover previews follow the pointer', async (page) => {
         const value = (name) => page.evaluate((key) => [...new FormData(document.querySelector('#fixture'))].filter(([field]) => field === key).map(([, entry]) => entry), name);
         const clear = (id) => page.locator(`#${id}`).getByRole('button', { name: 'Clear selection', exact: true });

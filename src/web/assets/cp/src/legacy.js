@@ -1,6 +1,11 @@
 // Released field controls retain their original DOM and behaviour.
 (function($) {
 
+// WebKit ignores autocomplete="off" on a select, so undo any unsaved choice it restores after Back.
+if (!Craft.ButtonBoxFancyOptions) {
+    $('.buttonbox-colours option, .buttonbox-textsize option').each((index, option) => { option.selected = option.defaultSelected; });
+}
+
 Craft.ButtonBoxButtons = Garnish.Base.extend({
     id: null,
     $elem: null,

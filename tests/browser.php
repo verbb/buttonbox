@@ -3,6 +3,7 @@
 use craft\elements\Entry;
 use verbb\buttonbox\fields\ActionLinks;
 use verbb\buttonbox\fields\Buttons;
+use verbb\buttonbox\fields\Colours;
 use verbb\buttonbox\fields\Position;
 use verbb\buttonbox\fields\Rating;
 use verbb\buttonbox\fields\Stars;
@@ -84,6 +85,15 @@ foreach (['wideGrid' => ['columns' => 12], 'wideRow' => ['mode' => 'horizontal',
     $wideHtml .= '<fieldset id="' . $handle . '"><legend>' . $handle . '</legend>' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('option1', $entry), $entry), 'fields[nested]') . '</fieldset>';
 }
 file_put_contents('/app/web/wide.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Button Box wide Position fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:20px}fieldset{min-width:0}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="wide" onsubmit="return false">' . $wideHtml . '</form></body></html>');
+
+// Legacy fields that draw their own selection.
+$legacyHtml = '';
+$legacyOptions = fn(array $extra) => [['label' => 'Red', 'value' => 'red', 'default' => false] + $extra, ['label' => 'Blue', 'value' => 'blue', 'default' => false] + $extra];
+foreach (['legacyButtons' => new Buttons(['options' => $legacyOptions(['showLabel' => true, 'imageUrl' => '', 'imageAlign' => 'left'])]), 'legacyColours' => new Colours(['options' => $legacyOptions(['cssColour' => '#ff0000'])])] as $handle => $field) {
+    $field->handle = $field->name = $handle;
+    $legacyHtml .= '<fieldset id="' . $handle . '">' . $field->getInputHtml($field->normalizeValue('red', $entry), $entry) . '</fieldset>';
+}
+file_put_contents('/app/web/legacy-back.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box legacy fixture</title></head><body><form id="legacy">' . $legacyHtml . '</form><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = {};</script><script src="/dist/legacy.js"></script></body></html>');
 
 // Optional Positions and a Width without a clear button, storing disabled and removed values, a Rating above its maximum and visual choices storing a disabled option.
 $unavailableHtml = '';

@@ -3,7 +3,7 @@
 {%- set hasOptgroups = false -%}
 
 <div id="{{ name }}" class="buttonbox-textsize">
-    <select{%- if name is defined %} name="{{ name }}"{% endif %}>
+    <select{%- if name is defined %} name="{{ name }}"{% endif %} autocomplete="off">
         {% for key, option in options %}
             {% set optionLabel = (option.label is defined ? option.label : option) %}
             {% set optionValue = (option.value is defined ? option.value : key) %}
