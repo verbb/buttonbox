@@ -8,6 +8,7 @@ use Craft;
 use craft\base\ElementInterface;
 use craft\base\Field;
 
+use yii\db\ExpressionInterface;
 use yii\db\Schema;
 
 class Stars extends Field
@@ -28,6 +29,21 @@ class Stars extends Field
     public static function dbType(): string
     {
         return Schema::TYPE_INTEGER;
+    }
+
+    public static function queryCondition(array $instances, mixed $value, array &$params): array|string|ExpressionInterface|false|null
+    {
+        $condition = parent::queryCondition($instances, $value, $params);
+
+        // Craft's `:empty:` condition includes a blank string, which PostgreSQL can't compare with an integer.
+        // MySQL compares it as 0, which the input stores for cleared stars, so use that value on both.
+        if (is_array($condition)) {
+            array_walk_recursive($condition, function(mixed &$item) {
+                $item = $item === '' ? 0 : $item;
+            });
+        }
+
+        return $condition;
     }
 
 

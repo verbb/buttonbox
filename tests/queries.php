@@ -3,6 +3,7 @@
 use craft\elements\Entry;
 use verbb\buttonbox\fields\Position;
 use verbb\buttonbox\fields\Rating;
+use verbb\buttonbox\fields\Stars;
 use verbb\buttonbox\fields\VisualChoice;
 use verbb\buttonbox\fields\VisualMultiChoice;
 use verbb\buttonbox\fields\WidthChoice as Width;
@@ -73,6 +74,23 @@ $suite->test('Rating queries compare and sort numerically, including null', func
     $query = fn() => Entry::find()->sectionId($section->id)->status(null)->{$field->handle}(':notempty:');
     $suite->same([$ids[2], $ids[0], $ids[1]], $query()->orderBy([$field->handle => SORT_ASC])->ids());
     $suite->same([$ids[1], $ids[0], $ids[2]], $query()->orderBy([$field->handle => SORT_DESC])->ids());
+});
+
+$suite->test('Legacy stars queries treat cleared and missing values as empty', function() use ($suite) {
+    $field = ButtonBoxFixtures::field(Stars::class, ['totalStars' => 5]);
+    $section = ButtonBoxFixtures::section([$field]);
+    $ids = [];
+    foreach ([2, 5, 0, null] as $value) {
+        $entry = ButtonBoxFixtures::entry($section, [$field->handle => $value]);
+        ButtonBoxFixtures::save($entry);
+        $ids[] = $entry->id;
+    }
+    $find = fn($value) => Entry::find()->sectionId($section->id)->status(null)->{$field->handle}($value)->orderBy('id asc')->ids();
+    $suite->same([$ids[2], $ids[3]], $find(':empty:'));
+    $suite->same([$ids[0], $ids[1]], $find(':notempty:'));
+    $suite->same([$ids[1]], $find('>= 3'));
+    $suite->same([$ids[1], $ids[2], $ids[3]], $find(['or', ':empty:', 5]));
+    $suite->same([$ids[2]], $find(0));
 });
 
 $suite->finish();

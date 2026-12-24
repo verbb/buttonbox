@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Fixed querying legacy Stars fields by `:empty:` or `:notempty:` failing on PostgreSQL.
 - Fixed the Spacing preset’s icons missing from element cards and index columns.
 - Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
 
