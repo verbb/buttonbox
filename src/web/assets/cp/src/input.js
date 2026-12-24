@@ -149,7 +149,7 @@ $(document).on('change.buttonboxVisual', '.buttonbox-visual__input', function(ev
 });
 
 // The visible label anchors the tooltip; keyboard focus stays on its native input.
-$(document).on('focusin.buttonboxVisualTooltip focusout.buttonboxVisualTooltip', '.buttonbox-visual__input[data-bb-tooltip], .buttonbox-width-field__input[data-bb-tooltip]', function(event) {
+$(document).on('focusin.buttonboxVisualTooltip focusout.buttonboxVisualTooltip', '.buttonbox-visual__input[data-bb-tooltip], .buttonbox-width-field__input[data-bb-tooltip], .buttonbox-position__input[data-bb-tooltip]', function(event) {
     const tooltip = document.getElementById(event.currentTarget.closest('label').id + '-tooltip');
     if (event.type === 'focusin') tooltip?.show();
     else tooltip?.hide();

@@ -101,6 +101,10 @@ foreach (['xxs', 'default', 'xl'] as $size) {
 }
 file_put_contents('/app/web/pixel.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><path d="M0 0h96v96H0z"/></svg>');
 file_put_contents('/app/web/actions.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box actions fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"></head><body>' . $actionsHtml . '<script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
+// A Position with its default tooltips and one disabled position.
+$field = new Position(['allowedPositions' => ['top-left', 'top-right', 'center-left', 'center', 'center-right', 'bottom-left', 'bottom-center', 'bottom-right']]);
+$field->handle = $field->name = 'tooltips';
+file_put_contents('/app/web/tooltips.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box tooltips fixture</title><link rel="stylesheet" href="/dist/buttonbox.css"><style>body{font:16px sans-serif;padding:80px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}</style></head><body><form id="tooltips" onsubmit="return false">' . Craft::$app->getView()->namespaceInputs($field->getInputHtml($field->normalizeValue('top-left', $entry), $entry), 'fields[nested]') . '</form><script src="/jquery.js"></script><script>window.Craft = {};</script><script src="/dist/buttonbox.js"></script></body></html>');
 file_put_contents('/app/web/submitted.html', '<!doctype html><title>Submitted</title><p>Submitted</p>');
 
 $view = Craft::$app->getView();

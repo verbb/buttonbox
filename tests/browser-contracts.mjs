@@ -405,6 +405,24 @@ for (const engine of engines.split(',')) {
         assert.deepEqual(await value('onlyRetired'), [], 'onlyRetired did not clear');
         assert.ok(await page.evaluate(() => document.querySelector('#onlyRetired').contains(document.activeElement)), 'Clearing the only choice lost keyboard focus');
     });
+    await test('Position tooltips follow keyboard focus', async (page) => {
+        await page.goto(new URL('tooltips.html', url).href);
+        await page.evaluate(() => window.Craft.ButtonBoxReady);
+        await page.waitForFunction(() => customElements.get('pk-tooltip'));
+        const open = () => page.locator('pk-tooltip').evaluateAll((nodes) => nodes.filter((node) => node.open).map((node) => node.content));
+        const expectOpen = (labels, message) => page.waitForFunction((expected) => JSON.stringify([...document.querySelectorAll('pk-tooltip')].filter((node) => node.open).map((node) => node.content)) === expected, JSON.stringify(labels)).catch(async () => assert.deepEqual(await open(), labels, message));
+        await page.locator('.buttonbox-position__input').first().focus();
+        await expectOpen(['Top left'], 'Focusing a position did not show its label');
+        // The disabled top centre position is skipped.
+        await page.keyboard.press('ArrowRight');
+        await expectOpen(['Top right'], 'The tooltip did not follow the arrow keys');
+        await page.keyboard.press('Escape');
+        await expectOpen([], 'Escape did not close the tooltip');
+        await page.keyboard.press('ArrowDown');
+        await expectOpen(['Center right'], 'The tooltip did not come back on the next position');
+        await page.locator('.buttonbox-position__input:checked').blur();
+        await expectOpen([], 'Leaving the field left its tooltip open');
+    });
     await test('focus rings resolve without a customised Craft token', async (page) => {
         // Craft defines --focus-ring-color only when customised; the ring must still resolve to a colour.
         await page.locator('#position').getByRole('radio', { name: 'Center', exact: true }).focus();

@@ -11,6 +11,7 @@
 - Fixed collapsed Matrix blocks showing encoded values instead of option labels.
 - Fixed the Spacing preset’s icons missing from element cards and index columns.
 - Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
+- Fixed Position fields not showing their tooltips on keyboard focus.
 
 ## 5.1.4 - 2026-12-19
 
