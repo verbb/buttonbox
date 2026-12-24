@@ -221,6 +221,39 @@ $suite->test('Option set fields require a chosen set', function() use ($suite) {
         $suite->check((new $class(['optionSource' => 'local', 'projectSet' => null]))->validate(['projectSet']), $class . ' required a set for custom options.');
     }
 });
+$suite->test('Inputs are described by the field\'s error, instructions, tip and warning', function() use ($suite) {
+    $options = [['label' => 'One', 'value' => 'one', 'description' => 'First'], ['label' => 'Two', 'value' => 'two']];
+    foreach ([
+        new VisualChoice(['presentation' => 'card', 'options' => $options]),
+        new VisualMultiChoice(['presentation' => 'card', 'options' => $options]),
+        new VisualChoice(['presentation' => 'dropdown', 'options' => $options]),
+        new Position(),
+        new WidthChoice(),
+        new Rating(),
+    ] as $field) {
+        $field->handle = 'described';
+        $described = function(?string $describedBy) use ($field): array {
+            $field->describedBy = $describedBy;
+            $dom = new DOMDocument();
+            @$dom->loadHTML('<?xml encoding="UTF-8">' . $field->getInputHtml($field->normalizeValue(null, null), null));
+            $ids = [];
+            // The dropdown's own button is out of reach of ids on the page, so the group around it carries them.
+            foreach ((new DOMXPath($dom))->query('//input[@type="radio" or @type="checkbox"] | //buttonbox-dropdown[not(@aria-describedby) or (@role="group" and @aria-label)]') as $control) {
+                $ids[] = array_filter(explode(' ', $control->getAttribute('aria-describedby')));
+            }
+            if ($ids === []) throw new RuntimeException($field::class . ' has no controls to describe.');
+
+            return $ids;
+        };
+        foreach ($described('field-errors field-instructions') as $ids) {
+            $suite->same(['field-errors', 'field-instructions'], array_slice($ids, 0, 2), $field::class);
+        }
+        foreach ($described(null) as $ids) {
+            $suite->check(!array_filter($ids, fn($id) => str_starts_with($id, 'field-')) && count($ids) <= 1, $field::class . ' describes its inputs with nothing to say.');
+        }
+    }
+});
+
 $suite->test('Settings submitted before the settings script has run keep what is stored', function() use ($suite) {
     // What a browser submits from the settings as they're first rendered.
     $submitted = function(string $html): array {

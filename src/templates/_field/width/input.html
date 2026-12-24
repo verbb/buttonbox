@@ -14,7 +14,7 @@
                 {% set content = option.label ~ (option.disabled and option.explanation | trim is not empty ? ' — ' ~ option.explanation : '') %}
                 {% if showTooltips %}{% set tooltips = tooltips | merge([{id: id, content: content}]) %}{% endif %}
                 <label id="{{ id }}" class="buttonbox-width-field__option{% if selected %} is-selected{% endif %}{% if option.disabled %} is-disabled{% endif %}" style="--width-span:{{ option.span }}%;--width-percentage:{{ option.percentage }}%"{% if option.disabled %} aria-disabled="true" aria-label="{{ content }}"{% if not static %} tabindex="0"{% endif %}{% endif %}>
-                    <input id="{{ inputId ~ loop.index }}" autocomplete="off" class="buttonbox-width-field__input" type="radio" name="{{ name }}" value="{{ option.value }}" aria-label="{{ option.label }}"{% if selected %} checked{% endif %}{% if static or option.disabled %} disabled{% endif %}{% if showTooltips %} data-bb-tooltip{% endif %}>
+                    <input id="{{ inputId ~ loop.index }}" autocomplete="off" class="buttonbox-width-field__input" type="radio" name="{{ name }}" value="{{ option.value }}" aria-label="{{ option.label }}"{% if describedBy ?? false %} aria-describedby="{{ describedBy }}"{% endif %}{% if selected %} checked{% endif %}{% if static or option.disabled %} disabled{% endif %}{% if showTooltips %} data-bb-tooltip{% endif %}>
                     <span class="buttonbox-width-field__sample" aria-hidden="true"><span class="buttonbox-width-field__fill"></span></span>
                     {% if labelDisplay == 'all' %}<span class="buttonbox-width-field__label" aria-hidden="true">{{ option.label }}</span>{% endif %}
                 </label>

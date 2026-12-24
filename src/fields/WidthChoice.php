@@ -358,7 +358,7 @@ class WidthChoice extends BaseChoiceField implements InlineEditableFieldInterfac
         Craft::$app->getView()->registerAssetBundle(ButtonBoxAsset::class);
 
         return Craft::$app->getView()->renderTemplate('buttonbox/_field/width/input', [
-            'name' => $this->handle, 'value' => $this->encodeValue($value->value), 'rawValue' => $value->value,
+            'name' => $this->handle, 'describedBy' => $this->describedBy, 'value' => $this->encodeValue($value->value), 'rawValue' => $value->value,
             'options' => $options, 'selectedLabel' => $selectedLabel, 'invalid' => $invalid,
             'displayStyle' => $this->displayStyle, 'labelDisplay' => $this->labelDisplay,
             'showTooltips' => $this->showTooltips, 'appearanceStyle' => $this->getAppearanceStyle(), 'static' => $static,

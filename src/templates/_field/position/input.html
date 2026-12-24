@@ -12,7 +12,7 @@
             {% set tooltipContent = option.label ~ (option.disabled and option.explanation | trim is not empty ? ' — ' ~ option.explanation : '') %}
             {% if showTooltips %}{% set tooltips = tooltips | merge([{id: tooltipId, content: tooltipContent}]) %}{% endif %}
             <label class="buttonbox-position__option{% if option.value == value %} is-selected{% endif %}{% if option.disabled %} is-disabled{% endif %}" id="{{ tooltipId }}" for="{{ tooltipId }}-input"{% if option.disabled %} aria-disabled="true" aria-label="{{ tooltipContent }}"{% if not static %} tabindex="0"{% endif %}{% endif %}>
-                <input id="{{ tooltipId }}-input" autocomplete="off" class="buttonbox-position__input" type="radio" name="{{ name }}" value="{{ option.value }}"{% if option.value == value and (static or clearable or not option.disabled) %} checked{% endif %}{% if static or option.disabled %} disabled{% endif %}{% if showTooltips %} data-bb-tooltip{% endif %}>
+                <input id="{{ tooltipId }}-input" autocomplete="off" class="buttonbox-position__input" type="radio" name="{{ name }}" value="{{ option.value }}"{% if describedBy ?? false %} aria-describedby="{{ describedBy }}"{% endif %}{% if option.value == value and (static or clearable or not option.disabled) %} checked{% endif %}{% if static or option.disabled %} disabled{% endif %}{% if showTooltips %} data-bb-tooltip{% endif %}>
                 <span class="buttonbox-position__dot"><span class="visually-hidden">{{ option.label }}</span></span>
             </label>
         {% endfor %}

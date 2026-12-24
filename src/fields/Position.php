@@ -375,6 +375,7 @@ class Position extends BaseChoiceField implements InlineEditableFieldInterface, 
         return Craft::$app->getView()->renderTemplate('buttonbox/_field/position/input', [
             'name' => $this->handle,
             'value' => $this->encodeValue($value->value),
+            'describedBy' => $this->describedBy,
             'invalid' => !$value->valid && $value->value !== null,
             'rawValue' => $value->value,
             'options' => $options,

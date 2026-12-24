@@ -13,7 +13,7 @@
 {% endfor %}
 {% set selectedMetadata = metadata[value ?? ''] ?? null %}
 {% set warningId = 'buttonbox-dropdown-warning-' ~ random() %}
-<buttonbox-dropdown class="buttonbox-dropdown" style="{{ field.appearanceStyle }};{{ selectedMetadata.size ?? false ? '--buttonbox-dropdown-font:' ~ selectedMetadata.size ~ 'px' : '' }}" data-options="{{ metadata | json_encode | e('html_attr') }}" data-label="{{ label }}" data-placeholder="{{ 'Select an option' | t('buttonbox') }}">
+<buttonbox-dropdown class="buttonbox-dropdown"{% if field.describedBy %} role="group" aria-label="{{ label }}" aria-describedby="{{ field.describedBy }}"{% endif %} style="{{ field.appearanceStyle }};{{ selectedMetadata.size ?? false ? '--buttonbox-dropdown-font:' ~ selectedMetadata.size ~ 'px' : '' }}" data-options="{{ metadata | json_encode | e('html_attr') }}" data-label="{{ label }}" data-placeholder="{{ 'Select an option' | t('buttonbox') }}">
     {# A native input owns submission and Craft's change tracking; the Select remains nameless. #}
     {{ hiddenInput(name, value ?? '', { disabled: static, 'data-dropdown-value': true }) }}
     {# Craft reads `.label` text to preview a collapsed Matrix block. #}

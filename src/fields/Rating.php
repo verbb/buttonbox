@@ -264,6 +264,7 @@ class Rating extends Field implements
 
         return Craft::$app->getView()->renderTemplate('buttonbox/_field/rating/input', [
             'name' => $this->handle,
+            'describedBy' => $this->describedBy,
             'value' => $value,
             'max' => $this->max,
             // A stored rating outside the range, such as one saved before the maximum was lowered.

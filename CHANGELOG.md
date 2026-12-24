@@ -36,6 +36,7 @@
 - Fixed collapsed Matrix blocks showing encoded values instead of option labels.
 - Fixed the Spacing preset’s icons missing from element cards and index columns.
 - Fixed Visual Multi-Choice colour swatches being cut off on element cards.
+- Fixed field errors, instructions, tips and warnings not being linked to the inputs for screen readers.
 - Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
 - Fixed Position fields not showing their tooltips on keyboard focus.
 - Fixed legacy Stars, Buttons and Width fields scrolling the page sideways in right-to-left control panel languages.
