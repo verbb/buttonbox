@@ -337,6 +337,12 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
 
         // Core only draws a swatch from a plain colour, which visual options keep in their surface.
         if (!array_filter(array_column($options, 1))) {
+            if ($value instanceof VisualOptionData && str_starts_with((string)$value->icon, 'buttonbox:')) {
+                // Core doesn't know the bundled icon names, so give it the SVG instead.
+                $value = clone $value;
+                $value->icon = ButtonBox::$plugin->getGallery()->resolveIconSvg($value->icon);
+            }
+
             return parent::getPreviewHtml($value, $element);
         }
 

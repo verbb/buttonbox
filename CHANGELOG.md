@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed the Spacing preset’s icons missing from element cards and index columns.
+
 ## 5.1.4 - 2026-12-19
 
 ### Fixed

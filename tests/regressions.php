@@ -1,6 +1,7 @@
 <?php
 
 use craft\elements\Entry;
+use verbb\buttonbox\ButtonBox;
 use verbb\buttonbox\fields\Colours;
 use verbb\buttonbox\fields\data\MultiVisualOptionData;
 use verbb\buttonbox\fields\Position;
@@ -148,6 +149,17 @@ $suite->test('Element previews draw colour swatches', function() use ($suite, $e
     $suite->check(str_contains($legacy->getPreviewHtml($legacy->normalizeValue('red', $existing), $existing), 'background-color: #ff0000'), 'Legacy colour swatch missing from preview.');
     $suite->check(!str_contains($legacy->getPreviewHtml($legacy->normalizeValue('bad', $existing), $existing), 'color-preview'), 'Legacy preview drew an invalid colour.');
 });
+$suite->test('Element previews draw the bundled spacing icons', function() use ($suite, $existing) {
+    $icons = ['align-left', ...array_column(ButtonBox::$plugin->getGallery()->getPresetIcons(), 'value')];
+    $field = new VisualChoice(['options' => array_map(fn($icon) => ['label' => $icon, 'value' => $icon, 'icon' => $icon], $icons)]);
+
+    foreach ($icons as $icon) {
+        $value = $field->normalizeValue($icon, $existing);
+        $suite->check(str_contains($field->getPreviewHtml($value, $existing), '<svg'), "Preview lost its icon for $icon.");
+        $suite->same($icon, $value->icon, 'Previewing changed the option’s icon.');
+    }
+});
+
 $suite->test('Swatch previews show a label of 0', function() use ($suite, $existing) {
     $options = [
         ['label' => '0', 'value' => 'none', 'visualType' => 'solid', 'surfaceValue' => '#ffffff'],
