@@ -17,26 +17,11 @@ abstract class BaseChoiceField extends BaseOptionsField
 
     public function serializeValue(mixed $value, ?ElementInterface $element): mixed
     {
-        if ($value instanceof MultiVisualOptionData) {
-            $selected = [];
-
-            // Persist configured choices in option order, then retain removed identities.
-            foreach ($value->getOptions() as $option) {
-                if ($value->contains($option->value)) {
-                    $selected[] = $option->value;
-                }
-            }
-
-            foreach ($value as $option) {
-                if ($option->value !== null && !in_array($option->value, $selected, true)) {
-                    $selected[] = $option->value;
-                }
-            }
-
-            return $selected ?: null;
+        if ($value instanceof MultiVisualOptionData || $value instanceof OptionData) {
+            return $value->serialize();
         }
 
-        return $value instanceof OptionData ? $value->value : parent::serializeValue($value, $element);
+        return parent::serializeValue($value, $element);
     }
 
     public function getInputSchema(): array

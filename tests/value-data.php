@@ -270,4 +270,15 @@ $suite->test('An option’s colour is still readable once saving moves it into t
     $suite->same(null, $saved->options[0]['color'] ?? null);
 });
 
+$suite->test('Another field type stores a multi-choice value as its selected values', function() use ($suite, $options, $existing) {
+    $multi = new VisualMultiChoice(['options' => $options]);
+    // Changing an entry’s type hands the value to the new type’s field with the same handle.
+    foreach ([new \craft\fields\Checkboxes(), new \craft\fields\MultiSelect(), new \craft\fields\Json()] as $other) {
+        $suite->same(['0', 'one', 'removed'], $other->serializeValue($multi->normalizeValue(['one', '0', 'removed'], $existing), $existing), $other::class);
+        $suite->same(null, $other->serializeValue($multi->normalizeValue([], $existing), $existing), $other::class);
+    }
+    $values = unserialize(serialize($multi->normalizeValue(['one'], $existing)));
+    $suite->same(['one'], $values->serialize(), 'PHP’s own serialization lost the selection.');
+});
+
 $suite->finish();
