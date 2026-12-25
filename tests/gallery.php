@@ -2,6 +2,7 @@
 
 use verbb\buttonbox\ButtonBox;
 use verbb\buttonbox\services\Gallery;
+use craft\helpers\Cp;
 use craft\helpers\FileHelper;
 
 $basePath = $argv[1] ?? null;
@@ -56,8 +57,13 @@ try {
         check($gallery->resolvePath('icon', Gallery::ICON_PREFIX . $relative) === null, 'Invalid icon path accepted: ' . $relative);
     }
     check($gallery->resolveImageUrl(Gallery::IMAGE_PREFIX . 'missing.png') === '', 'Missing image did not resolve gracefully.');
+    check($gallery->resolveIconSvg($icons[0]['value']) === Cp::iconSvg($root . '/icons/example.svg'), 'A remembered icon differs from a fresh render.');
+    $preset = $gallery->getPresetIcons()[0];
+    $presetPath = ButtonBox::$plugin->getBasePath() . '/icons/' . substr($preset['value'], strlen('buttonbox:')) . '.svg';
+    check($gallery->resolveIconSvg($preset['value']) === Cp::iconSvg($presetPath) && $gallery->resolveIconSvg('buttonbox:missing') === null, 'Preset icons did not resolve.');
     $settings->iconsPath = '';
     check($gallery->getItems('icon') === [] && $gallery->resolvePath('icon', Gallery::ICON_PREFIX . 'example.svg') === null, 'Empty path did not disable the custom gallery.');
+    check($gallery->resolveIconSvg($icons[0]['value']) === null, 'A remembered icon outlived a change of gallery folder.');
     $settings->imagesPath = '@bbGalleryFixture/missing';
     check($gallery->getItems('image') === [], 'Missing folder did not produce an empty gallery.');
     check($gallery->resolveImageUrl($images[0]['value']) === '', 'A remembered image URL outlived a change of gallery folder.');

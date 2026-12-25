@@ -30,6 +30,7 @@ class Gallery extends Component
     // =========================================================================
 
     private array $_imageUrls = [];
+    private array $_iconSvgs = [];
 
 
     // Public Methods
@@ -116,16 +117,27 @@ class Gallery extends Component
         if (str_starts_with($value, 'buttonbox:')) {
             $name = substr($value, strlen('buttonbox:'));
 
-            return isset(self::PRESET_ICONS[$name]) ? Cp::iconSvg(dirname(__DIR__) . '/icons/' . $name . '.svg') : null;
+            if (!isset(self::PRESET_ICONS[$name])) {
+                return null;
+            }
+
+            return $this->_iconSvgs[$value] ??= Cp::iconSvg(dirname(__DIR__) . '/icons/' . $name . '.svg');
         }
 
         if (!str_starts_with($value, self::ICON_PREFIX)) {
             return Cp::iconSvg($value);
         }
 
+        // Craft checks and sanitises an SVG file each time it's rendered, and option lists render every icon for each input, so remember each one per gallery folder.
+        $key = $this->_root('icon') . "\0" . $value;
+
+        if (array_key_exists($key, $this->_iconSvgs)) {
+            return $this->_iconSvgs[$key];
+        }
+
         $path = $this->resolvePath('icon', $value);
 
-        return $path ? Cp::iconSvg($path) : null;
+        return $this->_iconSvgs[$key] = $path ? Cp::iconSvg($path) : null;
     }
 
     public function resolveImageUrl(string $value): string
