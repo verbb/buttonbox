@@ -45,8 +45,10 @@ $iconsPath = $settings->iconsPath;
 $settings->iconsPath = sys_get_temp_dir() . '/buttonbox-icons-' . StringHelper::randomString(8);
 craft\helpers\FileHelper::createDirectory($settings->iconsPath);
 foreach (['none' => 'none', '#111111' => 'currentColor'] as $fill => $expected) {
-    file_put_contents($settings->iconsPath . '/own.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="' . $fill . '" stroke="currentColor"><circle cx="12" cy="12" r="10"/></svg>');
-    $rendered = (new ActionLinksConfig(['actions' => [['label' => 'Link', 'url' => '/link', 'icon' => '@buttonboxIcons/own.svg']]]))->render($entry);
+    // The gallery remembers each icon it has read, so give each one its own file.
+    $icon = 'own-' . ltrim($fill, '#') . '.svg';
+    file_put_contents($settings->iconsPath . '/' . $icon, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="' . $fill . '" stroke="currentColor"><circle cx="12" cy="12" r="10"/></svg>');
+    $rendered = (new ActionLinksConfig(['actions' => [['label' => 'Link', 'url' => '/link', 'icon' => '@buttonboxIcons/' . $icon]]]))->render($entry);
     checkAction(str_contains($rendered, 'fill="' . $expected . '"') && substr_count($rendered, 'fill=') === 1, 'Icon with fill ' . $fill . ' was not drawn with ' . $expected . '.');
 }
 craft\helpers\FileHelper::removeDirectory($settings->iconsPath);
