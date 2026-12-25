@@ -51,6 +51,7 @@
 - Fixed legacy Buttons, Width and Stars fields not showing keyboard focus.
 - Fixed legacy Stars, Buttons and Width fields scrolling the page sideways in right-to-left control panel languages.
 - Fixed pressing Escape in the Edit option, Edit action and Browse presets dialogs, or in a table row’s actions menu, also closing field settings opened in a slideout.
+- Fixed the Option Sets settings page erroring in Dev Mode, and General Settings failing to save with no explanation, when `config/buttonbox.php` defines an option set without an `options` array.
 - Fixed the “Choose asset…” button not responding in Safari when the options table had been scrolled.
 - Fixed keyboard focus being lost after choosing an image asset for a visual option or action.
 - Fixed the custom angle box closing while an angle was being typed in an option’s settings.

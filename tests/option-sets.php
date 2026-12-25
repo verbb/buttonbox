@@ -172,6 +172,11 @@ try {
         $configuredField = new VisualChoice(['optionSource' => 'projectSet', 'projectSet' => 'buttonBoxConfigured']);
         check($configuredField->resolveOptions()[0]['value'] === 'config' && $configuredField->validate(['projectSet']), 'A config-file set did not resolve.');
         check(ButtonBox::$plugin->getOptions()->getProjectSet($uid)['label'] === $set->name, 'A project set did not resolve alongside config-file sets.');
+
+        // A config-file set without options can't be saved past, so its error must say where to fix it.
+        $broken = clone ButtonBox::$plugin->getSettings();
+        $broken->optionSets = ['buttonBoxBroken' => ['label' => 'Broken']];
+        check(!$broken->validate() && str_contains((string)$broken->getFirstError('optionSets'), 'config/buttonbox.php'), 'A config-file set without options was not reported.');
     } finally {
         ButtonBox::$plugin->getSettings()->optionSets = $configuredSets;
     }

@@ -41,7 +41,7 @@
         id: 'config-' ~ handle,
         title: set.label ?? handle,
         handle: handle | e,
-        options: set.options | length,
+        options: (set.options ?? []) | length,
         managed: '<code>config/buttonbox.php</code>',
         duplicate: not readOnly ? _self.duplicateLink(url('buttonbox/settings/option-sets/new', {duplicateHandle: handle}), set.label ?? handle) : '',
         _showDelete: false,

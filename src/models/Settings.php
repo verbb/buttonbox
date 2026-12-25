@@ -39,13 +39,13 @@ class Settings extends Model
     {
         foreach ($this->optionSets as $handle => $set) {
             if (!is_string($handle) || $handle === '' || !is_array($set)) {
-                $this->addError('optionSets', 'Option sets must be arrays keyed by a non-empty handle.');
+                $this->addError('optionSets', Craft::t('buttonbox', 'Option sets in `config/buttonbox.php` must be arrays keyed by a non-empty handle.'));
 
                 return;
             }
 
             if (!isset($set['options']) || !is_array($set['options'])) {
-                $this->addError('optionSets', "The option set “{$handle}” must define an options array.");
+                $this->addError('optionSets', Craft::t('buttonbox', 'The option set “{handle}” in `config/buttonbox.php` must define an options array.', ['handle' => $handle]));
 
                 return;
             }

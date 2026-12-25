@@ -23,5 +23,7 @@
             errors: settings.getErrors('imagesPath'), warning: macros.configWarning('imagesPath', 'buttonbox'),
         }) }}
         <p class="light">{{ 'Paths support aliases and environment variables. Leave a path empty to disable its custom gallery. Missing folders show no custom files.' | t('buttonbox') }}</p>
+        {# Option sets come from `config/buttonbox.php`, but a mistake there still stops these settings from saving. #}
+        {{ forms.errorList(settings.getErrors('optionSets')) }}
     </fieldset>
 {% endblock %}
