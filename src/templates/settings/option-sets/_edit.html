@@ -15,4 +15,5 @@
         {{ field.getOptionEditorHtml() | raw }}
     </fieldset>
 </div>
-{% if not optionSet.uid %}{% js %}new Craft.HandleGenerator('#{{ 'name' | namespaceInputId }}', '#{{ 'handle' | namespaceInputId }}');{% endjs %}{% endif %}
+{# Only generate a handle when there isn't one yet. A duplicate already has a unique handle, and the generator would replace it on save. #}
+{% if not optionSet.handle %}{% js %}new Craft.HandleGenerator('#{{ 'name' | namespaceInputId }}', '#{{ 'handle' | namespaceInputId }}');{% endjs %}{% endif %}
