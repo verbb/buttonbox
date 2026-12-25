@@ -1,6 +1,10 @@
 <?php
 
 use craft\elements\Entry;
+use craft\fields\data\ColorData;
+use craft\fields\data\MultiOptionsFieldData;
+use craft\fields\data\OptionData as CraftOptionData;
+use craft\fields\data\SingleOptionFieldData;
 use verbb\buttonbox\ButtonBox;
 use verbb\buttonbox\fields\ActionLinks;
 use verbb\buttonbox\fields\Colours;
@@ -60,6 +64,25 @@ $suite->test('Multi-choice retains Craft option order, deduplication and empty s
     $suite->same(['one', 'two', 'removed'], $field->serializeValue($field->normalizeValue(['two', 'one', 'one', 'removed', 'removed'], $existing), $existing));
     $suite->same(null, $field->serializeValue($field->normalizeValue([], $existing), $existing));
     $suite->same(1, count($field->normalizeValue(['one', 'one'], $existing)), 'Duplicate identities must not count as multiple selections.');
+});
+$suite->test('Choices read values carried over from Craft option and colour fields', function() use ($suite, $existing) {
+    // Craft passes the old field's value object to the new field when an entry changes type.
+    $options = [['label' => 'Red label', 'value' => 'red'], ['label' => 'Blue label', 'value' => 'blue'], ['label' => 'Hex', 'value' => '#ff0000']];
+    $field = new VisualChoice(['handle' => 'choice', 'options' => $options]);
+    foreach ([
+        'red' => new SingleOptionFieldData('Red label', 'red', true, true),
+        '#ff0000' => new ColorData('#ff0000'),
+    ] as $expected => $carried) {
+        $value = $field->normalizeValue($carried, $existing);
+        $suite->same($expected, $value->value, 'A carried ' . $carried::class . ' was not read as its value.');
+        $suite->check($value->valid, 'A carried ' . $carried::class . ' became an unavailable value.');
+    }
+    $blank = $field->normalizeValue(new SingleOptionFieldData(null, null, true, false), $existing);
+    $suite->check($blank->value === null, 'A carried blank option became a value.');
+    $multi = new VisualMultiChoice(['handle' => 'multi', 'options' => $options]);
+    $suite->same(['red'], $multi->serializeValue($multi->normalizeValue(new SingleOptionFieldData('Red label', 'red', true, true), $existing), $existing));
+    $carried = new MultiOptionsFieldData([new CraftOptionData('Red label', 'red', true), new CraftOptionData('Blue label', 'blue', true)]);
+    $suite->same(['red', 'blue'], $multi->serializeValue($multi->normalizeValue($carried, $existing), $existing));
 });
 $suite->test('Rating applies defaults only to missing fresh values', function() use ($suite, $existing) {
     $field = new Rating(['defaultValue' => 3]);

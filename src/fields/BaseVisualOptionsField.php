@@ -17,12 +17,15 @@ use verbb\buttonbox\web\assets\cp\SettingsAsset;
 use Craft;
 use craft\base\ElementInterface;
 use craft\events\DefineInputOptionsEvent;
+use craft\fields\data\OptionData as CraftOptionData;
 use craft\helpers\Html;
 use craft\helpers\Json;
 use craft\helpers\StringHelper;
 use craft\validators\ColorValidator;
 
 use yii\db\Schema;
+
+use Stringable;
 
 use GraphQL\Type\Definition\Type;
 
@@ -248,10 +251,14 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
             return $value;
         }
 
-        if ($value instanceof OptionData) {
+        // Craft carries another field's value object over when an entry changes type. Craft's option data is read by its value,
+        // which keeps a blank option's null so fresh entries still get the default, and other objects such as ColorData by their string.
+        if ($value instanceof OptionData || $value instanceof CraftOptionData) {
             $value = $value->value;
         } elseif ($value instanceof MultiVisualOptionData) {
             $value = array_map(fn(OptionData $option) => $option->value, iterator_to_array($value));
+        } elseif ($value instanceof Stringable) {
+            $value = (string)$value;
         }
 
         if (is_string($value) && (str_starts_with($value, '[') || str_starts_with($value, '{'))) {
