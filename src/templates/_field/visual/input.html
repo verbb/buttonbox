@@ -1,4 +1,3 @@
-{%- set optionTooltips = [] -%}
 {%- set inputId = 'buttonbox-input-' ~ random() ~ '-' -%}
 {%- set widthBar = field.presentation == 'width' and not multi -%}
 {%- set selectedLabel = '' -%}
@@ -6,6 +5,9 @@
 {%- set selectedValues = multi ? (value ?? []) : [value] -%}
 {%- set showLabels = field.appearance.showLabels ?? true -%}
 {%- set labelTooltips = field.appearance.labelTooltips ?? false -%}
+{#- Work out ids and tooltips before the option loop, because collecting them inside it copies the list for every option. -#}
+{%- set optionIds = options | map(option => 'buttonbox-option-' ~ random()) -%}
+{%- set optionTooltips = options | map(option => ((labelTooltips ? [option.label] : []) | merge(option.disabled and option.explanation | trim is not empty ? [option.explanation | trim] : [])) | join(' — ')) -%}
 {%- set clearable = not multi and not static and not field.required -%}
 {%- set hasSelection = false -%}
 {% if clearable %}<div class="buttonbox-clearable{% if field.presentation in ['list', 'tile', 'card'] %} buttonbox-clearable--block{% endif %}" data-bb-clearable>{% endif %}
@@ -29,7 +31,7 @@
     ] | filter,
     style: field.appearanceStyle ~ (field.presentation in ['tile', 'card'] ? ';--buttonbox-visual-columns:' ~ field.columns : ''),
 }) }}>
-    {% for option in options %}
+    {% for key, option in options %}
         {% set selected = option.selected ?? (option.value in selectedValues) %}
         {% if selected %}{% set selectedLabel = option.label %}{% set hasSelection = true %}{% endif %}
         {# A stored disabled choice keeps an enabled input so it still submits and the author can deselect it. Validation still rejects it if it's kept. #}
@@ -37,12 +39,10 @@
         {% set hasVisual = option.imageUrl or option.iconSvg or option.surfaceStyle or option.color %}
         {% set labelVisible = showLabels or not hasVisual %}
         {% set reason = option.disabled ? option.explanation | trim : '' %}
-        {% set tooltipContent = (labelTooltips ? [option.label] : []) | merge(reason is not empty ? [reason] : []) | join(' — ') %}
-        {% set optionId = 'buttonbox-option-' ~ random() %}
-        {% set tooltipId = tooltipContent is not empty ? optionId ~ '-tooltip' : null %}
+        {% set optionId = optionIds[key] %}
+        {% set tooltipId = optionTooltips[key] is not empty ? optionId ~ '-tooltip' : null %}
         {% set description = [option.description, reason] | filter | join(' — ') %}
         {% set descriptionId = description ? optionId ~ '-description' : null %}
-        {% if tooltipId %}{% set optionTooltips = optionTooltips | merge([{ id: tooltipId, target: optionId, content: tooltipContent }]) %}{% endif %}
 
         <label {{ attr({
             class: [
@@ -117,6 +117,6 @@
     {%- endif -%}
     {% if limits is defined %}<p class="buttonbox-visual__limits">{{ limits }}</p>{% endif %}
 {% endif %}
-{% for tooltip in optionTooltips %}
-    <pk-tooltip class="buttonbox-visual__tooltip" id="{{ tooltip.id }}" for="{{ tooltip.target }}" content="{{ tooltip.content }}"></pk-tooltip>
+{% for key, content in optionTooltips | filter(content => content is not empty) %}
+    <pk-tooltip class="buttonbox-visual__tooltip" id="{{ optionIds[key] }}-tooltip" for="{{ optionIds[key] }}" content="{{ content }}"></pk-tooltip>
 {% endfor %}

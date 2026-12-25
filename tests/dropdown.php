@@ -47,6 +47,9 @@ dropdownCheck($dom->query('//pk-option/span[@slot="start"]')->length === 1, 'The
 dropdownCheck($dom->query('//pk-select[@name]')->length === 0 && $dom->query('//input[@name]')->length === 1, 'Submission needs exactly one native input.');
 dropdownCheck($dom->query('//pk-option[@disabled]')->length === 1, 'Disabled options remain selectable.');
 dropdownCheck(str_contains($html, 'Not in this theme'), 'Disabled reason was lost.');
+$metadata = json_decode($dom->query('//buttonbox-dropdown')->item(0)->getAttribute('data-options'), true);
+dropdownCheck(array_keys($metadata) === array_map(fn(array $option) => 'base64:' . base64_encode($option['value']), $options), 'Dropdown metadata is not keyed by each option.');
+dropdownCheck($metadata['base64:' . base64_encode('heading')]['size'] === 28 && $metadata['base64:' . base64_encode('disabled')]['reason'] === 'Not in this theme', 'Dropdown metadata belongs to the wrong option.');
 $encoded = $dom->query('//input')->item(0)->getAttribute('value');
 dropdownCheck((string)$field->normalizeValue($encoded, null) === $options[0]['value'], 'Encoded identities did not round-trip.');
 dropdownCheck((new VisualChoice($field->getSettings()))->presentation === 'dropdown', 'Presentation did not round-trip.');
@@ -56,6 +59,11 @@ $html = $field->getInputHtml($field->normalizeValue('heading', null), null);
 dropdownCheck(str_contains($html, '--buttonbox-dropdown-font:28px') && str_contains($html, '--buttonbox-visual-font-size:14px'), 'Selected and menu typography previews were lost.');
 dropdownCheck(str_contains($html, '--buttonbox-choice-text:#123456') && str_contains($html, '--buttonbox-choice-radius:0px'), 'Appearance overrides were lost.');
 dropdownCheck(dropdownDom($html)->query('//pk-option[@label="Heading"]')->length === 1, 'Labels must remain available in Dropdown.');
+$styledDom = dropdownDom($html);
+$style = $field->appearanceStyle;
+$styledOptions = iterator_to_array($styledDom->query('//pk-option[contains(@class,"buttonbox-dropdown__option")]'));
+dropdownCheck($style !== '' && str_starts_with($styledDom->query('//buttonbox-dropdown')->item(0)->getAttribute('style'), $style), 'The Dropdown lost its appearance style.');
+dropdownCheck($styledOptions !== [] && array_filter($styledOptions, fn($option) => $option->getAttribute('style') !== $style) === [], 'Each option needs the appearance style, because the Select moves options out of the wrapper.');
 
 // Craft renames a field to `__blank__` when its layout hides the label, so the accessible name needs the original.
 foreach ([[], ['label' => 'Theme'], ['label' => '__blank__']] as $config) {

@@ -19,6 +19,7 @@
 - Fixed Position fields indexing their label for search in the language of whoever ran the queue, which made searches miss entries. Run `php craft resave/entries --update-search-index` to update existing entries.
 - Fixed querying legacy Stars fields by `:empty:` or `:notempty:` failing on PostgreSQL.
 - Fixed clearing a legacy Stars field from a front-end form, GraphQL or `resave/entries` storing a blank value, which broke queries on PostgreSQL. Run `php craft resave/entries` to clear blank values that are already stored.
+- Fixed Visual Choice and Visual Multi-Choice fields with many options rendering slowly when they use the Dropdown presentation or show option tooltips.
 - Fixed Visual Choice and Visual Multi-Choice fields that use gallery images slowing down when read across many entries.
 - Fixed option tooltips blocking clicks on the option above them.
 - Fixed wide Position fields cutting off their last columns in narrow spaces instead of scrolling.
