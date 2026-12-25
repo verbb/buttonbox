@@ -74,6 +74,7 @@
 - Fixed the image menu in the options table keeping an option’s old label after it was renamed.
 - Fixed the title of the option and action dialogs when a label contains dollar signs.
 - Fixed legacy Stars field settings not saying why a star count was refused.
+- Fixed Visual Multi-Choice field settings opened in a slideout not saying why a minimum or maximum number of selections was refused.
 - Fixed the Action Links settings describing `{url}` as an element reference tag.
 
 ## 5.1.4 - 2026-12-19

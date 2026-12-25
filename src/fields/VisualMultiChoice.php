@@ -47,6 +47,7 @@ class VisualMultiChoice extends BaseVisualOptionsField implements InlineEditable
             'min' => 0,
             'value' => $this->minSelections,
             'errors' => $this->getErrors('minSelections'),
+            'data' => ['error-key' => 'minSelections'],
         ]) . Cp::textFieldHtml([
             'label' => Craft::t('buttonbox', 'Maximum selections'),
             'instructions' => Craft::t('buttonbox', 'Leave empty for no maximum.'),
@@ -56,6 +57,7 @@ class VisualMultiChoice extends BaseVisualOptionsField implements InlineEditable
             'min' => 1,
             'value' => $this->maxSelections,
             'errors' => $this->getErrors('maxSelections'),
+            'data' => ['error-key' => 'maxSelections'],
         ]);
     }
 

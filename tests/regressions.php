@@ -244,6 +244,17 @@ $suite->test('Option set fields require a chosen set', function() use ($suite) {
         $suite->check((new $class(['optionSource' => 'local', 'projectSet' => null]))->validate(['projectSet']), $class . ' required a set for custom options.');
     }
 });
+$suite->test('Settings slideouts can place selection limit errors', function() use ($suite) {
+    // Slideouts put each error on the element whose key matches, as they don't render the form again.
+    $field = new VisualMultiChoice(['name' => 'Limits', 'handle' => 'limits', 'options' => [['label' => 'One', 'value' => 'one']], 'minSelections' => 3, 'maxSelections' => 1]);
+    $suite->check(!$field->validate(['minSelections', 'maxSelections']), 'A minimum above the maximum was accepted.');
+    $dom = new DOMDocument();
+    @$dom->loadHTML('<?xml encoding="UTF-8">' . $field->getSettingsHtml());
+    foreach (['minSelections', 'maxSelections'] as $key) {
+        $suite->same(1, (new DOMXPath($dom))->query('//*[@id="' . $key . '-field" and @data-error-key="' . $key . '"]')->length, $key);
+    }
+});
+
 $suite->test('Inputs are described by the field\'s error, instructions, tip and warning', function() use ($suite) {
     $options = [['label' => 'One', 'value' => 'one', 'description' => 'First'], ['label' => 'Two', 'value' => 'two']];
     foreach ([
