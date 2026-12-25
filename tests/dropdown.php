@@ -97,6 +97,15 @@ dropdownCheck($nested->query('//input')->item(0)->getAttribute('name') === 'fiel
 $set = new OptionSet(['name' => 'Dropdown set', 'handle' => 'dropdownSet', 'presentation' => 'dropdown', 'options' => $options]);
 dropdownCheck($set->validate() && $set->createField()->presentation === 'dropdown', 'Option sets cannot retain the presentation.');
 $field->optionSource = 'provider';
+// Custom rows left from before the switch are hidden, so they mustn't become provider choices or defaults.
+$leftover = new VisualChoice(['optionSource' => 'provider', 'options' => [['label' => 'Old', 'value' => 'old', 'default' => true]]]);
+$received = null;
+$leftover->on(VisualChoice::EVENT_DEFINE_VISUAL_OPTIONS, function(DefineVisualOptionsEvent $event) use (&$received) {
+    $received = $event->options;
+    $event->options[] = ['label' => 'Appended', 'value' => 'appended'];
+});
+dropdownCheck(array_column($leftover->resolveOptions(), 'value') === ['appended'] && $received === [], 'Hidden Custom rows reached a Dynamic provider.');
+dropdownCheck($leftover->normalizeValue(null, null)->value === null, 'A hidden Custom default was preselected for a Dynamic field.');
 $field->on(VisualChoice::EVENT_DEFINE_VISUAL_OPTIONS, function(DefineVisualOptionsEvent $event) {
     $event->options = [['label' => 'Dynamic colour', 'value' => 'dynamic', 'color' => '#123456']];
 });

@@ -406,6 +406,10 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         if ($this->optionSource === 'projectSet') {
             $set = ButtonBox::$plugin->getOptions()->getProjectSet((string)$this->projectSet);
             $options = $set['options'] ?? [];
+        } elseif ($this->optionSource === 'provider') {
+            // Custom rows kept from before a switch to Dynamic (PHP) are hidden and can't be edited, so they
+            // aren't offered to providers. Switching back to Custom still restores them.
+            $options = [];
         } else {
             $options = $this->options ?? [];
         }
