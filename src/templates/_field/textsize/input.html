@@ -4,6 +4,11 @@
 
 <div id="{{ name }}" class="buttonbox-textsize">
     <select{%- if name is defined %} name="{{ name }}"{% endif %} autocomplete="off">
+        {# Without a blank option the browser picks the first one, which is then saved even though the button shows the placeholder. #}
+        {% if value is empty and not (hasBlankOption ?? false) %}
+            <option value="__blank__" selected></option>
+        {% endif %}
+
         {% for key, option in options %}
             {% set optionLabel = (option.label is defined ? option.label : option) %}
             {% set optionValue = (option.value is defined ? option.value : key) %}

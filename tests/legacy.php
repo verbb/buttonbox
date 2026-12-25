@@ -197,4 +197,32 @@ $suite->test('Triggers links reject invalid templates and unsafe schemes', funct
     $suite->check(str_contains($triggerHtml([['label' => 'Open', 'value' => 'https://example.test/{title}', 'type' => 'link']]), 'href="https://example.test/Example"'), 'A safe link was replaced.');
 });
 
+$suite->test('Empty Colours and Text Size fields without a default post a blank option', function() use ($suite) {
+    $fields = [
+        new Colours(['handle' => 'blankColours', 'options' => [['label' => 'Red', 'value' => 'red', 'cssColour' => 'F00', 'default' => false], ['label' => 'Blue', 'value' => 'blue', 'cssColour' => '00F', 'default' => false]]]),
+        new TextSize(['handle' => 'blankTextSize', 'options' => [['label' => 'Small', 'value' => 'small', 'pxVal' => 12, 'default' => false], ['label' => 'Large', 'value' => 'large', 'pxVal' => 24, 'default' => false]]]),
+    ];
+
+    foreach ($fields as $field) {
+        $html = $field->getInputHtml($field->normalizeValue(null, null), null);
+        $suite->check(str_contains($html, '<option value="__blank__" selected></option>'), 'An empty legacy field did not select a blank option.');
+        $suite->same('', $field->serializeValue($field->normalizeValue('__blank__', null), null), 'The blank option did not save as empty.');
+
+        $html = $field->getInputHtml($field->normalizeValue($field->options[1]['value'], null), null);
+        $suite->check(!str_contains($html, '__blank__'), 'A legacy field with a value gained a blank option.');
+
+        $options = $field->options;
+        array_unshift($options, ['label' => 'None', 'value' => '', 'default' => false] + array_intersect_key($options[0], ['cssColour' => true, 'pxVal' => true]));
+        $field->options = $options;
+        $html = $field->getInputHtml($field->normalizeValue(null, null), null);
+        $suite->check(!str_contains($html, '__blank__'), 'A legacy field with an empty option gained a second blank option.');
+        array_shift($options);
+
+        $options[1]['default'] = true;
+        $field->options = $options;
+        $html = $field->getInputHtml($field->normalizeValue(null, null), null);
+        $suite->check(!str_contains($html, '__blank__'), 'A legacy field with a default gained a blank option.');
+    }
+});
+
 $suite->finish();

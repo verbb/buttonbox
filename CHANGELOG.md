@@ -8,6 +8,7 @@
 - Fixed fields showing the saved choice but holding an unsaved one after using the browser’s Back button, which could save the wrong value on global sets.
 - Fixed an error, or an option’s label being saved instead of its value, when changing an entry’s type replaced a Dropdown, Radio Buttons, Button Group or Color field with a Visual Choice field using the same handle.
 - Fixed Position fields throwing an error, or losing their value on the next save, when given a list value, such as from a front-end form or after switching a multi-choice field to Position.
+- Fixed legacy Text Size and Colours fields without a default saving their first option when an entry was saved without one being picked.
 - Fixed Visual Choice and Visual Multi-Choice fields switched from Custom to Dynamic (PHP) passing their hidden custom options to the provider, which could bring back old choices and defaults. Entries that still store one of those old values now show it as unavailable.
 - Fixed cached templates showing an option set’s old options after the set was changed.
 - Fixed Visual Choice and Visual Multi-Choice fields losing their default on a new global set deployed together with its option set.

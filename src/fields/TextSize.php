@@ -109,8 +109,18 @@ class TextSize extends BaseOptionsField
         $name = $this->handle;
         $options = $this->translatedOptions(true, $value, $element);
 
+        // An option with an empty value already acts as the blank choice, so the input doesn't add its own.
+        $hasBlankOption = in_array('', array_column($options, 'value'), true);
+
         if (!$value->valid) {
-            Craft::$app->getView()->setInitialDeltaValue($this->handle, $this->encodeValue($value->value));
+            // An empty value posts the blank option, so compare against that rather than counting every save as a change.
+            $initialValue = $this->encodeValue($value->value);
+
+            if (!$hasBlankOption && ($initialValue === null || $initialValue === '')) {
+                $initialValue = '__blank__';
+            }
+
+            Craft::$app->getView()->setInitialDeltaValue($this->handle, $initialValue);
             $default = $this->defaultValue();
 
             if ($default !== null) {
@@ -128,6 +138,7 @@ class TextSize extends BaseOptionsField
             'name' => $name,
             'value' => $this->encodeValue($value),
             'options' => $options,
+            'hasBlankOption' => $hasBlankOption,
         ]);
     }
 
