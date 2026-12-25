@@ -80,6 +80,13 @@
     padding: 4px 8px;
 }
 
+/* On one line, these controls leave Label and Value too narrow to read in small windows and slideouts. */
+@container (max-width: 800px) {
+    .buttonbox-option-visual {
+        flex-wrap: wrap;
+    }
+}
+
 .buttonbox-option-visual > pk-select[data-bb-key=visualType] {
     inline-size: 120px;
     flex: 0 0 120px;

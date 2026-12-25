@@ -878,6 +878,35 @@ for (const engine of engines.split(',')) {
             assert.deepEqual(shown.images, ['/pixel.svg'], `${form}: no picture`);
         }
     });
+    await test('the options table leaves room for labels in narrow settings', async (page) => {
+        await page.goto(new URL('settings.html', url).href);
+        await page.waitForFunction(() => document.querySelectorAll('[data-bb-kit-values]').length === 5);
+        await page.evaluate(() => {
+            const select = document.querySelector('#settings-visual pk-select[data-bb-key="visualType"]');
+            select.value = 'image';
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        const measure = async (width) => {
+            await page.setViewportSize({ width, height: 900 });
+            await settle(page);
+            return page.evaluate(() => {
+                const table = document.querySelector('#settings-visual pk-editable-table');
+                const scroll = table.shadowRoot.querySelector('.et-scroll');
+                const visual = table.shadowRoot.querySelector('tbody pk-select[data-bb-key="visualType"]') ?? document.querySelector('#settings-visual pk-select[data-bb-key="visualType"]');
+                const controls = [...visual.closest('.buttonbox-option-visual').children].filter((control) => control.checkVisibility());
+                return {
+                    label: Math.round(table.shadowRoot.querySelector('tbody pk-input').getBoundingClientRect().width),
+                    lines: new Set(controls.map((control) => Math.round(control.getBoundingClientRect().top / 20))).size,
+                    overflow: scroll.scrollWidth - scroll.clientWidth,
+                };
+            });
+        };
+        const narrow = await measure(700);
+        assert.ok(narrow.label >= 100 && narrow.overflow <= 0, `The label has ${narrow.label}px and the table scrolls by ${narrow.overflow}px`);
+        const wide = await measure(1300);
+        assert.equal(wide.lines, 1, 'The controls wrapped with room to spare');
+        assert.ok(wide.label >= 100, `The label has ${wide.label}px`);
+    });
     await test('an image chosen from Assets follows its renamed option', async (page) => {
         await page.goto(new URL('settings.html', url).href);
         await page.waitForFunction(() => document.querySelectorAll('[data-bb-kit-values]').length === 5);

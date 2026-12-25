@@ -66,6 +66,7 @@
 - Fixed pages failing to load when a field uses an option set whose `options` in `config/buttonbox.php` isn’t an array. If `options` is missing or isn’t an array, the field now shows no options, and its settings can’t be saved while it uses that set.
 - Fixed duplicating an option set saving it under a handle generated from its name, rather than the unique handle shown, so a second copy of the same set failed to save.
 - Fixed typing in the options table of Visual Choice and Visual Multi-Choice field settings and option sets becoming slow with many options.
+- Fixed the options table cutting off labels and values in narrow windows. The **Type** controls now wrap onto more lines when there isn’t room beside them.
 - Fixed the “Choose asset…” button not responding in Safari when the options table had been scrolled.
 - Fixed keyboard focus being lost after choosing an image asset for a visual option or action.
 - Fixed the custom angle box closing while an angle was being typed in an option’s settings.
