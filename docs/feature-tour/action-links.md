@@ -12,7 +12,7 @@ Use **Choose asset…** beside an image visual to search Craft’s asset library
 
 Open **Edit action…** from the row menu to place the icon or image before or after its label, set image alternative text or open the link in a new window. Reorder, insert and delete actions through the table’s row controls.
 
-Object-template expressions in labels and URLs resolve against the current element when Craft renders the edit form. For example, use `Preview {title}` as a label and `/preview?entryId={id}` as a URL when your project provides that preview route. A shared field can therefore link to a different destination for each entry. The settings preview shows the configured buttons without opening their destinations.
+Object-template expressions in labels and URLs resolve against the current element when Craft renders the edit form. While an author edits an entry, or views one of its drafts or revisions, that element has its own ID, so use `{canonicalId}` rather than `{id}` for the entry’s own ID. For example, use `Preview {title}` as a label and `/preview?entryId={canonicalId}` as a URL when your project provides that preview route. A shared field can therefore link to a different destination for each entry. The settings preview shows the configured buttons without opening their destinations.
 
 ## Appearance
 
