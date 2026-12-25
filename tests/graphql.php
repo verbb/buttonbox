@@ -150,6 +150,15 @@ $suite->test('GraphQL field filters use stored numeric and JSON query conditions
     }
 });
 
+$suite->test('GraphQL returns null for a stored rating that is not a whole number', function() use ($suite, $fields, $section, $entryType, $execute, $success) {
+    foreach ([['4.5', null], [4, 4]] as [$stored, $expected]) {
+        $entry = ButtonBoxFixtures::entry($section, [$fields['rating']->handle => $stored]);
+        ButtonBoxFixtures::save($entry, false);
+        $data = $success($execute('query($id: [QueryArgument]) { entry(id: $id) { ... on ' . $entryType->handle . '_Entry { ' . $fields['rating']->handle . ' score: ' . $fields['rating']->handle . ' } } }', ['id' => [$entry->id]]))['entry'];
+        $suite->same([$fields['rating']->handle => $expected, 'score' => $expected], $data);
+    }
+});
+
 $suite->test('GraphQL enforces required Rating and unique multi-choice minimums without overwriting content', function() use ($suite, $fields, $limited, $requiredSection, $execute, $success) {
     $entry = ButtonBoxFixtures::entry($requiredSection, [$limited->handle => ['0', 'one'], $fields['rating']->handle => 4]);
     ButtonBoxFixtures::save($entry);

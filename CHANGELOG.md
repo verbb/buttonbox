@@ -19,6 +19,7 @@
 - Fixed Position fields changing when pressing browser shortcuts, such as going back.
 - Fixed fields showing their previous choice when another was picked before the page had finished loading.
 - Fixed Rating fields showing a stored fractional value, such as one kept after switching from a Number field, as a whole rating, instead of warning that it’s unavailable.
+- Fixed a stored fractional value in a Rating field, such as one kept after switching from a Number field, breaking sorting and filtering on PostgreSQL, matching whole ratings in queries on MySQL, and causing an error in GraphQL, which now returns `null` for it.
 - Fixed shape options saved from the field settings without an aspect ratio returning an empty `aspectRatio` in templates and GraphQL instead of `null`.
 - Fixed Position fields indexing their label for search in the language of whoever ran the queue, which made searches miss entries. Run `php craft resave/entries --update-search-index` to update existing entries.
 - Fixed querying legacy Stars fields by `:empty:` or `:notempty:` failing on PostgreSQL.

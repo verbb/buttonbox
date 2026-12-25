@@ -111,4 +111,23 @@ $suite->test('Legacy stars store a blank value as null and keep zero', function(
     $suite->same([null, '0', '4'], $stored);
 });
 
+$suite->test('Rating queries and sorting work beside a stored fraction', function() use ($suite) {
+    $field = ButtonBoxFixtures::field(Rating::class, ['max' => 5]);
+    $section = ButtonBoxFixtures::section([$field]);
+    $ids = [];
+    foreach ([4, '4.5', 5, null, 2] as $value) {
+        $entry = ButtonBoxFixtures::entry($section, [$field->handle => $value]);
+        ButtonBoxFixtures::save($entry, $value !== '4.5');
+        $ids[] = $entry->id;
+    }
+    $query = fn() => Entry::find()->sectionId($section->id)->status(null);
+    $find = fn($value) => $query()->{$field->handle}($value)->orderBy('id asc')->ids();
+    $suite->same([$ids[0]], $find(4), 'A fraction matched a whole rating.');
+    $suite->same([$ids[2]], $find(5), 'A fraction was rounded up to a whole rating.');
+    $suite->same([$ids[0], $ids[1], $ids[2]], $find('>= 4'));
+    $suite->same([$ids[0], $ids[4]], $find('<= 4'));
+    $suite->same([$ids[3]], $find(':empty:'));
+    $suite->same([$ids[4], $ids[0], $ids[1], $ids[2]], $query()->{$field->handle}(':notempty:')->orderBy($field->handle . ' asc')->ids(), 'Ratings sorted out of order.');
+});
+
 $suite->finish();

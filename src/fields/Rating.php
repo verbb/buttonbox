@@ -17,12 +17,14 @@ use craft\base\PreviewableFieldInterface;
 use craft\base\SortableFieldInterface;
 use craft\fields\conditions\NumberFieldConditionRule;
 use craft\helpers\Db;
+use craft\helpers\Gql;
 use craft\helpers\Json;
 use craft\helpers\StringHelper;
 use craft\validators\ColorValidator;
 
 use yii\db\Schema;
 
+use GraphQL\Type\Definition\ResolveInfo;
 use GraphQL\Type\Definition\Type;
 
 class Rating extends Field implements
@@ -226,7 +228,16 @@ class Rating extends Field implements
 
     public function getContentGqlType(): Type|array
     {
-        return Type::int();
+        return [
+            'name' => $this->handle,
+            'type' => Type::int(),
+            // A stored value that isn't a whole number, such as one kept from a Number field, isn't a rating to return.
+            'resolve' => function(mixed $source, array $arguments, mixed $context, ResolveInfo $resolveInfo) {
+                $value = $source->getFieldValue(Gql::getFieldNameWithAlias($resolveInfo, $source, $context));
+
+                return Gql::applyDirectives($source, $resolveInfo, is_int($value) ? $value : null);
+            },
+        ];
     }
 
     public function getContentGqlMutationArgumentType(): Type|array
@@ -241,6 +252,13 @@ class Rating extends Field implements
 
     // Protected Methods
     // =========================================================================
+
+    protected function dbTypeForValueSql(): string
+    {
+        // Fractions kept from a Number field can't be cast to integers on PostgreSQL.
+        // Without a precision, some Craft versions round them on MySQL.
+        return Craft::$app->getDb()->getIsMysql() ? Schema::TYPE_DECIMAL . '(65,16)' : Schema::TYPE_DECIMAL;
+    }
 
     protected function defineRules(): array
     {
