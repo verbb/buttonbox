@@ -42,7 +42,9 @@ Craft.ButtonBoxHovers = Garnish.Base.extend({
         this.addListener(this.$cancel, 'click', 'cancelStars');
         this.addListener(this.$elem, 'click', 'update');
         this.addListener(Garnish.$win, 'load', 'update');
-        Garnish.$win.trigger('load');
+
+        // Update this input only. Triggering the window's load event would re-run every earlier input's update, and any other load handler, once per input.
+        this.update();
     },
 
     cancelStars: function() {

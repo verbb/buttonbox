@@ -387,4 +387,24 @@ foreach ([
 }
 $view->setNamespace(null);
 file_put_contents('/app/web/readonly-settings.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box read-only settings fixture</title><link rel="stylesheet" href="/dist/settings.css"></head><body><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.actionRequests = []; window.Craft = { t: (category, message) => message, sendActionRequest: async (method, action) => { actionRequests.push(action); return { data: { html: "<span data-preview-ok>Preview</span>", errors: [] } }; }, getActionUrl: () => "/" }; Craft.ButtonBoxSettingsReady = import("/dist/settings.js");</script>' . $readOnlyHtml . '</body></html>');
+
+// Legacy Stars and Width inputs, created by the scripts they register while the page is still loading.
+$legacyWidths = [['label' => 'Quarter', 'value' => 'quarter', 'default' => false], ['label' => 'Half', 'value' => 'half', 'default' => false], ['label' => 'Three quarters', 'value' => 'threeQuarters', 'default' => false], ['label' => 'Full', 'value' => 'full', 'default' => false]];
+$legacyHtml = '';
+$view->setNamespace('fields');
+$view->startJsBuffer();
+foreach ([
+    'stars1' => [new Stars(), 3],
+    'stars2' => [new Stars(), 4],
+    'width1' => [new Width(['options' => $legacyWidths]), 'half'],
+    'width2' => [new Width(['options' => $legacyWidths]), 'threeQuarters'],
+] as $handle => [$field, $raw]) {
+    $field->handle = $handle;
+    $field->name = $handle;
+    $legacyHtml .= '<fieldset id="legacy-' . $handle . '"><legend>' . $handle . '</legend>' . $view->namespaceInputs($field->getInputHtml($field->normalizeValue($raw, $entry), $entry)) . '</fieldset>';
+}
+$legacyJs = $view->clearJsBuffer();
+$view->setNamespace(null);
+// Stars render their active labels on the server, so clear them to check what the script sets.
+file_put_contents('/app/web/legacy.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box legacy fixture</title></head><body><form id="legacy" onsubmit="return false">' . $legacyHtml . '</form><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = {}; window.legacyLoadRuns = 0; jQuery(window).on("load", () => window.legacyLoadRuns++);</script><script src="/dist/legacy.js"></script><script>jQuery("#legacy label").removeClass("active");</script>' . $legacyJs . '<script>window.legacyLoadRunsAtInit = window.legacyLoadRuns;</script></body></html>');
 echo "Rendered browser fixture from Craft field templates.\n";

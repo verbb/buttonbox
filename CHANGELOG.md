@@ -25,6 +25,7 @@
 - Fixed Visual Choice and Visual Multi-Choice fields with many options rendering slowly when they use the Dropdown presentation or show option tooltips.
 - Fixed Visual Choice and Visual Multi-Choice fields that use gallery icons rendering slowly when many are shown on one page, such as element indexes with inline editing.
 - Fixed Visual Choice and Visual Multi-Choice fields that use gallery images slowing down when read across many entries.
+- Fixed pages with many legacy Stars or Width fields, such as large Matrix fields, loading slowly in the control panel.
 - Fixed option tooltips blocking clicks on the option above them.
 - Fixed wide Position fields cutting off their last columns in narrow spaces instead of scrolling.
 - Fixed arrow keys not reaching some enabled positions in Position fields when disabled positions separate them.

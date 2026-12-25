@@ -1314,6 +1314,20 @@ for (const engine of engines.split(',')) {
         assert.deepEqual(cards.map(({ options }) => options), [7, 8, 8, 8, 3, 6]);
         assert.deepEqual(cards.filter(({ outside, shattered }) => outside || shattered), []);
     });
+    await test('legacy Stars and Width inputs show their selection without re-firing the window load event', async (page) => {
+        await page.goto(new URL('legacy.html', url).href);
+        // Each input used to trigger the window's load event, re-running every load handler once per input.
+        assert.equal(await page.evaluate(() => window.legacyLoadRunsAtInit), 0, 'Creating legacy inputs fired the window load event');
+        assert.ok(await page.evaluate(() => window.legacyLoadRuns) <= 1, 'A window load handler ran once per legacy input');
+        for (const [handle, checked] of [['stars1', 2], ['stars2', 3], ['width1', 1], ['width2', 2]]) {
+            const state = await page.locator(`#fields-${handle} label`).evaluateAll((labels) => ({
+                checked: labels.findIndex((label) => label.querySelector('input:checked')),
+                active: labels.map((label) => label.classList.contains('active')),
+            }));
+            assert.equal(state.checked, checked, `${handle} rendered the wrong selection`);
+            assert.deepEqual(state.active, state.active.map((_, index) => index <= checked), `${handle} does not show its selection`);
+        }
+    });
     await browser.close();
 }
 if (output) writeFileSync(output, JSON.stringify(submissions, null, 2) + '\n');
