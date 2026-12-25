@@ -60,6 +60,7 @@ try {
     check($gallery->getItems('icon') === [] && $gallery->resolvePath('icon', Gallery::ICON_PREFIX . 'example.svg') === null, 'Empty path did not disable the custom gallery.');
     $settings->imagesPath = '@bbGalleryFixture/missing';
     check($gallery->getItems('image') === [], 'Missing folder did not produce an empty gallery.');
+    check($gallery->resolveImageUrl($images[0]['value']) === '', 'A remembered image URL outlived a change of gallery folder.');
     putenv('BUTTONBOX_GALLERY_TEST_PATH=' . $root . '/icons');
     $settings->iconsPath = '$BUTTONBOX_GALLERY_TEST_PATH';
     check(count($gallery->getItems('icon')) === 2, 'Environment-variable path did not resolve.');

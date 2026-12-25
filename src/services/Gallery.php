@@ -26,6 +26,12 @@ class Gallery extends Component
     private const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif'];
 
 
+    // Properties
+    // =========================================================================
+
+    private array $_imageUrls = [];
+
+
     // Public Methods
     // =========================================================================
 
@@ -124,14 +130,17 @@ class Gallery extends Component
 
     public function resolveImageUrl(string $value): string
     {
-        $path = $this->resolvePath('image', $value);
+        // Option lists resolve every image for each element they're read on, so remember each reference per gallery folder.
+        $key = $this->_root('image') . "\0" . $value;
 
-        if (!$path) {
-            return '';
+        if (isset($this->_imageUrls[$key])) {
+            return $this->_imageUrls[$key];
         }
 
+        $path = $this->resolvePath('image', $value);
+
         // Publish only the selected raster file, not its containing directory.
-        return (string)Craft::$app->getAssetManager()->getPublishedUrl($path, true);
+        return $this->_imageUrls[$key] = $path ? (string)Craft::$app->getAssetManager()->getPublishedUrl($path, true) : '';
     }
 
 
