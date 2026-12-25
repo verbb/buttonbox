@@ -40,6 +40,7 @@
 - Fixed options moving when the clear button appears in narrow fields.
 - Fixed long action labels covering the field beside them.
 - Fixed unreadable Dropdown menu options, unavailable choices and chosen Width samples when a field uses light text on a dark background.
+- Fixed Width labels beside or below the bar being unreadable when a field uses light text on a dark background. These labels now use the control panel’s text colour whenever the field has a **Background**.
 - Fixed chosen options being hard to read, or losing their width sample, in the Buttons, Button group and Chips presentations.
 - Fixed Dropdown icons not following the field’s text colour.
 - Fixed foreground and background swatches losing their foreground colour in the Buttons, Button group, Chips and Dropdown presentations.

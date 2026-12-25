@@ -961,6 +961,11 @@ for (const engine of engines.split(',')) {
             await check(`The unavailable choice in ${presentation}`, `#colourRemoved${presentation} .is-invalid .buttonbox-visual__control`);
         }
         await check('The chosen width', '#colourWidth .is-selected .buttonbox-width-field__label');
+        for (const id of ['colourWidthBeside', 'colourWidthSample']) await check(`The label beside ${id}`, `#${id} .buttonbox-width-field__value`);
+        await check('The labels below a width bar', '#colourWidthBelow .buttonbox-width-field__label');
+        await check('The label beside a visual width', '#colourVisualWidth .buttonbox-width-choice__value');
+        // Without a Background, a Text colour is chosen for the page these labels sit on.
+        assert.equal(await page.locator('#colourWidthPage .buttonbox-width-field__value').evaluate((label) => getComputedStyle(label).color), 'rgb(185, 28, 28)');
         for (const id of ['colourMenu', 'colourMenuSelection']) {
             await page.locator(`#${id}`).getByRole('button').click();
             await page.getByRole('option', { name: 'Body' }).filter({ visible: true }).waitFor();

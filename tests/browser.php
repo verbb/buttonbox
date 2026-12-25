@@ -178,6 +178,11 @@ $colourOptions = [['label' => 'Small', 'value' => 'small', 'description' => 'For
 $colourFields = [
     'colourMenu' => [new VisualChoice(['presentation' => 'dropdown', 'options' => $colourOptions, 'appearance' => $lightOnDark]), 'small'],
     'colourMenuSelection' => [new VisualChoice(['presentation' => 'dropdown', 'options' => $colourOptions, 'appearance' => $lightOnDark + ['selectionColor' => '#f59e0b']]), 'small'],
+    'colourWidthBeside' => [new WidthChoice(['showTooltips' => false, 'appearance' => $lightOnDark]), '50'],
+    'colourWidthBelow' => [new WidthChoice(['labelDisplay' => 'all', 'showTooltips' => false, 'appearance' => $lightOnDark]), '50'],
+    'colourWidthSample' => [new WidthChoice(['displayStyle' => 'samples', 'showTooltips' => false, 'appearance' => $lightOnDark]), '50'],
+    'colourWidthPage' => [new WidthChoice(['showTooltips' => false, 'appearance' => ['textColor' => '#b91c1c']]), '50'],
+    'colourVisualWidth' => [new VisualChoice(['presentation' => 'width', 'options' => [['label' => 'Half', 'value' => 'half', 'surface' => ['mode' => 'width', 'value' => 50]]], 'appearance' => $lightOnDark]), 'half'],
     'colourWidth' => [new WidthChoice(['displayStyle' => 'samples', 'labelDisplay' => 'all', 'showTooltips' => false, 'appearance' => $lightOnDark]), '50'],
 ];
 foreach (['buttons', 'segmented', 'chip', 'list', 'tile', 'card', 'swatch', 'generated'] as $presentation) {

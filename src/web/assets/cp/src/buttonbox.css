@@ -1234,6 +1234,12 @@ body.underline-links .buttonbox-action-links__actions pk-button[href]:not([href=
     font-size: .85em;
 }
 
+/* Labels outside the choices sit on the page, so they don't take a Text colour chosen to suit the field's own Background. */
+[style*='--buttonbox-choice-background:'] :is(.buttonbox-width-field__value, .buttonbox-width-choice__value),
+.buttonbox-width-field--bar[style*='--buttonbox-choice-background:'] .buttonbox-width-field__label {
+    color: var(--text-color);
+}
+
 .buttonbox-width-field--samples .buttonbox-width-field__choices {
     inline-size: auto;
     flex-wrap: wrap;
