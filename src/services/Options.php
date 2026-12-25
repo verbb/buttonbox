@@ -200,6 +200,8 @@ class Options extends Component
                     'shape' => ['mode' => $visual, 'radius' => $primary, 'aspectRatio' => $secondary],
                     default => ['mode' => $visual],
                 };
+                // Blank editor values weren't supplied, so they read as null like any other unset surface property.
+                $surface = array_filter($surface, fn(mixed $value) => $value !== null && $value !== '');
                 $option['icon'] = $visual === 'icon' ? ($option['icon'] ?? null) : null;
                 $option['imageUrl'] = $visual === 'image' ? ($option['imageUrl'] ?? '') : '';
                 $option['color'] = null;

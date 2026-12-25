@@ -200,6 +200,9 @@ try {
     check($resolved['surface']['radius'] === 0, 'Zero metadata lost.');
     check($resolved['icon'] === null && $resolved['imageUrl'] === '', 'Inactive visual metadata leaked into rendering.');
     check($raw['icon'] === 'star' && $raw['imageUrl'] === '/old.png', 'Inactive editor metadata was erased.');
+    $rounded = ButtonBox::$plugin->getOptions()->normalizeOptions([['label' => 'Rounded', 'value' => 'rounded', 'visualType' => 'shape', 'surfaceValue' => '8', 'surfaceSecondary' => '']])[0];
+    $roundedSurface = (new VisualChoice(['options' => [$rounded]]))->normalizeValue('rounded', null)->surface;
+    check($roundedSurface->radius === 8.0 && $roundedSurface->aspectRatio === null, 'A blank editor aspect ratio was not read as null.');
 
     $html = (new VisualChoice(['options' => [['label' => 'A', 'value' => 'a', 'default' => '', 'disabled' => '']]]))->getOptionEditorHtml();
     check(str_contains($html, 'data-bb-row-template') && str_contains($html, '<pk-editable-table'), 'Editable option table not rendered.');
