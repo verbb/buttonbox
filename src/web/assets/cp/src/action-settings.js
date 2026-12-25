@@ -1,3 +1,4 @@
+import { showDialog } from './dialog-layer.js';
 import { syncKitValues, trackSetupChanges } from './kit-values.js';
 import '@verbb/plugin-kit-web/components/dialog.js';
 import '@verbb/plugin-kit-web/components/field.js';
@@ -178,7 +179,7 @@ Craft.ButtonBoxActionSettings = Garnish.Base.extend({
         }
         cell.dialog.label = Craft.t('buttonbox', 'Edit action: {label}', { label: this.rows.find((row) => row._id === id)?.label || t('Action') });
         await cell.dialog.updateComplete;
-        if (cell.dialog.isConnected) await cell.dialog.show();
+        await showDialog(cell.dialog);
     },
 
     readRows: function() {

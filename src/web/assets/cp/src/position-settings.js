@@ -1,4 +1,5 @@
 import { applyPresetSettings } from './preset-settings.js';
+import { showDialog } from './dialog-layer.js';
 import { syncKitValues, trackSetupChanges } from './kit-values.js';
 import { restorePreviewSelection } from './preview-selection.js';
 import '@verbb/plugin-kit-web/components/dialog.js';
@@ -113,7 +114,7 @@ Craft.ButtonBoxPositionSettings = Garnish.Base.extend({
         $(this.presetDialog).find('[data-bb-preset-help="empty"]').toggle(empty);
         $(this.presetDialog).find('[data-bb-preset-help="filled"]').toggle(!empty);
         await this.presetDialog.updateComplete;
-        if (this.presetDialog.isConnected) await this.presetDialog.show();
+        await showDialog(this.presetDialog);
     },
 
     applyPreset: function(preset) {

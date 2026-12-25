@@ -16,6 +16,7 @@ Run the standalone JavaScript checks with Node.js:
 ```shell
 node --experimental-default-type=module tests/visual-options.mjs
 node --experimental-default-type=module tests/position-navigation.mjs
+node --experimental-default-type=module tests/dialog-layer.mjs
 ```
 
 For browser checks, install Playwright CLI and a supported browser, then start a disposable fixture:

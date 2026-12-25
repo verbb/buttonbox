@@ -1,3 +1,4 @@
+import { showDialog } from './dialog-layer.js';
 import { syncKitValues, trackSetupChanges } from './kit-values.js';
 import { restorePreviewSelection } from './preview-selection.js';
 import '@verbb/plugin-kit-web/components/dialog.js';
@@ -90,7 +91,7 @@ Craft.ButtonBoxRatingSettings = Garnish.Base.extend({
             });
         }
         await this.presetDialog.updateComplete;
-        if (this.presetDialog.isConnected) await this.presetDialog.show();
+        await showDialog(this.presetDialog);
     },
 
     schedulePreview: function() {

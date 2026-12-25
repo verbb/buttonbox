@@ -6,6 +6,7 @@ import '@verbb/plugin-kit-web/components/select/pk-option.js';
 import '@verbb/plugin-kit-web/components/image-browser/pk-image-browser.js';
 import { getCustomCellSlotName, nextRowId } from '@verbb/plugin-kit-web/components/editable-table/pk-editable-table.js';
 import { chooseAssetImage } from './asset-image.js';
+import { showDialog } from './dialog-layer.js';
 import { optionFormValues, changeVisualType, shapeName, shapeValues } from './visual-options.js';
 
 const translate = (message) => Craft.t('buttonbox', message);
@@ -284,7 +285,7 @@ export class OptionTable {
         const row = this.rows.find((item) => item._id === cell.id);
         dialog.label = Craft.t('buttonbox', 'Edit option: {label}', { label: row?.label || translate('Option') });
         await dialog.updateComplete;
-        if (dialog.isConnected && !dialog.open) await dialog.show();
+        await showDialog(dialog);
     }
 
     syncSubmission() {

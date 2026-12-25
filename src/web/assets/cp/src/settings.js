@@ -5,3 +5,6 @@ import './position-settings.js';
 import './width-settings.js';
 import './rating-settings.js';
 import './action-settings.js';
+import { watchTableMenus } from './dialog-layer.js';
+
+watchTableMenus();
