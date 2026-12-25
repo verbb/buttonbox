@@ -57,7 +57,7 @@ The option’s category metadata, for templates and integrations.
 
 **Type:** `String`
 
-A simple colour cue for the option.
+A simple colour cue for the option. An option that uses the **Colour** type returns that colour here too.
 :::
 
 ::: reference

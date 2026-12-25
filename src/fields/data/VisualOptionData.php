@@ -1,6 +1,7 @@
 <?php
 namespace verbb\buttonbox\fields\data;
 
+use craft\validators\ColorValidator;
 use craft\web\twig\AllowedInSandbox;
 
 class VisualOptionData extends OptionData
@@ -11,6 +12,20 @@ class VisualOptionData extends OptionData
     private static function _nullableString(mixed $value): ?string
     {
         return $value === null || $value === '' ? null : (string)$value;
+    }
+
+    private static function _validColor(mixed $value): ?string
+    {
+        // Fields create these for every option they read, so share the validator.
+        static $validator = new ColorValidator();
+
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+
+        $color = ColorValidator::normalizeColor($value);
+
+        return $validator->validate($color) ? $color : null;
     }
 
 
@@ -60,5 +75,11 @@ class VisualOptionData extends OptionData
         $this->disabled = (bool)($metadata['disabled'] ?? false);
         $this->explanation = self::_nullableString($metadata['explanation'] ?? null);
         $this->surface = new VisualSurfaceData($metadata['surface'] ?? []);
+
+        // Saving field settings moves a plain colour into the surface, so keep it readable here too.
+        // Craft tints an icon with this colour, so leave out one that was only meant for the surface behind it.
+        if ($this->color === null && $this->icon === null && $this->surface->mode === 'solid') {
+            $this->color = self::_validColor($this->surface->value);
+        }
     }
 }

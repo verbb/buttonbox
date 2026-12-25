@@ -61,7 +61,7 @@ A Craft system icon identifier, a configured custom-gallery reference such as `@
 
 **Type:** `string|null`
 
-An optional simple colour cue. Structured surfaces use the separate `surface` property.
+An optional simple colour cue. An option that uses the **Colour** type returns that colour here too. Other structured surfaces, such as gradients, use the separate `surface` property.
 :::
 
 ::: reference

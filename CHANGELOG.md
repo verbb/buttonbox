@@ -21,6 +21,7 @@
 - Fixed shape options saved from the field settings without an aspect ratio returning an empty `aspectRatio` in templates and GraphQL instead of `null`.
 - Fixed Position fields indexing their label for search in the language of whoever ran the queue, which made searches miss entries. Run `php craft resave/entries --update-search-index` to update existing entries.
 - Fixed querying legacy Stars fields by `:empty:` or `:notempty:` failing on PostgreSQL.
+- Fixed `option.color` being empty in templates and GraphQL for options that use the **Colour** type, including older options whose colour disappeared after their field’s settings were saved.
 - Fixed clearing a legacy Stars field from a front-end form, GraphQL or `resave/entries` storing a blank value, which broke queries on PostgreSQL. Run `php craft resave/entries` to clear blank values that are already stored.
 - Fixed Visual Choice and Visual Multi-Choice fields with many options rendering slowly when they use the Dropdown presentation or show option tooltips.
 - Fixed Visual Choice and Visual Multi-Choice fields that use gallery icons rendering slowly when many are shown on one page, such as element indexes with inline editing.

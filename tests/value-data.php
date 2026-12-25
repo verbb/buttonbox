@@ -252,4 +252,22 @@ $suite->test('Published Twig examples render owned field values', function() use
     }
     $suite->same(13, $count);
 });
+$suite->test('An option’s colour is still readable once saving moves it into the surface', function() use ($suite, $existing) {
+    // The settings editor submits a plain colour as its Colour type.
+    $saved = new VisualMultiChoice(['options' => [
+        ['label' => 'Red', 'value' => 'red', 'visualType' => 'solid', 'surfaceValue' => '#dc2626'],
+        ['label' => 'Fade', 'value' => 'fade', 'visualType' => 'gradient', 'surfaceValue' => '#dc2626', 'surfaceSecondary' => '#ffffff'],
+        ['label' => 'Plain', 'value' => 'plain'],
+    ]]);
+    $values = $saved->normalizeValue(['red', 'fade', 'plain'], $existing);
+    $suite->same(['#dc2626', null, null], array_map(fn(VisualOptionData $option) => $option->color, iterator_to_array($values)));
+    $suite->same(['mode' => 'solid', 'value' => '#dc2626'], $values[0]->surface->serialize());
+    $suite->same('#dc2626', (new VisualChoice(['options' => $saved->options]))->normalizeValue('red', $existing)->color);
+    $icon = new VisualChoice(['options' => [['label' => 'Sun', 'value' => 'sun', 'icon' => 'sun', 'surface' => ['mode' => 'solid', 'value' => '#ffffff']]]]);
+    $suite->check(!str_contains($icon->getPreviewHtml($icon->normalizeValue('sun', $existing), $existing), '#ffffff'), 'An icon was tinted with the colour behind it.');
+    // An explicit colour wins, and stored settings keep their own shape.
+    $suite->same('#000000', (new VisualOptionData('Both', 'both', true, true, null, '#000000', ['surface' => ['mode' => 'solid', 'value' => '#ffffff']]))->color);
+    $suite->same(null, $saved->options[0]['color'] ?? null);
+});
+
 $suite->finish();
