@@ -459,9 +459,13 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
             return;
         }
 
-        if (!$this->projectSet || ButtonBox::$plugin->getOptions()->getProjectSet($this->projectSet) === null) {
-            $this->addError('projectSet', Craft::t('buttonbox', 'Select an available option set.'));
+        if ($this->projectSet && ButtonBox::$plugin->getOptions()->getProjectSet($this->projectSet) !== null) {
+            return;
         }
+
+        $this->addError('projectSet', isset(ButtonBox::$plugin->getSettings()->optionSets[(string)$this->projectSet])
+            ? Craft::t('buttonbox', 'The option set “{handle}” in `config/buttonbox.php` must define an options array.', ['handle' => $this->projectSet])
+            : Craft::t('buttonbox', 'Select an available option set.'));
     }
 
     public function validateVisualOptions(): void

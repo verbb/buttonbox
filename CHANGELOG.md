@@ -62,6 +62,7 @@
 - Fixed Visual Choice, Visual Multi-Choice, Position, Width, Action Links and Rating field settings showing no options, actions or preview when admin changes aren’t allowed.
 - Fixed pressing Escape in the Edit option, Edit action and Browse presets dialogs, or in a table row’s actions menu, also closing field settings opened in a slideout.
 - Fixed the Option Sets settings page erroring in Dev Mode, and General Settings failing to save with no explanation, when `config/buttonbox.php` defines an option set without an `options` array.
+- Fixed pages failing to load when a field uses an option set whose `options` in `config/buttonbox.php` isn’t an array. If `options` is missing or isn’t an array, the field now shows no options, and its settings can’t be saved while it uses that set.
 - Fixed duplicating an option set saving it under a handle generated from its name, rather than the unique handle shown, so a second copy of the same set failed to save.
 - Fixed typing in the options table of Visual Choice and Visual Multi-Choice field settings and option sets becoming slow with many options.
 - Fixed the “Choose asset…” button not responding in Safari when the options table had been scrolled.

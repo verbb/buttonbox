@@ -173,6 +173,15 @@ try {
         check($configuredField->resolveOptions()[0]['value'] === 'config' && $configuredField->validate(['projectSet']), 'A config-file set did not resolve.');
         check(ButtonBox::$plugin->getOptions()->getProjectSet($uid)['label'] === $set->name, 'A project set did not resolve alongside config-file sets.');
 
+        // Pages must keep loading while a config-file set is malformed, but settings must not save against it.
+        foreach (['brand', 5, null] as $malformed) {
+            ButtonBox::$plugin->getSettings()->optionSets = ['buttonBoxMalformed' => ['label' => 'Malformed', 'options' => $malformed]];
+            $malformedField = new VisualChoice(['optionSource' => 'projectSet', 'projectSet' => 'buttonBoxMalformed']);
+            check($malformedField->resolveOptions() === [] && $malformedField->normalizeValue('gone', null)->valid === false, 'A malformed config-file set offered options.');
+            check(!isset(ButtonBox::$plugin->getOptions()->getProjectSets()['buttonBoxMalformed']), 'A malformed config-file set reached the settings script.');
+            check(!$malformedField->validate(['projectSet']) && str_contains((string)$malformedField->getFirstError('projectSet'), 'config/buttonbox.php'), 'A field was saved against a malformed config-file set.');
+        }
+
         // A config-file set without options can't be saved past, so its error must say where to fix it.
         $broken = clone ButtonBox::$plugin->getSettings();
         $broken->optionSets = ['buttonBoxBroken' => ['label' => 'Broken']];

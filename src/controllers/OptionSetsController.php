@@ -51,14 +51,14 @@ class OptionSetsController extends Controller
             if ($configuredHandle !== null) {
                 $definition = $configuredSets[$configuredHandle] ?? null;
 
-                if (!$definition) {
+                if (!is_array($definition)) {
                     throw new NotFoundHttpException();
                 }
 
                 $optionSet = new OptionSet([
                     'name' => $definition['label'] ?? $configuredHandle,
                     'handle' => $configuredHandle,
-                    'options' => $definition['options'] ?? [],
+                    'options' => is_array($definition['options'] ?? null) ? $definition['options'] : [],
                 ]);
             }
 

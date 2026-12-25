@@ -135,7 +135,8 @@ class Options extends Component
 
     public function getProjectSets(): array
     {
-        $sets = ButtonBox::$plugin->getSettings()->optionSets;
+        // Settings reports malformed config-file sets, so they're only left out here.
+        $sets = array_filter(ButtonBox::$plugin->getSettings()->optionSets, fn(mixed $set) => is_array($set) && is_array($set['options'] ?? null));
 
         foreach (ButtonBox::$plugin->getOptionSets()->getAll() as $uid => $set) {
             $sets[$uid] = array_merge($set->toConfig(), ['label' => $set->name]);
@@ -156,7 +157,7 @@ class Options extends Component
 
         $set = ButtonBox::$plugin->getSettings()->optionSets[$handle] ?? null;
 
-        return is_array($set) ? $set : null;
+        return is_array($set) && is_array($set['options'] ?? null) ? $set : null;
     }
 
     public function normalizeOptions(array $options): array
