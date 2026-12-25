@@ -20,12 +20,12 @@ If the provider stops returning a stored identity, the field retains that value 
 
 ## Handling Context
 
-The event supplies the current field value and an element when one is available. Handle a null element: options can be resolved during field inspection or settings previews without an entry context. Keep the listener safe to call more than once and avoid changing content while supplying choices.
+The event supplies the current field value and an element when one is available. Handle a null element, as options are also resolved without an entry. For example, that happens when an entry type’s card preview includes the field, or when someone builds a condition with a Visual Multi-Choice field. Keep the listener safe to call more than once and avoid changing content while supplying choices.
 
-Dynamic options are supplied through PHP events, not Twig templates. The settings preview cannot provide an entry context, so verify any context-dependent choices while editing an entry. See the [event payload table](events.md#the-definevisualoptions-event) for property types and timing.
+Dynamic options are supplied through PHP events, not Twig templates. The preview in the field’s settings doesn’t load dynamic options, so check the choices while editing an entry. See the [event payload table](events.md#the-definevisualoptions-event) for property types and timing.
 
 ## Checking the Result
 
 Open an entry containing the field and confirm the expected labels and visuals appear. Select a choice, save the entry and reopen it to check that the stored identity still resolves. For Visual Multi-Choice, also check the configured minimum and maximum selections.
 
-Test an empty optional field and a stored value that the provider no longer returns. If the choices depend on the element, check representative entries and a field-settings preview so the null-context path is covered too.
+Test an empty optional field and a stored value that the provider no longer returns. If the choices depend on the element, check representative entries. Then select the field under **Card Attributes** in the entry type’s settings and look at the card preview there, so the listener also runs without an element.
