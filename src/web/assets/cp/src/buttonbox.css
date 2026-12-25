@@ -578,7 +578,7 @@
     align-items: center;
 }
 
-/* An out-of-range warning takes its own line above the symbols. */
+/* An unavailable stored rating’s warning takes its own line above the symbols. */
 .buttonbox-rating > [data-rating-invalid] {
     flex-basis: 100%;
     margin-block: 0 4px;

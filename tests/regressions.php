@@ -367,6 +367,13 @@ $suite->test('Ratings above the maximum show as unavailable instead of full', fu
     $hidden = $dom($field->getInputHtml(8, null))->query('//input[@type="hidden"]')->item(0);
     $suite->same('8', $hidden->getAttribute('value'));
     $suite->same('8', $hidden->getAttribute('data-bb-fallback'));
+    // A fraction kept after a Number field was switched to Rating can't be shown as a rating either.
+    foreach ([4.5, '4.5'] as $fraction) {
+        $xpath = $dom($html = $field->getInputHtml($fraction, null));
+        $suite->check(str_contains($html, 'Unavailable: 4.5'), 'A fractional Rating did not warn that it is unavailable.');
+        $suite->same(0, $xpath->query('//*[contains(@class, "is-selected")]')->length, 'A fractional Rating lit symbols.');
+        $suite->same('4.5', $xpath->query('//input[@type="hidden"]')->item(0)->getAttribute('value'));
+    }
     $xpath = $dom($html = $field->getInputHtml(3, null));
     $suite->check(!str_contains($html, 'Unavailable:'), 'An in-range Rating showed a warning.');
     $suite->same(3, $xpath->query('//*[contains(@class, "is-selected")]')->length);

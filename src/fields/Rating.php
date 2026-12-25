@@ -267,8 +267,8 @@ class Rating extends Field implements
             'describedBy' => $this->describedBy,
             'value' => $value,
             'max' => $this->max,
-            // A stored rating outside the range, such as one saved before the maximum was lowered.
-            'invalid' => is_int($value) && ($value < 1 || $value > $this->max),
+            // A stored rating the control can't show, such as one saved before the maximum was lowered, or a fraction kept from a Number field.
+            'invalid' => is_int($value) ? $value < 1 || $value > $this->max : is_float($value) || is_string($value),
             'clearable' => !$static && !$this->required,
             'showClearButton' => $this->showClearButton,
             'symbol' => $this->symbol,
