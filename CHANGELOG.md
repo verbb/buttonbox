@@ -6,6 +6,7 @@
 - Fixed field settings, option sets and Rating presets losing their options, actions or colours when saved before the settings script had loaded.
 - Fixed Action Links placements in Content Block fields being removed when the field was saved while Button Box was disabled. Updating rewrites affected fields in project config, so commit the resulting YAML changes.
 - Fixed fields showing the saved choice but holding an unsaved one after using the browser’s Back button, which could save the wrong value on global sets.
+- Fixed Position fields throwing an error, or losing their value on the next save, when given a list value, such as from a front-end form or after switching a multi-choice field to Position.
 - Fixed Visual Choice and Visual Multi-Choice fields switched from Custom to Dynamic (PHP) passing their hidden custom options to the provider, which could bring back old choices and defaults. Entries that still store one of those old values now show it as unavailable.
 - Fixed cached templates showing an option set’s old options after the set was changed.
 - Fixed Visual Choice and Visual Multi-Choice fields losing their default on a new global set deployed together with its option set.

@@ -249,6 +249,11 @@ class Position extends BaseChoiceField implements InlineEditableFieldInterface, 
             $value = $value->value;
         }
 
+        // Front-end forms can post a single choice with array syntax. Use its first item, like Width and Craft's option fields.
+        if (is_array($value)) {
+            $value = $value ? reset($value) : '';
+        }
+
         if (is_string($value) && str_starts_with($value, 'base64:')) {
             $value = base64_decode(substr($value, 7), true);
         } elseif ($value === '__blank__') {

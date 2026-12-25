@@ -48,6 +48,7 @@ $existing = new Entry(['id' => 123, 'siteSettingsId' => 123]);
 $existing->setIsFresh(false);
 positionAssert($field->normalizeValue(null, $existing)->value === null, 'An existing empty value must not receive a default.');
 positionAssert($field->normalizeValue('', null)->value === null, 'Explicitly empty input must stay empty.');
+positionAssert($field->normalizeValue(['custom-10'], null)->value === 'custom-10' && $field->normalizeValue(['base64:' . base64_encode('custom-10')], null)->value === 'custom-10' && $field->normalizeValue([], null)->value === null, 'Array input did not use its first item.');
 $html = $field->getInputHtml($value, null);
 positionAssert(substr_count($html, 'type="radio"') === 16 && str_contains($html, 'data-columns="8"'), 'Custom input geometry is incorrect.');
 positionAssert(str_contains($html, 'is-disabled'), 'Disabled cells disappeared from the input.');
