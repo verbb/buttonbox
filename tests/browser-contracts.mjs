@@ -318,6 +318,71 @@ for (const engine of engines.split(',')) {
             await page.waitForFunction(() => ![...document.querySelectorAll('pk-tooltip[for]')].some((tooltip) => tooltip.open));
         }
     });
+    await test('option table edits keep submitted rows current with one settings pass per edit', async (page) => {
+        await page.goto(new URL('settings.html', url).href);
+        await page.waitForFunction(() => document.querySelectorAll('[data-bb-kit-values]').length === 5);
+        for (const [formName, selector, dataKey] of [['visual', '.buttonbox-visual-settings', 'buttonboxSettings'], ['position', '.buttonbox-position-settings', 'buttonboxPositionSettings']]) {
+            const form = page.locator(`#settings-${formName}`);
+            const table = form.locator('[data-bb-table]');
+            // Count settings passes (Kit mirrors, appearance and the preview timer) per table edit.
+            await page.evaluate(([name, container, key]) => {
+                const settings = $(`#settings-${name} ${container}`).data(key);
+                const schedule = settings.schedulePreview;
+                settings.passes = 0;
+                settings.schedulePreview = function(...args) {
+                    this.passes++;
+                    return schedule.apply(this, args);
+                };
+            }, [formName, selector, dataKey]);
+            const passes = () => page.evaluate(([name, container, key]) => $(`#settings-${name} ${container}`).data(key).passes, [formName, selector, dataKey]);
+            // The submitted option inputs must match the table's rows, in order, after every edit.
+            const check = async (message) => {
+                const state = await page.evaluate(([name, container, key]) => {
+                    const element = document.querySelector(`#settings-${name}`);
+                    const rows = $(`#settings-${name} ${container}`).data(key).optionTable.readRows();
+                    const prefix = `types[${name}][options][`;
+                    const expected = rows.flatMap((row, index) => Object.entries(row).map(([field, value]) => [`${prefix}${index}][${field}]`, typeof value === 'boolean' ? (value ? '1' : '') : String(value ?? '')]));
+                    const options = (entries) => entries.filter(([field]) => field.startsWith(prefix));
+                    return {
+                        expected,
+                        native: options([...new FormData(element)]),
+                        serialized: options($(element).serializeArray().map(({ name: field, value }) => [field, value])),
+                        labels: rows.map((row) => row.label),
+                        dirty: $(element).data('initialSerializedValue') !== $(element).serialize(),
+                    };
+                }, [formName, selector, dataKey]);
+                assert.deepEqual(state.native, state.expected, `${message}: submitted ${formName} options differ from the table`);
+                assert.deepEqual(state.serialized, state.expected, `${message}: serialized ${formName} options differ from the table`);
+                assert.ok(state.dirty, `${message}: the ${formName} edit was not detected as unsaved`);
+                return state.labels;
+            };
+            const firstLabel = await page.evaluate(([name, container, key]) => $(`#settings-${name} ${container}`).data(key).optionTable.readRows()[0].label, [formName, selector, dataKey]);
+            await table.locator(`pk-input[aria-label="Label, ${firstLabel}"]`).click();
+            await page.keyboard.press('End');
+            await page.keyboard.type('X');
+            assert.equal(await passes(), 1, `Typing one ${formName} label character ran more than one settings pass`);
+            assert.equal((await check('typing a label'))[0], `${firstLabel}X`);
+            await page.keyboard.press('Tab');
+            await page.keyboard.type('Y');
+            await check('typing a value');
+            await table.getByRole('button', { name: formName === 'visual' ? 'Add an option' : 'Add a position', exact: true }).click();
+            await table.locator('pk-input[aria-label^="Label, "]').last().click();
+            await page.keyboard.type('Added');
+            let labels = await check('adding a row');
+            assert.equal(labels.at(-1), 'Added');
+            await table.getByRole('button', { name: 'Actions for Added', exact: true }).click();
+            await page.getByRole('menuitem', { name: 'Move up' }).filter({ visible: true }).click();
+            labels = await check('moving a row');
+            assert.equal(labels.at(-2), 'Added');
+            await table.getByRole('button', { name: `Delete ${labels[1]}`, exact: true }).click();
+            const remaining = await check('deleting a row');
+            assert.deepEqual(remaining, [labels[0], ...labels.slice(2)]);
+            await table.getByRole('checkbox', { name: 'Default, Added', exact: true }).press('Space');
+            const defaults = await page.evaluate(([name, container, key]) => $(`#settings-${name} ${container}`).data(key).optionTable.readRows().map((row) => row.default), [formName, selector, dataKey]);
+            assert.deepEqual(defaults, remaining.map((label) => label === 'Added'), `Choosing a ${formName} default did not reach the table`);
+            await check('choosing a default');
+        }
+    });
     await test('optional single choices clear, and hover previews follow the pointer', async (page) => {
         const value = (name) => page.evaluate((key) => [...new FormData(document.querySelector('#fixture'))].filter(([field]) => field === key).map(([, entry]) => entry), name);
         const clear = (id) => page.locator(`#${id}`).getByRole('button', { name: 'Clear selection', exact: true });

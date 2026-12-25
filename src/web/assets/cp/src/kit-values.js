@@ -3,14 +3,16 @@ export function syncKitValues($container) {
     let $values = $container.children('[data-bb-kit-values]');
     if (!$values.length) $values = $('<div hidden data-bb-kit-values/>').appendTo($container);
     $values.empty();
-    $container.find('[name]').each((index, control) => {
-        if (!control.localName.startsWith('pk-') || control.matches(':disabled')) return;
-        if ($(control).closest('[data-bb-preview], [data-actions-preview]').length) return;
+    // Native controls submit themselves. Leaving them to the selector skips each option row's hidden
+    // inputs, which would otherwise make every edit walk thousands of elements in long option lists.
+    for (const control of $container[0].querySelectorAll('[name]:not(input):not(select):not(textarea):not(button)')) {
+        if (!control.localName.startsWith('pk-') || control.matches(':disabled')) continue;
+        if (control.closest('[data-bb-preview], [data-actions-preview]')) continue;
         $('<input/>', {
             type: 'hidden', name: control.getAttribute('name'),
             value: control.localName === 'pk-lightswitch' ? (control.checked ? '1' : '0') : control.value,
         }).appendTo($values);
-    });
+    }
 }
 
 // Craft records its unsaved-changes baseline before settings scripts build their submitted inputs

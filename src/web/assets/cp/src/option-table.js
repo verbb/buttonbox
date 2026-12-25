@@ -294,17 +294,29 @@ export class OptionTable {
     }
 
     syncSubmission() {
+        // This runs on every keystroke, so reuse the ordered hidden inputs and only write the names
+        // and values that differ. Rebuilding every row's inputs made typing slow in long option lists.
+        const values = this.$values[0];
+        const inputs = values.children;
         const fragment = document.createDocumentFragment();
+        let position = 0;
         this.readRows().forEach((row, index) => {
             Object.entries(row).forEach(([key, value]) => {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = `${this.name}[${index}][${key}]`;
-                input.value = typeof value === 'boolean' ? (value ? '1' : '') : String(value ?? '');
-                fragment.append(input);
+                let input = inputs[position++];
+                if (!input) {
+                    input = document.createElement('input');
+                    input.type = 'hidden';
+                    fragment.append(input);
+                }
+                const name = `${this.name}[${index}][${key}]`;
+                const string = typeof value === 'boolean' ? (value ? '1' : '') : String(value ?? '');
+                if (input.name !== name) input.name = name;
+                if (input.value !== string) input.value = string;
             });
         });
-        this.$values.empty().append(fragment);
+        // Rows were removed: drop the trailing inputs. New inputs only exist when rows were added.
+        while (inputs.length > position) inputs[inputs.length - 1].remove();
+        values.append(fragment);
     }
 
     changed() {

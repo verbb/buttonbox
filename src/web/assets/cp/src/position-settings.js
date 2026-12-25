@@ -29,7 +29,8 @@ Craft.ButtonBoxPositionSettings = Garnish.Base.extend({
             this.schedulePreview();
         });
         this.addListener(this.$container, 'input change', (event) => {
-            if (!$(event.target).closest('[data-bb-preview]').length) this.schedulePreview();
+            // The option table re-dispatches input and change after its pk-change, which OptionTable already reports.
+            if (!$(event.target).closest('[data-bb-preview], [data-bb-table]').length) this.schedulePreview();
         });
         this.observer = new MutationObserver(() => {
             if (!this.$container[0].isConnected) this.destroy();

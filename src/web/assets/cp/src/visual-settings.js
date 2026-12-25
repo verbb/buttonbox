@@ -30,7 +30,7 @@ Craft.ButtonBoxVisualSettings = Garnish.Base.extend({
         this.addListener(this.$container, 'click', (event) => this.handleClick(event));
         this.addListener(this.$container, 'change input', (event) => this.handleChange(event));
         this.initAppearance();
-        this.optionTable = new OptionTable(this.$container, this.config, () => this.schedulePreview());
+        this.optionTable = new OptionTable(this.$container, this.config, () => this.schedulePreview(true));
         this.updateSource();
         this.updatePresentation();
         this.schedulePreview();
@@ -226,7 +226,8 @@ Craft.ButtonBoxVisualSettings = Garnish.Base.extend({
 
     handleChange: function(event) {
         const $target = $(event.target);
-        if ($target.closest('[data-bb-preview]').length) return;
+        // The option table re-dispatches input and change after its pk-change, which OptionTable already reports.
+        if ($target.closest('[data-bb-preview], [data-bb-table]').length) return;
         this.updateSource();
         this.updatePresentation();
         this.schedulePreview();
@@ -269,12 +270,25 @@ Craft.ButtonBoxVisualSettings = Garnish.Base.extend({
         this.$container.find('[data-bb-status]').text(Craft.t('buttonbox', message));
     },
 
-    schedulePreview: function() {
+    schedulePreview: function(rowsChanged = false) {
         clearTimeout(this.timer);
-        this.updateAppearance();
+        // Option rows only affect the appearance panel through image visuals, and refreshing it reads
+        // every row, so option table edits refresh it with the preview rather than on each keystroke.
+        if (rowsChanged) {
+            this.appearanceStale = true;
+        } else {
+            this.appearanceStale = false;
+            this.updateAppearance();
+        }
         syncKitValues(this.$container);
         const version = ++this.request;
-        this.timer = setTimeout(() => this.updatePreview(version), 250);
+        this.timer = setTimeout(() => {
+            if (this.appearanceStale) {
+                this.appearanceStale = false;
+                this.updateAppearance();
+            }
+            this.updatePreview(version);
+        }, 250);
     },
 
     updatePreview: async function(version) {

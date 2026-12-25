@@ -59,6 +59,7 @@
 - Fixed pressing Escape in the Edit option, Edit action and Browse presets dialogs, or in a table row’s actions menu, also closing field settings opened in a slideout.
 - Fixed the Option Sets settings page erroring in Dev Mode, and General Settings failing to save with no explanation, when `config/buttonbox.php` defines an option set without an `options` array.
 - Fixed duplicating an option set saving it under a handle generated from its name, rather than the unique handle shown, so a second copy of the same set failed to save.
+- Fixed typing in the options table of Visual Choice and Visual Multi-Choice field settings and option sets becoming slow with many options.
 - Fixed the “Choose asset…” button not responding in Safari when the options table had been scrolled.
 - Fixed keyboard focus being lost after choosing an image asset for a visual option or action.
 - Fixed the custom angle box closing while an angle was being typed in an option’s settings.
