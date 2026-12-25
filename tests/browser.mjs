@@ -10,10 +10,9 @@ async (page) => {
     const choose = async (id, label) => {
         await page.locator('#' + id).scrollIntoViewIfNeeded();
         await settle();
-        const trigger = page.locator('#' + id).getByRole('button');
-        const panelId = await trigger.getAttribute('aria-controls');
+        const trigger = page.locator('#' + id).getByRole('combobox');
         await trigger.click();
-        const option = page.getByRole('option', { name: label, exact: true }).and(page.locator(`[id^="${panelId}-option-"]`));
+        const option = page.locator('#' + id).getByRole('option', { name: label, exact: true });
         await option.click();
         await option.waitFor({ state: 'hidden' });
     };

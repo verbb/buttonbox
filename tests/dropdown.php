@@ -70,8 +70,7 @@ foreach ([[], ['label' => 'Theme'], ['label' => '__blank__']] as $config) {
     $placement = new CustomField(new VisualChoice(['name' => 'Colour or text size', 'handle' => 'dropdownTest', 'presentation' => 'dropdown', 'options' => $options]), $config);
     $label = ($config['label'] ?? '') === 'Theme' ? 'Theme' : 'Colour or text size';
     $dom = dropdownDom($placement->getField()->getInputHtml('small', null));
-    dropdownCheck($dom->query('//pk-select')->item(0)->getAttribute('aria-label') === $label . ': Small', 'The Dropdown lost its accessible name.');
-    dropdownCheck($dom->query('//buttonbox-dropdown')->item(0)->getAttribute('data-label') === $label, 'The Dropdown script would lose the accessible name.');
+    dropdownCheck($dom->query('//pk-select')->item(0)->getAttribute('aria-label') === $label, 'The Dropdown lost its accessible name.');
 }
 
 $cleared = $field->normalizeValue('', null);

@@ -37,10 +37,9 @@ for (const engine of engines.split(',')) {
     const select = async (page, id, label) => {
         await page.locator(`#${id}`).scrollIntoViewIfNeeded();
         await settle(page);
-        const trigger = page.locator(`#${id}`).getByRole('button');
-        const panelId = await trigger.getAttribute('aria-controls');
+        const trigger = page.locator(`#${id}`).getByRole('combobox');
         await trigger.click();
-        const option = page.getByRole('option', { name: label, exact: true }).and(page.locator(`[id^="${panelId}-option-"]`));
+        const option = page.locator(`#${id}`).getByRole('option', { name: label, exact: true });
         await option.click();
         await option.waitFor({ state: 'hidden' });
     };
@@ -943,7 +942,7 @@ for (const engine of engines.split(',')) {
         await settle(page);
         await select(page, 'dropdown', 'Beta');
         assert.deepEqual(await page.evaluate(() => window.events.map(([type]) => type)), ['input', 'change']);
-        await page.locator('#dropdown').getByRole('button').click();
+        await page.locator('#dropdown').getByRole('combobox').click();
         assert.equal(await page.getByRole('option', { name: /^Disabled/ }).getAttribute('aria-disabled'), 'true');
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => document.querySelector('#dropdown pk-select').matches(':focus-within'));
@@ -996,7 +995,7 @@ for (const engine of engines.split(',')) {
         // Without a Background, a Text colour is chosen for the page these labels sit on.
         assert.equal(await page.locator('#colourWidthPage .buttonbox-width-field__value').evaluate((label) => getComputedStyle(label).color), 'rgb(185, 28, 28)');
         for (const id of ['colourMenu', 'colourMenuSelection']) {
-            await page.locator(`#${id}`).getByRole('button').click();
+            await page.locator(`#${id}`).getByRole('combobox').click();
             await page.getByRole('option', { name: 'Body' }).filter({ visible: true }).waitFor();
             await settle(page);
             await check(`An option in the ${id} menu`, '.buttonbox-dropdown__option');
@@ -1141,7 +1140,7 @@ for (const engine of engines.split(',')) {
         await page.keyboard.press('Backspace');
         assert.deepEqual([await angle(), await direction.evaluate((select) => select.value)], ['90', 'custom']);
         // Choosing a named direction still closes the box.
-        await direction.getByRole('button').click();
+        await direction.getByRole('combobox').click();
         await page.getByRole('option', { name: 'Down right', exact: true }).click();
         assert.equal(await angle(), '135');
         assert.ok(await box.isHidden(), 'A named direction kept the angle box open');

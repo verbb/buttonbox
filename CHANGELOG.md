@@ -37,6 +37,8 @@
 - Fixed Width fields flickering and missing clicks in narrow columns.
 - Fixed visual choice labels being unreadable in the Tiles and Cards presentations when the field is narrow.
 - Fixed visual choice fields in the Tiles and Cards presentations showing two columns on narrow screens when set to one.
+- Fixed the Dropdown presentation choosing the wrong option when typing a name that contains a space.
+- Fixed menus, and the icon and image galleries in field settings, staying open after moving on with the Tab key.
 - Fixed options moving when the clear button appears in narrow fields.
 - Fixed long action labels covering the field beside them.
 - Fixed unreadable Dropdown menu options, unavailable choices and chosen Width samples when a field uses light text on a dark background.
@@ -55,6 +57,8 @@
 - Fixed Visual Multi-Choice colour swatches being cut off on element cards.
 - Fixed field errors, instructions, tips and warnings not being linked to the inputs for screen readers.
 - Fixed Visual Choice fields in the Dropdown presentation being announced as “__blank__” to screen readers when the field’s label is hidden.
+- Fixed the Dropdown presentation, and menus in field settings, not telling screen readers which option is chosen.
+- Fixed the Label and Value inputs in the options and actions tables having no name for screen readers.
 - Fixed Position fields not showing their tooltips on keyboard focus.
 - Fixed legacy Colours and Text Size fields keeping their previous accessible name after another option was chosen.
 - Fixed the accessible name of legacy Colours and Text Size fields showing HTML entities for labels with ampersands or quotes.
@@ -68,6 +72,10 @@
 - Fixed typing in the options table of Visual Choice and Visual Multi-Choice field settings and option sets becoming slow with many options.
 - Fixed the options table cutting off labels and values in narrow windows. The **Type** controls now wrap onto more lines when there isn’t room beside them.
 - Fixed the “Choose asset…” button not responding in Safari when the options table had been scrolled.
+- Fixed rows in the options and actions tables appearing in the wrong order, or the wrong row being deleted, when changed after a row was dragged.
+- Fixed keyboard focus being lost after deleting a row in the options and actions tables. Adding a row now moves focus to its first input.
+- Fixed colours pasted into field settings losing their last digit when they start with `#`.
+- Fixed the icon and image galleries running off the top of short windows, showing outline icons filled in, and losing letters typed in the search box after images failed to load.
 - Fixed keyboard focus being lost after choosing an image asset for a visual option or action.
 - Fixed the custom angle box closing while an angle was being typed in an option’s settings.
 - Fixed preset previews being cropped or unreadable for presets with many options or images.
