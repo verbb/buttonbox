@@ -2,6 +2,7 @@
 namespace verbb\buttonbox\fields;
 
 use verbb\buttonbox\ButtonBox;
+use verbb\buttonbox\base\ReadOnlySettingsTrait;
 use verbb\buttonbox\events\DefineVisualOptionsEvent;
 use verbb\buttonbox\fields\data\MultiVisualOptionData;
 use verbb\buttonbox\fields\data\OptionData;
@@ -68,6 +69,12 @@ abstract class BaseVisualOptionsField extends BaseChoiceField
         'swatch',
         'generated',
     ];
+
+
+    // Traits
+    // =========================================================================
+
+    use ReadOnlySettingsTrait;
 
 
     // Properties

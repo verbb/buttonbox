@@ -7,6 +7,7 @@ import '@verbb/plugin-kit-web/components/color-input.js';
 import '@verbb/plugin-kit-web/components/lightswitch.js';
 import '@verbb/plugin-kit-web/components/button.js';
 import { getCustomCellSlotName } from '@verbb/plugin-kit-web/components/editable-table/pk-editable-table.js';
+import { isReadOnly } from './read-only.js';
 
 Craft.ButtonBoxRatingSettings = Garnish.Base.extend({
     init: function(id) {
@@ -15,6 +16,7 @@ Craft.ButtonBoxRatingSettings = Garnish.Base.extend({
         this.$container.data('buttonboxRatingSettings', this);
         const setupComplete = trackSetupChanges(this.$container);
         this.config = this.$container.data('config');
+        this.readOnly = isReadOnly(this.$container);
         this.request = 0;
         this.previewSelection = {};
         this.initAppearance();
@@ -71,6 +73,7 @@ Craft.ButtonBoxRatingSettings = Garnish.Base.extend({
     },
 
     openPresets: async function() {
+        if (this.readOnly) return;
         if (!this.presetDialog) {
             const $dialog = $(this.$container.find('[data-bb-presets-template]').html()).appendTo(document.body);
             $dialog.find('.buttonbox-preset-card__preview input').remove();

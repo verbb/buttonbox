@@ -6,6 +6,7 @@ import '@verbb/plugin-kit-web/components/button.js';
 import { getCustomCellSlotName, nextRowId } from '@verbb/plugin-kit-web/components/editable-table/pk-editable-table.js';
 import { chooseAssetImage } from './asset-image.js';
 import { loadCatalog } from './option-table.js';
+import { isReadOnly, lockTable } from './read-only.js';
 
 const t = (message) => Craft.t('buttonbox', message);
 const defaults = { label: '', urlType: 'url', url: '', icon: '', imageUrl: '', imageAlt: '', iconPosition: 'start', style: 'default', newWindow: false };
@@ -21,6 +22,7 @@ Craft.ButtonBoxActionSettings = Garnish.Base.extend({
         this.template = this.$container.find('[data-actions-row]').html();
         this.cells = new Map();
         this.request = 0;
+        this.readOnly = isReadOnly(this.$container);
         this.table.columns = [
             { name: 'label', label: t('Label'), type: 'text' },
             { name: 'url', label: t('URL'), type: 'text' },
@@ -30,6 +32,7 @@ Craft.ButtonBoxActionSettings = Garnish.Base.extend({
         this.table.newRowDefaults = { ...defaults, visualType: 'none' };
         this.table.modifyRow = (row) => ({ title: String(row.label || t('Action')) });
         this.table.getRowMenuItems = () => [{ label: t('Edit action…'), icon: 'gear', action: 'edit' }];
+        if (this.readOnly) lockTable(this.table);
         this.handleMenu = (event) => {
             if (event.detail.action === 'edit') this.openDetails(event.detail.row._id);
         };
@@ -131,7 +134,7 @@ Craft.ButtonBoxActionSettings = Garnish.Base.extend({
         });
         cell.$parts.find('pk-image-browser').each((index, browser) => {
             browser.hidden = row.visualType !== browser.mode;
-            browser.disabled = browser.hidden;
+            browser.disabled = browser.hidden || this.readOnly;
             if (!browser.hidden) this.populateBrowser(cell, browser);
         });
         cell.$parts.find('[data-action-asset-image]').prop('hidden', row.visualType !== 'image');
@@ -163,7 +166,7 @@ Craft.ButtonBoxActionSettings = Garnish.Base.extend({
 
     openDetails: async function(id) {
         const cell = this.cells.get(id);
-        if (!cell) return;
+        if (!cell || this.readOnly) return;
         if (!cell.dialog) {
             const dialog = document.createElement('pk-dialog');
             dialog.className = 'buttonbox-option-dialog';

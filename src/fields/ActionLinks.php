@@ -1,6 +1,7 @@
 <?php
 namespace verbb\buttonbox\fields;
 
+use verbb\buttonbox\base\ReadOnlySettingsTrait;
 use verbb\buttonbox\models\ActionLinksConfig;
 use verbb\buttonbox\web\assets\cp\SettingsAsset;
 
@@ -39,6 +40,12 @@ class ActionLinks extends Field
     {
         return true;
     }
+
+
+    // Traits
+    // =========================================================================
+
+    use ReadOnlySettingsTrait;
 
 
     // Properties

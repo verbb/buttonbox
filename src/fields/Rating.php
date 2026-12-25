@@ -2,6 +2,7 @@
 namespace verbb\buttonbox\fields;
 
 use verbb\buttonbox\ButtonBox;
+use verbb\buttonbox\base\ReadOnlySettingsTrait;
 use verbb\buttonbox\web\assets\cp\ButtonBoxAsset;
 use verbb\buttonbox\web\assets\cp\SettingsAsset;
 
@@ -96,6 +97,12 @@ class Rating extends Field implements
         'circle',
         'diamond',
     ];
+
+
+    // Traits
+    // =========================================================================
+
+    use ReadOnlySettingsTrait;
 
 
     // Properties

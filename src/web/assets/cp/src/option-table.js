@@ -8,6 +8,7 @@ import { getCustomCellSlotName, nextRowId } from '@verbb/plugin-kit-web/componen
 import { chooseAssetImage } from './asset-image.js';
 import { showDialog } from './dialog-layer.js';
 import { optionFormValues, changeVisualType, shapeName, shapeValues } from './visual-options.js';
+import { isReadOnly, lockTable } from './read-only.js';
 
 const translate = (message) => Craft.t('buttonbox', message);
 
@@ -52,6 +53,7 @@ export class OptionTable {
         this.position = Boolean(config.position || config.width);
         this.cells = new Map();
         this.rows = [];
+        this.readOnly = isReadOnly($container);
         this.table.columns = [
             { name: 'label', label: translate('Label'), type: 'text' },
             { name: 'value', label: translate('Value'), type: 'value' },
@@ -64,6 +66,7 @@ export class OptionTable {
         this.table.getRowMenuItems = () => [
             { label: translate('Edit option…'), icon: 'gear', action: 'edit' },
         ];
+        if (this.readOnly) lockTable(this.table);
         this.handleRowMenu = (event) => {
             const cell = this.cells.get(event.detail.row._id);
             if (cell && event.detail.action === 'edit') this.openOption(cell);
@@ -107,6 +110,7 @@ export class OptionTable {
             replacement.newRowDefaults = previous.newRowDefaults;
             replacement.modifyRow = previous.modifyRow;
             replacement.getRowMenuItems = previous.getRowMenuItems;
+            if (this.readOnly) lockTable(replacement);
             previous.removeEventListener('pk-row-menu-select', this.handleRowMenu);
             previous.removeEventListener('pk-change', this.handleTableChange);
             for (const cell of this.cells.values()) this.disposeCell(cell);
@@ -250,7 +254,7 @@ export class OptionTable {
         cell.$details.find('[data-bb-disabled-details]').prop('hidden', !row.disabled);
         // Inactive form-associated controls must not block saving another visual type.
         cell.$controls.find('pk-input, pk-color-input, pk-select, pk-image-browser').each((index, input) => {
-            input.disabled = Boolean(input.closest('[data-bb-visual][hidden], [data-bb-disabled-details][hidden], [data-bb-custom-angle][hidden]'));
+            input.disabled = this.readOnly || Boolean(input.closest('[data-bb-visual][hidden], [data-bb-disabled-details][hidden], [data-bb-custom-angle][hidden]'));
         });
         const ratio = String(row.surfaceValue || '').split(':');
         cell.$visual.find('[data-bb-ratio]').each((index, input) => { input.value = ratio[index] || ''; });
@@ -268,6 +272,7 @@ export class OptionTable {
     }
 
     async openOption(cell) {
+        if (this.readOnly) return;
         if (!cell.dialog) {
             const dialog = document.createElement('pk-dialog');
             dialog.className = 'buttonbox-option-dialog';

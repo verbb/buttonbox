@@ -370,4 +370,21 @@ $view->startJsBuffer();
 $angleHtml = $view->namespaceInputs((new VisualChoice(['options' => [['label' => 'Split', 'value' => 'split', 'surface' => ['mode' => 'split', 'from' => '#1c1917', 'to' => '#f5f5f4', 'angle' => 30]]]]))->getSettingsHtml()) . $view->clearJsBuffer();
 $view->setNamespace(null);
 file_put_contents('/app/web/angle.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box angle fixture</title><link rel="stylesheet" href="/dist/settings.css"></head><body><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.Craft = { t: (category, message) => message, sendActionRequest: async () => ({ data: { html: "", errors: [] } }), getActionUrl: () => "/" }; Craft.ButtonBoxSettingsReady = import("/dist/settings.js");</script><form id="angle" onsubmit="return false">' . $angleHtml . '</form></body></html>');
+// Read-only settings (allowAdminChanges off) for the same field types. The preview stub marks rendered previews.
+$readOnlyHtml = '';
+foreach ([
+    'visual' => new VisualChoice(['options' => $options]),
+    'multi' => new VisualMultiChoice(['options' => $options]),
+    'width' => new WidthChoice(),
+    'position' => new Position(),
+    'rating' => new Rating(['showLabels' => true]),
+    'actions' => new ActionLinks(['actions' => [['label' => 'Go', 'url' => '/go', 'urlType' => 'url']]]),
+] as $handle => $field) {
+    $view->setNamespace('types[' . $handle . ']');
+    $view->startJsBuffer();
+    $settings = $view->namespaceInputs($field->getReadOnlySettingsHtml());
+    $readOnlyHtml .= '<form id="readonly-' . $handle . '" onsubmit="return false">' . $settings . '</form>' . $view->clearJsBuffer();
+}
+$view->setNamespace(null);
+file_put_contents('/app/web/readonly-settings.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button Box read-only settings fixture</title><link rel="stylesheet" href="/dist/settings.css"></head><body><script src="/jquery.js"></script><script src="/garnish.js"></script><script>window.actionRequests = []; window.Craft = { t: (category, message) => message, sendActionRequest: async (method, action) => { actionRequests.push(action); return { data: { html: "<span data-preview-ok>Preview</span>", errors: [] } }; }, getActionUrl: () => "/" }; Craft.ButtonBoxSettingsReady = import("/dist/settings.js");</script>' . $readOnlyHtml . '</body></html>');
 echo "Rendered browser fixture from Craft field templates.\n";

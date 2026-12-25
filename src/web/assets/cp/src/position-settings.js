@@ -8,6 +8,7 @@ import '@verbb/plugin-kit-web/components/button.js';
 import '@verbb/plugin-kit-web/components/lightswitch.js';
 import { getCustomCellSlotName } from '@verbb/plugin-kit-web/components/editable-table/pk-editable-table.js';
 import { OptionTable } from './option-table.js';
+import { isReadOnly } from './read-only.js';
 
 Craft.ButtonBoxPositionSettings = Garnish.Base.extend({
     init: function(id) {
@@ -16,6 +17,7 @@ Craft.ButtonBoxPositionSettings = Garnish.Base.extend({
         this.$container.data('buttonboxPositionSettings', this);
         const setupComplete = trackSetupChanges(this.$container);
         this.config = this.$container.data('config');
+        this.readOnly = isReadOnly(this.$container);
         this.request = 0;
         this.previewSelection = {};
         this.initAppearance();
@@ -93,6 +95,7 @@ Craft.ButtonBoxPositionSettings = Garnish.Base.extend({
     },
 
     openPresets: async function() {
+        if (this.readOnly) return;
         if (!this.presetDialog) {
             const $dialog = $(this.$container.find('[data-bb-presets-template]').html()).appendTo(document.body);
             $dialog.find('.buttonbox-preset-card__preview input').remove();
@@ -139,7 +142,7 @@ Craft.ButtonBoxPositionSettings = Garnish.Base.extend({
         this.updateAppearanceSummary();
         const grid = this.mode() === 'grid';
         this.$container.find('[data-bb-columns]').prop('hidden', !grid);
-        this.control('columns').prop('disabled', !grid);
+        this.control('columns').prop('disabled', !grid || this.readOnly);
         syncKitValues(this.$container);
         const version = ++this.request;
         this.timer = setTimeout(() => this.updatePreview(version), 250);

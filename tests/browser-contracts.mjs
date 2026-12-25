@@ -119,6 +119,40 @@ for (const engine of engines.split(',')) {
         await page.waitForLoadState('networkidle');
         assert.deepEqual(chunks.filter((path) => !path.startsWith('/dist/chunks/')), [], 'Chunks were requested outside the asset folder');
     });
+    await test('read-only field settings show their rows and preview, but nothing can change or submit', async (page) => {
+        await page.goto(new URL('readonly-settings.html', url).href);
+        await page.waitForFunction(() => document.querySelectorAll('[data-preview-ok]').length === 6);
+        const state = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('form')].map((form) => [form.id, {
+            configRows: JSON.parse(form.querySelector('[data-config]').dataset.config).rows?.length,
+            rows: [...form.querySelectorAll('pk-editable-table[data-bb-table], pk-editable-table[data-actions-table]')].map((table) => table.shadowRoot.querySelectorAll('tbody tr').length),
+            cells: [...form.querySelectorAll('pk-editable-table')].map((table) => [...table.shadowRoot.querySelectorAll('pk-input')].map((input) => input.value)),
+            rowValues: form.querySelectorAll('[data-bb-option-values] input, [data-actions-values] input').length,
+            serialized: $(form).serializeArray().length,
+            formData: [...new FormData(form).keys()].length,
+            enabledKit: [...form.querySelectorAll('pk-input, pk-select, pk-color-input, pk-checkbox, pk-lightswitch, pk-image-browser, pk-editable-table')].filter((control) => !control.disabled).length,
+            tableActions: [...form.querySelectorAll('pk-editable-table')].reduce((count, table) => count + table.shadowRoot.querySelectorAll('pk-button.add-row, td.actions').length, 0),
+        }])));
+        const initial = await state();
+        for (const form of ['readonly-visual', 'readonly-multi', 'readonly-width', 'readonly-position', 'readonly-actions']) {
+            assert.ok(initial[form].configRows > 0, `${form} has no configured rows`);
+            assert.equal(initial[form].rows[0], initial[form].configRows, `${form} did not show its rows`);
+            assert.ok(initial[form].rowValues > 0, `${form} did not build its row values`);
+        }
+        assert.deepEqual(initial['readonly-visual'].cells[0], ['Alpha', 'alpha', 'Beta', 'beta & "quoted"', 'Disabled', 'disabled'], 'Visual Choice option labels and values are not shown');
+        for (const [form, result] of Object.entries(initial)) {
+            assert.equal(result.serialized, 0, `${form} would submit values`);
+            assert.equal(result.formData, 0, `${form} would submit native or Kit values`);
+            assert.equal(result.enabledKit, 0, `${form} left Kit controls enabled`);
+            assert.equal(result.tableActions, 0, `${form} offered table actions`);
+        }
+        for (const button of await page.getByRole('button', { name: 'Browse presets…' }).all()) await button.click({ force: true });
+        await page.locator('#readonly-visual pk-editable-table[data-bb-table] pk-input input').first().click({ force: true });
+        await page.keyboard.type('Changed');
+        await settle(page);
+        assert.equal(await page.locator('pk-dialog[open]').count(), 0, 'A read-only settings dialog opened');
+        assert.deepEqual(await state(), initial, 'Read-only settings changed');
+        assert.deepEqual(await page.evaluate(() => [...new Set(actionRequests)].sort()), ['buttonbox/action-links/preview', 'buttonbox/option-sets/preview', 'buttonbox/position/preview', 'buttonbox/rating/preview', 'buttonbox/width/preview'], 'Read-only settings sent other requests');
+    });
     await test('settings previews keep a trial selection until defaults change', async (page) => {
         await page.goto(new URL('settings.html', url).href);
         await page.waitForFunction(() => $('#settings-visual .buttonbox-visual-settings').data('buttonboxSettings'));

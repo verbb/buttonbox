@@ -54,6 +54,7 @@
 - Fixed the accessible name of legacy Colours and Text Size fields showing HTML entities for labels with ampersands or quotes.
 - Fixed legacy Buttons, Width and Stars fields not showing keyboard focus.
 - Fixed legacy Stars, Buttons and Width fields scrolling the page sideways in right-to-left control panel languages.
+- Fixed Visual Choice, Visual Multi-Choice, Position, Width, Action Links and Rating field settings showing no options, actions or preview when admin changes aren’t allowed.
 - Fixed pressing Escape in the Edit option, Edit action and Browse presets dialogs, or in a table row’s actions menu, also closing field settings opened in a slideout.
 - Fixed the Option Sets settings page erroring in Dev Mode, and General Settings failing to save with no explanation, when `config/buttonbox.php` defines an option set without an `options` array.
 - Fixed duplicating an option set saving it under a handle generated from its name, rather than the unique handle shown, so a second copy of the same set failed to save.

@@ -2,6 +2,7 @@
 namespace verbb\buttonbox\fields;
 
 use verbb\buttonbox\ButtonBox;
+use verbb\buttonbox\base\ReadOnlySettingsTrait;
 use verbb\buttonbox\fields\data\OptionData;
 use verbb\buttonbox\fields\data\PositionData;
 use verbb\buttonbox\gql\types\generators\PositionType;
@@ -83,6 +84,12 @@ class Position extends BaseChoiceField implements InlineEditableFieldInterface, 
         'horizontal',
         'vertical',
     ];
+
+
+    // Traits
+    // =========================================================================
+
+    use ReadOnlySettingsTrait;
 
 
     // Properties

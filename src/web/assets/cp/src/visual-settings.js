@@ -9,6 +9,7 @@ import '@verbb/plugin-kit-web/components/button.js';
 import '@verbb/plugin-kit-web/components/lightswitch.js';
 import { getCustomCellSlotName } from '@verbb/plugin-kit-web/components/editable-table/pk-editable-table.js';
 import { OptionTable } from './option-table.js';
+import { isReadOnly } from './read-only.js';
 
 Craft.ButtonBoxVisualSettings = Garnish.Base.extend({
     init: function(id) {
@@ -17,6 +18,7 @@ Craft.ButtonBoxVisualSettings = Garnish.Base.extend({
         this.$container.data('buttonboxSettings', this);
         const setupComplete = trackSetupChanges(this.$container);
         this.config = this.$container.data('config');
+        this.readOnly = isReadOnly(this.$container);
         this.request = 0;
         this.previewSelection = {};
         this.timer = null;
@@ -66,7 +68,7 @@ Craft.ButtonBoxVisualSettings = Garnish.Base.extend({
         const uid = this.control('projectSet').val();
         const exists = Boolean(this.config.sets[uid]);
         const editable = exists && this.config.canManageSets && this.config.editableSetUids?.includes(uid);
-        this.$container.find('[data-bb-set-customise]').toggleClass('hidden', !exists);
+        this.$container.find('[data-bb-set-customise]').toggleClass('hidden', !exists || this.readOnly);
         this.$container.find('[data-bb-action="edit-set"]').prop('disabled', !editable).toggleClass('hidden', !editable);
     },
 
@@ -193,6 +195,7 @@ Craft.ButtonBoxVisualSettings = Garnish.Base.extend({
     },
 
     openPresets: async function() {
+        if (this.readOnly) return;
         if (!this.presetDialog) {
             const $dialog = $(this.$container.find('[data-bb-presets-template]').html()).appendTo(document.body);
             // Gallery previews are illustrative and must never submit values or receive focus.
@@ -230,6 +233,12 @@ Craft.ButtonBoxVisualSettings = Garnish.Base.extend({
     },
 
     handleClick: function(event) {
+        if (this.readOnly) {
+            // Convert to Custom is a link, which the disabled fieldset doesn't disable. It's hidden, but
+            // keep links and actions inert in case markup changes.
+            if ($(event.target).closest('[data-bb-action]').length) event.preventDefault();
+            return;
+        }
         const $reset = $(event.target).closest('[data-bb-reset-appearance]');
         if ($reset.length) {
             const key = $reset.attr('data-bb-reset-appearance');

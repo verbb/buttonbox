@@ -2,6 +2,7 @@
 namespace verbb\buttonbox\fields;
 
 use verbb\buttonbox\ButtonBox;
+use verbb\buttonbox\base\ReadOnlySettingsTrait;
 use verbb\buttonbox\fields\data\OptionData;
 use verbb\buttonbox\fields\data\WidthData;
 use verbb\buttonbox\gql\resolvers\WidthResolver;
@@ -73,6 +74,12 @@ class WidthChoice extends BaseChoiceField implements InlineEditableFieldInterfac
 
         return $presets;
     }
+
+
+    // Traits
+    // =========================================================================
+
+    use ReadOnlySettingsTrait;
 
 
     // Properties

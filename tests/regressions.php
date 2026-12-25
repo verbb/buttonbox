@@ -402,4 +402,49 @@ $suite->test('Ratings above the maximum show as unavailable instead of full', fu
     $suite->same(3, $xpath->query('//*[contains(@class, "is-selected")]')->length);
     $suite->same('', $xpath->query('//input[@type="hidden"]')->item(0)->getAttribute('value'));
 });
+$suite->test('Read-only field settings keep the settings script and disable every input', function() use ($suite) {
+    $options = [['label' => 'Read Alpha', 'value' => 'alpha', 'default' => true], ['label' => 'Read Beta', 'value' => 'beta']];
+    $view = Craft::$app->getView();
+    foreach ([
+        ['ButtonBoxVisualSettings', new VisualChoice(['options' => $options]), 'Read Alpha'],
+        ['ButtonBoxVisualSettings', new VisualMultiChoice(['options' => $options]), 'Read Beta'],
+        ['ButtonBoxPositionSettings', new Position(['options' => [['label' => 'Read Left', 'value' => 'left']]]), 'Read Left'],
+        ['ButtonBoxWidthSettings', new WidthChoice(['options' => [['label' => 'Read Half', 'value' => '50', 'percentage' => 50]]]), 'Read Half'],
+        ['ButtonBoxActionSettings', new ActionLinks(['actions' => [['label' => 'Read Action', 'urlType' => 'url', 'url' => '/read']]]), 'Read Action'],
+        ['ButtonBoxRatingSettings', new Rating(), null],
+    ] as [$script, $field, $label]) {
+        $view->startJsBuffer();
+        $editable = $field->getSettingsHtml();
+        $view->clearJsBuffer(false);
+        $view->startJsBuffer();
+        $html = $field->getReadOnlySettingsHtml();
+        $js = (string)$view->clearJsBuffer(false);
+        $dom = new DOMDocument();
+        @$dom->loadHTML('<?xml encoding="UTF-8"><body>' . $html . '</body>');
+        $xpath = new DOMXPath($dom);
+        $root = $xpath->query('/html/body/*');
+
+        // Craft's default read-only settings discard this script, which builds the tables and preview.
+        $suite->check(str_contains($js, "new Craft.$script("), $field::class . ' read-only settings dropped the settings script.');
+        $suite->check(!str_starts_with($editable, '<fieldset'), $field::class . ' editable settings were wrapped as read-only.');
+        $suite->same(1, $root->length, $field::class . ' read-only settings must have one wrapper.');
+        $suite->same('fieldset', $root->item(0)->nodeName, $field::class . ' read-only settings are not in a fieldset.');
+        $suite->check($root->item(0)->hasAttribute('disabled'), $field::class . ' read-only fieldset is not disabled.');
+        $suite->same(1, $xpath->query('//*[@data-config]')->length, $field::class . ' read-only settings lost their configuration.');
+
+        if ($label !== null) {
+            $suite->check(str_contains($xpath->query('//*[@data-config]')->item(0)->getAttribute('data-config'), $label), $field::class . ' read-only settings lost their rows.');
+        }
+
+        $enabled = [];
+
+        foreach ($xpath->query('//input | //select | //textarea | //button') as $input) {
+            if (!$input->hasAttribute('disabled')) {
+                $enabled[] = $input->getAttribute('name') ?: $input->nodeName;
+            }
+        }
+
+        $suite->same([], $enabled, $field::class . ' read-only settings left server-rendered inputs enabled.');
+    }
+});
 $suite->finish();
