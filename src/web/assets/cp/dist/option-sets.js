@@ -1,4 +1,4 @@
-import{B as e,F as t,L as n,M as r,N as i,O as a,P as o,a as s,c,j as l,k as u,o as d,r as f,s as p,t as m,v as h,z as g}from"./chunks/has-slot-DJv86HKx-B5XJqVnu.js";import{n as _,r as v,t as y}from"./chunks/pk-copy-button-7oheJ8IE-DbAvXRzS.js";var b=class extends r{constructor(...e){super(...e),this.icon=``,this.name=``,this.unsubscribeRegistry=null}connectedCallback(){super.connectedCallback(),this.unsubscribeRegistry=c(()=>{this.requestUpdate()})}disconnectedCallback(){var e;(e=this.unsubscribeRegistry)==null||e.call(this),this.unsubscribeRegistry=null,super.disconnectedCallback()}render(){let e=p(this.icon||this.name);return e?n`${h(d(e,{title:this.label}))}`:t}},x=(b.styles=e`
+import{B as e,F as t,L as _,M as f,N as i,O as p,P as d,a,c,j as l,k as u,o,r,s,t as m,v,z as g}from"./chunks/has-slot-DJv86HKx-DARL1nDP.js";import{n,r as h,t as y}from"./chunks/pk-copy-button-DpwiycRs-DQTTx1Zp.js";var b=class extends f{constructor(...e){super(...e),this.icon=``,this.name=``,this.unsubscribeRegistry=null}connectedCallback(){super.connectedCallback(),this.unsubscribeRegistry=c(()=>{this.requestUpdate()})}disconnectedCallback(){var e;(e=this.unsubscribeRegistry)==null||e.call(this),this.unsubscribeRegistry=null,super.disconnectedCallback()}render(){let e=s(this.icon||this.name);return e?_`${v(o(e,{title:this.label}))}`:t}},x=(b.styles=e`
         :host {
             display: inline-flex;
             align-items: center;
@@ -20,7 +20,7 @@ import{B as e,F as t,L as n,M as r,N as i,O as a,P as o,a as s,c,j as l,k as u,o
             /* Allow intentional path overhang past the icon canvas. */
             overflow: visible;
         }
-    `,b);i([l()],x.prototype,`icon`,void 0),i([l()],x.prototype,`name`,void 0),i([l()],x.prototype,`label`,void 0),x=i([o(`pk-icon`)],x);var S,C=e`
+    `,b);i([l()],x.prototype,`icon`,void 0),i([l()],x.prototype,`name`,void 0),i([l()],x.prototype,`label`,void 0),x=i([d(`pk-icon`)],x);var S,C=e`
     @layer pk-component {
         :host {
             display: flex;
@@ -455,34 +455,34 @@ import{B as e,F as t,L as n,M as r,N as i,O as a,P as o,a as s,c,j as l,k as u,o
             --pk-btn-radius-default: var(--_pk-state-panel-action-radius);
         }
     }
-`,w=3e3,T={empty:f.emptySet,info:f.circleInfo,success:f.circleCheck,warning:f.triangleExclamation,error:f.triangleExclamation},E=(S=class extends r{constructor(...e){super(...e),this.hasSlotController=new m(this,`title`,`icon`,`details`,`actions`),this.variant=`empty`,this.size=`default`,this.layout=`region`,this.heading=``,this.headingLevel=2,this.icon=``,this.hideIcon=!1,this.announce=`off`,this.detailsLabel=`Details`,this.detailsOpen=!1,this.copyable=!1,this.copyLabel=`Copy details`,this.copiedLabel=`Details copied.`,this.copyErrorLabel=`Copy failed. Select the details and copy them manually.`,this.copyStatus=``,this.copyFailed=!1}disconnectedCallback(){window.clearTimeout(this.copyStatusResetTimer),super.disconnectedCallback()}hasTitle(){return!!this.heading||this.hasSlotController.test(`title`)}get detailsValue(){var e,t;return((e=(t=this.detailsSlot)==null?void 0:t.assignedNodes({flatten:!0}))==null?[]:e).map(e=>{var t;return(t=e.textContent)==null?``:t}).join(``).trim()}resetCopyStatusLater(){window.clearTimeout(this.copyStatusResetTimer),this.copyStatusResetTimer=window.setTimeout(()=>{this.copyStatus=``,this.copyFailed=!1},w)}showCopySuccess(){this.copyFailed=!1,this.copyStatus=this.copiedLabel,this.resetCopyStatusLater()}showCopyError(){this.copyFailed=!0,this.copyStatus=this.copyErrorLabel,this.resetCopyStatusLater()}handleCopySuccess(){this.showCopySuccess()}handleCopyError(){this.showCopyError(),this.selectDetails()}selectDetails(){var e,t;let n=(e=(t=this.detailsSlot)==null?void 0:t.assignedNodes({flatten:!0}))==null?[]:e,r=n[0],i=n[n.length-1];if(!r||!i)return;this.detailsOpen=!0;let a=document.createRange();a.setStartBefore(r),a.setEndAfter(i);let o=window.getSelection();o==null||o.removeAllRanges(),o==null||o.addRange(a)}copyDetails(){var e=this;return g(function*(){let t=e.detailsValue;if(!t)e.showCopyError(),e.dispatchEvent(new y);else if(e.copyButton)e.copyButton.value=t,yield e.copyButton.copy();else try{yield v(t),e.showCopySuccess();let n=new _(t);e.dispatchEvent(n)}catch(t){e.showCopyError(),e.selectDetails(),e.dispatchEvent(new y)}})()}handleDetailsToggle(e){this.detailsOpen=e.currentTarget.open}renderIcon(){var e;if(this.hideIcon)return t;let r;return r=this.hasSlotController.test(`icon`)?n`<slot name="icon"></slot>`:this.icon?n`<pk-icon .icon=${this.icon}></pk-icon>`:h(s((e=T[this.variant])==null?T.empty:e)),n`
+`,w=3e3,T={empty:r.emptySet,info:r.circleInfo,success:r.circleCheck,warning:r.triangleExclamation,error:r.triangleExclamation},E=(S=class extends f{constructor(...e){super(...e),this.hasSlotController=new m(this,`title`,`icon`,`details`,`actions`),this.variant=`empty`,this.size=`default`,this.layout=`region`,this.heading=``,this.headingLevel=2,this.icon=``,this.hideIcon=!1,this.announce=`off`,this.detailsLabel=`Details`,this.detailsOpen=!1,this.copyable=!1,this.copyLabel=`Copy details`,this.copiedLabel=`Details copied.`,this.copyErrorLabel=`Copy failed. Select the details and copy them manually.`,this.copyStatus=``,this.copyFailed=!1}disconnectedCallback(){window.clearTimeout(this.copyStatusResetTimer),super.disconnectedCallback()}hasTitle(){return!!this.heading||this.hasSlotController.test(`title`)}get detailsValue(){var e,t;return((e=(t=this.detailsSlot)==null?void 0:t.assignedNodes({flatten:!0}))==null?[]:e).map(e=>{var t;return(t=e.textContent)==null?``:t}).join(``).trim()}resetCopyStatusLater(){window.clearTimeout(this.copyStatusResetTimer),this.copyStatusResetTimer=window.setTimeout(()=>{this.copyStatus=``,this.copyFailed=!1},w)}showCopySuccess(){this.copyFailed=!1,this.copyStatus=this.copiedLabel,this.resetCopyStatusLater()}showCopyError(){this.copyFailed=!0,this.copyStatus=this.copyErrorLabel,this.resetCopyStatusLater()}handleCopySuccess(){this.showCopySuccess()}handleCopyError(){this.showCopyError(),this.selectDetails()}selectDetails(){var e,t;let _=(e=(t=this.detailsSlot)==null?void 0:t.assignedNodes({flatten:!0}))==null?[]:e,f=_[0],i=_[_.length-1];if(!f||!i)return;this.detailsOpen=!0;let p=document.createRange();p.setStartBefore(f),p.setEndAfter(i);let d=window.getSelection();d==null||d.removeAllRanges(),d==null||d.addRange(p)}copyDetails(){var e=this;return g(function*(){let t=e.detailsValue;if(!t)e.showCopyError(),e.dispatchEvent(new y);else if(e.copyButton)e.copyButton.value=t,yield e.copyButton.copy();else try{yield h(t),e.showCopySuccess();let _=new n(t);e.dispatchEvent(_)}catch(t){e.showCopyError(),e.selectDetails(),e.dispatchEvent(new y)}})()}handleDetailsToggle(e){this.detailsOpen=e.currentTarget.open}renderIcon(){var e;if(this.hideIcon)return t;let f;return f=this.hasSlotController.test(`icon`)?_`<slot name="icon"></slot>`:this.icon?_`<pk-icon .icon=${this.icon}></pk-icon>`:v(a((e=T[this.variant])==null?T.empty:e)),_`
             <span part="icon-shell" class="icon-shell" aria-hidden="true">
-                <span part="icon" class="icon">${r}</span>
+                <span part="icon" class="icon">${f}</span>
             </span>
-        `}render(){let e=this.announce===`assertive`?`alert`:this.announce===`polite`?`status`:t,r=this.announce===`off`?t:this.announce,i=this.hasSlotController.test(`details`),a=this.hasSlotController.test(`actions`);return n`
+        `}render(){let e=this.announce===`assertive`?`alert`:this.announce===`polite`?`status`:t,f=this.announce===`off`?t:this.announce,i=this.hasSlotController.test(`details`),p=this.hasSlotController.test(`actions`);return _`
             <div
                 part="base"
                 class="panel"
                 role=${e}
-                aria-live=${r}
+                aria-live=${f}
                 aria-atomic=${this.announce===`off`?t:`true`}
             >
                 ${this.renderIcon()}
 
-                ${this.hasTitle()?n`
+                ${this.hasTitle()?_`
                         <div
                             part="title"
                             class="title"
                             role="heading"
                             aria-level=${this.headingLevel}
                         >
-                            ${this.hasSlotController.test(`title`)?n`<slot name="title"></slot>`:this.heading}
+                            ${this.hasSlotController.test(`title`)?_`<slot name="title"></slot>`:this.heading}
                         </div>
                     `:t}
 
                 <div part="body" class="body"><slot></slot></div>
 
-                ${i?n`
+                ${i?_`
                         <details
                             part="details"
                             class="details"
@@ -492,7 +492,7 @@ import{B as e,F as t,L as n,M as r,N as i,O as a,P as o,a as s,c,j as l,k as u,o
                             <summary part="details-summary">${this.detailsLabel}</summary>
                             <div part="details-content" class="details-content">
                                 <div class="details-scroll">
-                                    ${this.copyable?n`
+                                    ${this.copyable?_`
                                             <div class="copy-overlay">
                                                 <pk-copy-button
                                                     part="copy-button"
@@ -510,7 +510,7 @@ import{B as e,F as t,L as n,M as r,N as i,O as a,P as o,a as s,c,j as l,k as u,o
                                 </div>
                             </div>
 
-                            ${this.copyable?n`
+                            ${this.copyable?_`
                                     <span
                                         part="copy-status"
                                         class="copy-status"
@@ -522,7 +522,7 @@ import{B as e,F as t,L as n,M as r,N as i,O as a,P as o,a as s,c,j as l,k as u,o
                         </details>
                     `:t}
 
-                ${a?n`<div part="actions" class="actions"><slot name="actions"></slot></div>`:t}
+                ${p?_`<div part="actions" class="actions"><slot name="actions"></slot></div>`:t}
             </div>
-        `}},S.styles=C,S);i([l({reflect:!0})],E.prototype,`variant`,void 0),i([l({reflect:!0})],E.prototype,`size`,void 0),i([l({reflect:!0})],E.prototype,`layout`,void 0),i([l()],E.prototype,`heading`,void 0),i([l({type:Number,attribute:`heading-level`})],E.prototype,`headingLevel`,void 0),i([l()],E.prototype,`icon`,void 0),i([l({type:Boolean,attribute:`hide-icon`,reflect:!0})],E.prototype,`hideIcon`,void 0),i([l({reflect:!0})],E.prototype,`announce`,void 0),i([l({attribute:`details-label`})],E.prototype,`detailsLabel`,void 0),i([l({type:Boolean,attribute:`details-open`,reflect:!0})],E.prototype,`detailsOpen`,void 0),i([l({type:Boolean,reflect:!0})],E.prototype,`copyable`,void 0),i([l({attribute:`copy-label`})],E.prototype,`copyLabel`,void 0),i([l({attribute:`copied-label`})],E.prototype,`copiedLabel`,void 0),i([l({attribute:`copy-error-label`})],E.prototype,`copyErrorLabel`,void 0),i([a(`slot[name="details"]`)],E.prototype,`detailsSlot`,void 0),i([a(`pk-copy-button.copy`)],E.prototype,`copyButton`,void 0),i([u()],E.prototype,`copyStatus`,void 0),i([u()],E.prototype,`copyFailed`,void 0),E=i([o(`pk-state-panel`)],E);
+        `}},S.styles=C,S);i([l({reflect:!0})],E.prototype,`variant`,void 0),i([l({reflect:!0})],E.prototype,`size`,void 0),i([l({reflect:!0})],E.prototype,`layout`,void 0),i([l()],E.prototype,`heading`,void 0),i([l({type:Number,attribute:`heading-level`})],E.prototype,`headingLevel`,void 0),i([l()],E.prototype,`icon`,void 0),i([l({type:Boolean,attribute:`hide-icon`,reflect:!0})],E.prototype,`hideIcon`,void 0),i([l({reflect:!0})],E.prototype,`announce`,void 0),i([l({attribute:`details-label`})],E.prototype,`detailsLabel`,void 0),i([l({type:Boolean,attribute:`details-open`,reflect:!0})],E.prototype,`detailsOpen`,void 0),i([l({type:Boolean,reflect:!0})],E.prototype,`copyable`,void 0),i([l({attribute:`copy-label`})],E.prototype,`copyLabel`,void 0),i([l({attribute:`copied-label`})],E.prototype,`copiedLabel`,void 0),i([l({attribute:`copy-error-label`})],E.prototype,`copyErrorLabel`,void 0),i([p(`slot[name="details"]`)],E.prototype,`detailsSlot`,void 0),i([p(`pk-copy-button.copy`)],E.prototype,`copyButton`,void 0),i([u()],E.prototype,`copyStatus`,void 0),i([u()],E.prototype,`copyFailed`,void 0),E=i([d(`pk-state-panel`)],E);
 //# sourceMappingURL=option-sets.js.map

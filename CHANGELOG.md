@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changed
-- Updated the frontend build toolchain to Vite 8.3.8.
+- Updated Plugin Kit to 2.6.2 and the frontend build toolchain to Vite 8.4.6.
 
 ### Fixed
 - Fixed field settings, option sets and Rating presets losing their options, actions or colours when saved before the settings script had loaded.
