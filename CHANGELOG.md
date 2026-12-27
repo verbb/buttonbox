@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.1.5 - 2026-12-28
 
 ### Changed
 - Updated Plugin Kit to 2.6.2 and the frontend build toolchain to Vite 8.4.6.
