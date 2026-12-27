@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Updated the frontend build toolchain to Vite 8.3.8.
+
 ### Fixed
 - Fixed field settings, option sets and Rating presets losing their options, actions or colours when saved before the settings script had loaded.
 - Fixed Action Links placements in Content Block fields being removed when the field was saved while Button Box was disabled. Updating rewrites affected fields in project config, so commit the resulting YAML changes.
